@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /owner
+
+Sitemap: https://earthlinggame.com/sitemap.xml

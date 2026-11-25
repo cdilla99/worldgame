@@ -8,7 +8,7 @@ const testDirectory = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(testDirectory, '..');
 const read = (...parts) => fs.readFileSync(path.join(root, ...parts), 'utf8');
 
-test('EARTHLING uses the dedicated SVG lockup on landing and as an in-game home control', () => {
+test('EARTHLING preserves branded home controls', () => {
   const html = read('index.html');
   const logo = read('assets', 'geowars-logo.svg');
   const app = read('app.js');
@@ -19,8 +19,8 @@ test('EARTHLING uses the dedicated SVG lockup on landing and as an in-game home 
   assert.doesNotMatch(logo, /<text\b/, 'the wordmark is outlined so it renders without any font');
   assert.match(html, /id="btn-landing-home" class="brand-lockup" type="button" aria-label="Return to the EARTHLING home page"/);
   assert.match(html, /class="brand-logo" src="assets\/geowars-logo\.svg" alt="EARTHLING"/);
-  assert.match(html, /class="explorer-home-logo"[\s\S]*src="assets\/geowars-logo\.svg" alt="EARTHLING"/);
-  assert.match(html, /id="btn-game-home"[\s\S]*aria-label="Return to the EARTHLING home page"/);
+  assert.match(html, /class="explorer-home-logo"[\s\S]*class="earthling-brand"[\s\S]*<span>earthling<span class="earthling-brand-game"> game<\/span><\/span>/);
+  assert.match(html, /id="btn-game-home"[\s\S]*aria-label="Return to the Earthling Game home page"/);
   assert.match(app, /\$landingHomeLogo\.addEventListener\('click', showExplorerFirstLanding\)/);
   assert.match(app, /\$gameHomeLogo\.addEventListener\('click'/);
   assert.match(app, /showExplorerFirstLanding\(\)/);

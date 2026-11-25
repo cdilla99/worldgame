@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
+import { assertPlaceCoverage, assertMapSourceCoverage, coveragePolicy } from './explorer-coverage.mjs';
 
 const scriptDirectory = path.dirname(fileURLToPath(import.meta.url));
 const projectRoot = path.resolve(scriptDirectory, '..');
@@ -36,6 +37,8 @@ vm.runInContext(
 );
 const territoryCards = territoryContext.window.GeoWarsExplorerTerritories;
 const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'));
+assertPlaceCoverage(countryCards, territoryCards);
+assertMapSourceCoverage(source.features || [], countryCards, territoryCards);
 const tolerance = 0.11;
 
 function flagToIso2(flag) {
@@ -226,6 +229,14 @@ function boundsOverlap(first, second) {
 
 const claimedTerritoryFeatures = new Set();
 const territories = territoryCards.map(card => {
+  if (card.geometryPoint) {
+    if (!coveragePolicy.markerOnly[card.iso2] || !card.geometryNote ||
+        card.geometryPoint.length !== 2 || !card.geometryPoint.every(Number.isFinite) ||
+        Math.abs(card.geometryPoint[0]) > 180 || Math.abs(card.geometryPoint[1]) > 90) {
+      throw new Error(`Unreviewed or invalid point-only territory: ${card.name}`);
+    }
+    return { i: card.id, c: card.iso2, x: card.geometryPoint[0], y: card.geometryPoint[1], s: 1, t: 1, m: 1, p: [] };
+  }
   const matchingFeatures = (source.features || []).filter(feature =>
     featureGeometryCodes(feature).has(card.geometryCode)
   );

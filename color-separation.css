@@ -1,0 +1,82 @@
+/* Shared surface hierarchy for the game and owner dashboard. */
+:root {
+  --color-surface: #21382f;
+  --color-surface-raised: #314b3e;
+  --color-border: #4e6d5d;
+  --color-control-border: #829989;
+  --color-control-hover: #3b594b;
+  --color-selected: #b7d7bd;
+  --color-on-selected: #14251b;
+  --app-soft-line: #4e6d5d;
+}
+
+body.activity-navigation :is(.profile-modal-card, .worldle-modal-card, .quit-confirm-card) {
+  background: var(--color-surface);
+}
+body.activity-navigation :is(select, input[type='text'], input[type='email']) {
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-control-border);
+  color: var(--color-text);
+}
+/* Native iPhone selects otherwise paint a light face over the dark colours. */
+body.activity-navigation select {
+  -webkit-appearance: none;
+  appearance: none;
+  color-scheme: dark;
+  padding-right: 32px;
+  background-image: linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(135deg, currentColor 50%, transparent 50%);
+  background-position: calc(100% - 17px) 50%, calc(100% - 12px) 50%;
+  background-size: 5px 5px;
+  background-repeat: no-repeat;
+}
+body.activity-navigation :is(.activity-settings-dialog header button, .profile-modal-close,
+  .leaderboard-dialog button:not(.cta), #activity-settings-slot .diff-btn, .next-difficulty-options button,
+  .atlas-shape-controls button, .worldle-icon-btn) {
+  background-color: var(--color-surface-raised);
+  border-color: var(--color-control-border);
+  color: var(--color-text);
+}
+body.activity-navigation :is(.ghost-sm, .activity-daily, .activity-explore-path,
+  .explorer-details-action, .explorer-globe-controls, .worldle-input-wrapper) {
+  border-color: var(--color-control-border);
+}
+body.activity-navigation #atlas-challenge-panel .activity-explore-path {
+  border-color: var(--color-control-border);
+}
+body.activity-navigation .choice-btn:not(.choice-correct):not(.choice-wrong) {
+  background: var(--color-surface-raised);
+  border-color: var(--color-control-border);
+}
+body.activity-navigation :is(#activity-settings-slot .diff-btn.active, .next-difficulty-options button[aria-pressed='true'],
+  .activity-section-actions button[aria-pressed='true'], .explorer-mode-switch button.is-active) {
+  background: var(--color-selected);
+  color: var(--color-on-selected);
+  border-color: var(--color-selected);
+  font-weight: 650;
+  box-shadow: none;
+}
+body.activity-navigation .leaderboard-table .is-you,
+body.activity-navigation #leaderboard-own-rank:not(:empty) {
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-weight: 600;
+}
+body.activity-navigation .leaderboard-table .is-you td:first-child {
+  box-shadow: inset 2px 0 var(--palette-mandarin);
+}
+body.activity-navigation .leaderboard-table .is-you td small { color: var(--color-muted); }
+body.activity-navigation #leaderboard-own-rank:not(:empty) {
+  padding: 12px;
+  border-left: 2px solid var(--palette-mandarin);
+  border-radius: 8px;
+}
+@media (hover: hover) {
+  body.activity-navigation :is(.leaderboard-dialog button:not(.cta), .ghost-sm,
+    .atlas-shape-controls button, .worldle-icon-btn):not(:disabled):hover,
+  body.activity-navigation .choice-btn:not(.choice-correct):not(.choice-wrong):hover {
+    background: var(--color-control-hover);
+    border-color: var(--color-control-border);
+    color: var(--color-text);
+  }
+}

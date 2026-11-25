@@ -9,7 +9,7 @@ export const contentSecurityPolicy = [
   `script-src 'self' 'sha256-${designHash}' https://accounts.google.com/gsi/client`,
   "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
   "connect-src 'self' https://njlklquuzrezqheikcxp.supabase.co https://accounts.google.com/gsi/ https://en.wikipedia.org",
-  "img-src 'self' data: blob: https://flagcdn.com https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/ https://raw.githubusercontent.com/djaiss/mapsicon/master/all/ https://upload.wikimedia.org https://*.googleusercontent.com",
+  "img-src 'self' data: blob: https://flagcdn.com https://cdn.jsdelivr.net/npm/flag-icons@7.5.0/flags/ https://raw.githubusercontent.com/djaiss/mapsicon/master/all/ https://upload.wikimedia.org https://thumb.wikimedia.org https://*.googleusercontent.com",
   "font-src 'self' https://fonts.gstatic.com",
   "media-src 'self' blob:",
   "frame-src https://accounts.google.com/gsi/",

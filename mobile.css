@@ -232,7 +232,7 @@
     background: #181822;
     box-shadow: 0 -8px 30px #0005;
   }
-  .is-country-sheet.is-expanded { max-height: min(66dvh, 620px); overflow-y: auto; overscroll-behavior: contain; }
+  .is-country-sheet.is-expanded { max-height: none; overflow: visible; overscroll-behavior: auto; }
   .is-country-sheet .country-sheet-toggle { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; width: 100%; padding: 16px 0 4px; border: 0; background: #181822; color: #b4b4c8; font: inherit; font-size: 0.65rem; touch-action: none; cursor: ns-resize; }
   .country-sheet-grip { position: absolute; top: 7px; left: calc(50% - 16px); width: 32px; height: 3px; border-radius: 4px; background: #656579; }
   .country-sheet-toggle svg { width: 14px; height: 14px; }
@@ -249,14 +249,13 @@
   .is-country-sheet .explorer-country-facts > div:first-child { grid-column: auto; }
   /* Area descriptions are prose, so give them a complete readable line. */
   .is-country-sheet .explorer-country-facts > div:nth-child(3) { grid-column: 1 / -1; }
-  .is-country-sheet:not(.is-expanded) .explorer-focus-country { display: none; }
   .is-country-sheet:not(.is-expanded) .explorer-more-details { display: none; }
   .is-country-sheet .explorer-more-details > summary { display: none; }
   .is-country-sheet .explorer-country-facts dt { margin-bottom: 5px; color: #a5a6bd; font-size: 0.6rem; font-weight: 650; letter-spacing: 0.08em; }
   .is-country-sheet .explorer-country-facts dd { margin: 0; color: #f2f2f8; font-size: 0.8rem; font-weight: 600; line-height: 1.45; overflow-wrap: break-word; }
   .is-country-sheet .explorer-fact { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #d5dfdc; font-size: 0.8rem; line-height: 1.5; }
   .is-country-sheet .explorer-fact::before { display: none; }
-  .is-country-sheet.is-expanded .explorer-focus-country { grid-column: 1 / -1; min-height: 44px; }
+  .is-country-sheet .explorer-focus-country { grid-column: 1 / -1; min-height: 44px; }
   .is-country-sheet .explorer-country-status { margin: 4px 0; font-size: 0.7rem; }
 
   /* Daily: silhouette, guess and guidance fit together in the first viewport. */

@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce' });
@@ -24,9 +25,9 @@ test('home is silent until activation and gives one cue per keyboard or pointer 
   test.skip(!await page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext)), 'This browser build does not expose Web Audio; fallback navigation is tested separately.');
   await page.waitForLoadState('networkidle');
   expect(await page.evaluate(() => soundStarts)).toBe(0);
-  await page.locator('#btn-home-difficulty').hover();
+  await page.locator('#btn-challenge-shapes').hover();
   expect(await page.evaluate(() => soundStarts)).toBe(0);
-  await page.locator('#btn-home-difficulty').focus();
+  await page.locator('#btn-challenge-shapes').focus();
   await page.keyboard.press('Enter');
   await expect(page.locator('#activity-settings-dialog')).toBeVisible();
   expect(await page.evaluate(() => soundStarts)).toBe(1);
@@ -47,11 +48,11 @@ test('sound-effects preference persists and is shared with the game mute control
   await expect(effects).toHaveAttribute('aria-checked', 'false');
   const before = await page.evaluate(() => soundStarts);
   await page.locator('#btn-close-player-panel').click();
-  await page.locator('#btn-home-difficulty').click();
+  await page.evaluate(() => GeoWars.activities.openSettings('difficulty'));
   expect(await page.evaluate(() => soundStarts)).toBe(before);
   await page.reload();
   expect(await page.evaluate(() => soundStarts)).toBe(0);
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   expect(await page.evaluate(() => soundStarts)).toBe(0);
   await expect(page.locator('#btn-mute')).toHaveAccessibleName('Enable sound effects');
   await page.locator('#btn-mute').click();
@@ -68,7 +69,7 @@ test('navigation works when Web Audio is unavailable', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto('/');
-  await page.locator('#btn-home-region').click();
+  await page.evaluate(() => GeoWars.activities.openSettings('region'));
   await expect(page.locator('#activity-settings-dialog')).toBeVisible();
   await page.locator('#btn-close-activity-settings').click();
   await page.locator('#btn-activity-daily').click();

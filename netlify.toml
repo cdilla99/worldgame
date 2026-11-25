@@ -5,6 +5,12 @@
 # Build writes dist/_headers from security-headers.mjs (also used by browser tests).
 
 [[redirects]]
+  from = "https://earthlinggame.netlify.app/*"
+  to = "https://earthlinggame.com/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
   from = "/*"
   to = "/index.html"
   status = 200

@@ -30,6 +30,7 @@ function setValue(id: string, value: string): void {
   const element = document.getElementById(id);
   if (element) {
     element.textContent = value;
+    element.classList?.toggle("is-economic-note", value === DATA_UNAVAILABLE || value === NO_MCDONALDS);
   }
 }
 

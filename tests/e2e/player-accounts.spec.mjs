@@ -1,9 +1,33 @@
 import { test, expect } from '@playwright/test';
 
-async function chooser(page) {
+async function chooser(page, switchPlayers = true) {
   await page.locator('#btn-header-google').click();
   await expect(page.locator('#player-profile-modal')).toBeVisible();
+  await expect(page.locator('#local-player-form')).toBeHidden();
+  if (switchPlayers) await page.locator('#player-switch-options > summary').click();
 }
+
+test('player chooser separates creation, preserves draft on Back, and shows transfer only for guest progress', async ({page,browserName}) => {
+  await page.setViewportSize({width:390,height:844});
+  await mockGoogle(page); await page.goto('/'); await chooser(page);
+  await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeVisible();
+  await page.screenshot({path:`test-results/player-chooser-${browserName}.png`});
+  await page.locator('#btn-add-device-player').click();
+  await expect(page.locator('#player-local-name')).toBeFocused();
+  await expect(page.locator('#player-chooser-step')).toBeHidden();
+  await expect(page.locator('#keep-guest-progress-label')).toBeHidden();
+  await page.locator('#player-local-name').fill('AtlasFox');
+  await page.locator('#btn-back-player-chooser').click();
+  await expect(page.locator('#btn-add-device-player')).toBeFocused();
+  await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeHidden();
+  await page.locator('#player-cloud-options > summary').click();
+  await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeVisible();
+  await page.evaluate(()=>localStorage.setItem('geowars-stats',JSON.stringify({played:2})));
+  await page.locator('#btn-add-device-player').click();
+  await expect(page.locator('#player-local-name')).toHaveValue('AtlasFox');
+  await expect(page.locator('#keep-guest-progress-label')).toBeVisible();
+  await page.screenshot({path:`test-results/player-create-${browserName}.png`});
+});
 
 async function mockGoogle(page, { rejected = false } = {}) {
   await page.route(/^https:\/\//, route => route.abort());
@@ -26,7 +50,7 @@ async function mockGoogle(page, { rejected = false } = {}) {
     window.__rejectGoogle = rejected;
     window.supabase = { createClient: () => ({
       auth: {
-        onAuthStateChange() {}, getSession: async () => ({ data: { session: sessionStorage.getItem('google-verified') ? { user } : null } }),
+        onAuthStateChange(callback) { window.__authChange=callback; }, getSession: async () => ({ data: { session: sessionStorage.getItem('google-verified') ? { user } : null } }),
         signInAnonymously: async () => ({ error: { message: 'disabled' } }),
         signInWithOAuth: async () => { throw new Error('Redirect OAuth must not be used'); },
         signInWithIdToken: async args => {
@@ -54,13 +78,15 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.goto('/');
     await page.evaluate(() => localStorage.setItem('geowars-stats', JSON.stringify({ played: 3, totalCorrect: 5, bestStreak: 2 })));
     await chooser(page);
+    await page.locator('#btn-add-device-player').click();
     await page.locator('#player-local-name').fill('Ada');
-    await expect(page.getByLabel('Player name', { exact: true })).toBeVisible();
+    await expect(page.getByLabel('Nickname', { exact: true })).toBeVisible();
     await expect(page.locator('#player-local-avatar')).toHaveCount(0);
     await page.getByRole('button', { name: 'Create player', exact: true }).click();
     await expect(page.locator('#player-context-name')).toHaveText('🌍 Ada');
     expect(await page.evaluate(async () => (await GeoWarsDB.getStats()).played)).toBe(3);
     await chooser(page);
+    await page.locator('#btn-add-device-player').click();
     await page.locator('#player-local-name').fill('Ben');
     await page.getByRole('button', { name: 'Create player', exact: true }).click();
     await expect(page.locator('#player-context-name')).toHaveText('🌍 Ben');
@@ -83,6 +109,7 @@ test(`${viewport.width}: direct Google sign-in links the selected nickname and t
   await mockGoogle(page);
   await page.goto('/');
   await chooser(page);
+  await page.locator('#btn-add-device-player').click();
   await page.locator('#player-local-name').fill('Ada');
   await page.getByRole('button', { name: 'Create player', exact: true }).click();
   await expect(page.locator('#player-context-name')).toHaveText('🌍 Ada');
@@ -90,7 +117,7 @@ test(`${viewport.width}: direct Google sign-in links the selected nickname and t
     GeoWarsLearning.record(124, true);
     await GeoWarsDB.saveGameSession({ mode: 'practice', score: 100, correct: 1, total: 1, bestStreak: 1 });
   });
-  await chooser(page);
+  await chooser(page, false);
   expect(await page.evaluate(() => GeoWarsDB.isClaimed())).toBe(false);
   const google = page.getByRole('button', { name: 'Continue with Google', exact: true });
   await expect(google).toBeVisible();
@@ -103,6 +130,9 @@ test(`${viewport.width}: direct Google sign-in links the selected nickname and t
   await page.screenshot({ path: `test-results/google-direct-${viewport.width}.png` });
   await google.click();
   await page.waitForFunction(() => window.GeoWarsDB?.isClaimed() === true);
+  await expect(page.locator('#btn-header-google')).toBeHidden();
+  await expect(page.locator('.player-menu-name')).toHaveText('Ada');
+  await expect(page.locator('.player-menu-status')).toHaveText('Signed in');
   await expect(page.locator('#player-context-name')).toHaveText('🌍 Ada');
   const request = await page.evaluate(() => JSON.parse(sessionStorage.getItem('google-request')));
   expect(request.provider).toBe('google');
@@ -116,6 +146,40 @@ test(`${viewport.width}: direct Google sign-in links the selected nickname and t
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('account-calls')).includes('sync_player_progress'))).toBe(true);
   expect(await page.evaluate(() => JSON.parse(sessionStorage.getItem('account-calls')).includes('save_player_game'))).toBe(true);
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem(GeoWarsProfiles.storageKey('geowars-learning')))['124'].seen)).toBe(1);
+});
+}
+
+for (const viewport of [{width:320,height:568},{width:390,height:844},{width:640,height:900},{width:844,height:390},{width:1440,height:900}]) {
+test(`${viewport.width}: header follows restored auth and shows the nickname instead of an initial`, async ({page,browserName}) => {
+  await page.setViewportSize(viewport); await mockGoogle(page); await page.goto('/');
+  await page.evaluate(async()=>{
+    await GeoWarsDB.init();
+    const profile=GeoWarsProfiles.create('AtlasTraveller_WithLongNickname','🌍',false);
+    GeoWarsProfiles.update(profile.id,{cloudUserId:'11111111-1111-4111-8111-111111111111'});
+    await renderPlayerContext();
+  });
+  await expect(page.locator('.player-menu-name')).toHaveText('AtlasTraveller_WithLongNickname');
+  expect(await page.evaluate(() => {
+    const boxes = ['#btn-explorer-home', '.activity-home-shortcuts', '#btn-header-google', '#atlas-utility-menu > summary'].map(selector=>document.querySelector(selector).getBoundingClientRect()).filter(b=>b.width && b.height);
+    return boxes.flatMap((a,i)=>boxes.slice(i+1).filter(b=>Math.min(a.right,b.right)-Math.max(a.left,b.left)>1 && Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1).map(b=>({a:a.toJSON(),b:b.toJSON()})));
+  })).toEqual([]);
+
+  await expect(page.locator('.player-menu-status')).toHaveText('On this device');
+  await expect(page.locator('#btn-header-google')).toBeVisible();
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>window.__authChange('SIGNED_IN',{user:{id:'11111111-1111-4111-8111-111111111111',email:'ada@example.test',is_anonymous:false}}));
+  await expect(page.locator('#btn-header-google')).toBeHidden();
+  await expect(page.locator('.player-menu-status')).toHaveText('Signed in');
+  await page.locator('#atlas-utility-menu > summary').click();
+  await expect(page.locator('#player-context-name')).toContainText('AtlasTraveller_WithLongNickname');
+  await page.getByRole('button',{name:'Switch player',exact:true}).click();
+  await expect(page.locator('.player-google-options')).toBeHidden();
+  await page.locator('#btn-close-player-modal').click();
+  await page.screenshot({path:`test-results/player-identity-${browserName}-${viewport.width}.png`});
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+  await page.evaluate(()=>window.__authChange('SIGNED_OUT',null));
+  await expect(page.locator('#btn-header-google')).toBeVisible();
+  await expect(page.locator('.player-menu-status')).toHaveText('On this device');
 });
 }
 
@@ -181,3 +245,31 @@ test('a late response from an earlier chooser cannot complete a new sign-in atte
   await page.evaluate(() => window.__googleConfig.callback({ credential: 'mock-google-id-token', state: window.__googleButtons.at(-1).state }));
   await page.waitForFunction(() => window.GeoWarsDB?.isClaimed() === true);
 });
+
+for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390}]) {
+ test(`${viewport.width}: player overview reveals saved players and Google only on request`,async({page,browserName})=>{
+  await page.setViewportSize(viewport);await mockGoogle(page);await page.goto('/');
+  await page.evaluate(async()=>{await GeoWarsDB.init();GeoWarsProfiles.create('Dillon','',false);await renderPlayerContext();});
+  await page.locator('#atlas-utility-menu > summary').click();
+  await page.getByRole('button',{name:'Switch player',exact:true}).click();
+  await expect(page.locator('#chooser-current-name')).toHaveText('Dillon');
+  await expect(page.locator('#chooser-current-status')).toHaveText('On this device');
+  await expect(page.locator('#device-player-list')).not.toBeVisible();
+  await expect(page.locator('#btn-add-device-player')).not.toBeVisible();
+  await expect(page.locator('#player-google-button')).toBeEmpty();
+  expect(await page.evaluate(()=>window.__googleButtons?.length || 0)).toBe(0);
+  await page.screenshot({path:`test-results/player-overview-${browserName}-${viewport.width}.png`});
+  await page.locator('#player-switch-options > summary').click();
+  await expect(page.locator('#device-player-list')).toBeVisible();
+  await expect(page.locator('#btn-add-device-player')).toBeVisible();
+  await page.locator('#player-cloud-options > summary').click();
+  await expect(page.getByRole('button',{name:'Continue with Google',exact:true})).toBeVisible();
+  await page.evaluate(()=>window.__googleButtons.at(-1).click_listener());
+  await page.locator('#player-cloud-options > summary').click();
+  await expect(page.locator('#player-google-button')).toBeEmpty();
+  await page.evaluate(()=>window.__googleConfig.callback({credential:'late-token'}));
+  expect(await page.evaluate(()=>sessionStorage.getItem('google-request'))).toBeNull();
+  expect(await page.evaluate(()=>GeoWarsDB.isClaimed())).toBe(false);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ });
+}

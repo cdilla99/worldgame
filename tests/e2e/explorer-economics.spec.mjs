@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 const tinyPng = Buffer.from(
@@ -16,22 +17,22 @@ async function openEgypt(page) {
   await search.fill('Egypt');
   await page.getByRole('option', { name: /Egypt/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('Egypt');
-  await page.locator('#explorer-more-details > summary').click();
+  await page.getByRole('button', { name: 'View place details', exact: true }).click();
   await expect(page.locator('#explorer-economics-callout')).toBeVisible();
 }
 
-async function expectLandmarkBeforeEconomics(page) {
+async function expectEconomicsFirst(page) {
   const order = await page.locator('#explorer-more-details').evaluate(details =>
     Array.from(details.children)
       .filter(child => child.matches('.explorer-more-facts, #explorer-landmark-media, #explorer-economics-callout'))
       .map(child => child.id ? `#${child.id}` : '.explorer-more-facts')
   );
   expect(order).toEqual([
+    '#explorer-economics-callout',
     '#explorer-landmark-media',
-    '.explorer-more-facts',
-    '#explorer-economics-callout'
+    '.explorer-more-facts'
   ]);
-  expect(order.at(-1)).toBe('#explorer-economics-callout');
+  expect(order[0]).toBe('#explorer-economics-callout');
   expect(await page.locator('#explorer-landmark-media').evaluate(media => media.parentElement.id)).toBe('explorer-more-details');
 }
 
@@ -46,16 +47,16 @@ async function fulfillWikipedia(route, imageUrl = 'https://upload.wikimedia.org/
   });
 }
 
-test('economics is final when landmark media is loaded', async ({ page }) => {
+test('economics is first when landmark media is loaded', async ({ page }) => {
   await blockExternalRequests(page);
   await page.route('https://en.wikipedia.org/**', route => fulfillWikipedia(route));
   await page.route('https://upload.wikimedia.org/test-fixtures/**', route => route.fulfill({ contentType: 'image/png', body: tinyPng }));
   await openEgypt(page);
   await expect(page.locator('#explorer-landmark-media')).toBeVisible();
-  await expectLandmarkBeforeEconomics(page);
+  await expectEconomicsFirst(page);
 });
 
-test('economics is final while the landmark request is pending', async ({ page }) => {
+test('economics is first while the landmark request is pending', async ({ page }) => {
   await blockExternalRequests(page);
   let heldRoute;
   let markRequested;
@@ -68,13 +69,13 @@ test('economics is final while the landmark request is pending', async ({ page }
     await openEgypt(page);
     await requested;
     await expect(page.locator('#explorer-landmark-media')).toBeHidden();
-    await expectLandmarkBeforeEconomics(page);
+    await expectEconomicsFirst(page);
   } finally {
     await heldRoute?.abort().catch(() => {});
   }
 });
 
-test('economics is final when landmark media is unavailable after a request failure', async ({ page }) => {
+test('economics is first when landmark media is unavailable after a request failure', async ({ page }) => {
   await blockExternalRequests(page);
   let requests = 0;
   await page.route('https://en.wikipedia.org/**', route => {
@@ -84,10 +85,10 @@ test('economics is final when landmark media is unavailable after a request fail
   await openEgypt(page);
   await expect.poll(() => requests).toBeGreaterThan(0);
   await expect(page.locator('#explorer-landmark-media')).toBeHidden();
-  await expectLandmarkBeforeEconomics(page);
+  await expectEconomicsFirst(page);
 });
 
-test('economics is final after a landmark image failure', async ({ page }) => {
+test('economics is first after a landmark image failure', async ({ page }) => {
   await blockExternalRequests(page);
   let imageRequests = 0;
   await page.route('https://en.wikipedia.org/**', route => fulfillWikipedia(route, 'https://upload.wikimedia.org/test-fixtures/fail.png'));
@@ -99,7 +100,7 @@ test('economics is final after a landmark image failure', async ({ page }) => {
   await expect.poll(() => imageRequests).toBeGreaterThan(0);
   await expect.poll(() => page.locator('#explorer-landmark-media-image').getAttribute('src')).toBeNull();
   await expect(page.locator('#explorer-landmark-media')).toBeHidden();
-  await expectLandmarkBeforeEconomics(page);
+  await expectEconomicsFirst(page);
 });
 
 test('Big Mac shows a modeled-estimate prefix and no separate tooltip', async ({ page }) => {
@@ -148,7 +149,7 @@ test('preservation: country values and territory exclusion ignore sibling order'
   await expect(page.locator('#explorer-economics-title')).toHaveText('Economy');
   await expect(economics.locator('small')).toHaveText('2026 · USD');
   await expect(economics.locator('dt')).toHaveText([
-    'Avg annual gross salary', 'Big Mac', 'Coke · 330 ml'
+    'Avg annual gross salary', 'Big Mac', 'Cola · 330 ml'
   ]);
   await expect(page.locator('#explorer-economics-salary')).toHaveText('$1,620');
   await expect(page.locator('#explorer-economics-big-mac')).toHaveText('$2.65');
@@ -164,7 +165,7 @@ test('preservation: country values and territory exclusion ignore sibling order'
     'explorer-economics-callout', 'explorer-landmark-media', 'explorer-more-facts'
   ]);
 
-  const search = page.getByRole('combobox', { name: 'Find a country or territory' });
+  const search = page.getByRole('combobox', { name: 'Search all places' });
   await search.fill('French Guiana');
   await page.getByRole('option', { name: /French Guiana/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('French Guiana');
@@ -179,7 +180,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   await page.goto('/');
   await page.locator('#btn-explore-hunt').click();
 
-  const search = page.getByRole('combobox', { name: 'Find a country or territory' });
+  const search = page.getByRole('combobox', { name: 'Search all places' });
   const canvas = page.locator('#explorer-globe-canvas');
   const details = page.locator('#explorer-more-details');
   const summary = details.locator('summary');
@@ -187,7 +188,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   await expect(page.getByRole('group', { name: 'World Explorer mode', includeHidden: true })).toBeAttached();
   await expect(page.getByRole('listbox', { name: 'Place search results', includeHidden: true })).toBeAttached();
   await expect(canvas).toHaveAccessibleName(
-    /^Interactive country globe\. .+ is centered\. Use arrow keys to rotate, plus or minus to zoom, and Enter to select\.$/
+    /^Interactive world globe\. .+ is centered\. Use arrow keys to rotate, plus or minus to zoom, and Enter to select\.$/
   );
   const centeredNameBeforeSelection = await canvas.getAttribute('aria-label');
   expect(centeredNameBeforeSelection).not.toBeNull();
@@ -217,7 +218,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   await search.press('Enter');
   await expect(page.locator('#explorer-country-name')).toHaveText('Egypt');
   await expect(canvas).toHaveAccessibleName(
-    'Interactive country globe. Egypt is centered. Use arrow keys to rotate, plus or minus to zoom, and Enter to select.'
+    'Interactive world globe. Egypt is centered. Use arrow keys to rotate, plus or minus to zoom, and Enter to select.'
   );
   await expect(search).toBeFocused();
 
@@ -231,7 +232,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   const huntMode = page.locator('#btn-explorer-hunt');
   await page.locator('#btn-activity-home').click();
   await expect(challengeMode).toHaveAttribute('aria-pressed', 'true');
-  await page.locator('#btn-challenge-hunt').click();
+  await startLauncherGame(page, 'hunt');
   await expect(challengeMode).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByRole('timer', { name: 'Country Hunt time remaining' })).toBeVisible();
   await expect(huntMode).toHaveAttribute('aria-pressed', 'true');

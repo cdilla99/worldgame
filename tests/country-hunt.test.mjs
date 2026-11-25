@@ -157,7 +157,7 @@ test('Country Hunt uses game audio, celebration, and a paused success beat', () 
   assert.match(script, /playExplorerSound\('playCorrect'/);
   assert.match(script, /huntPausedAt = Date\.now\(\)/);
   assert.match(script, /}, 1600\)/);
-  assert.match(script, /Particles\?\.burst/);
+  assert.doesNotMatch(script, /Particles\?\.burst/);
   assert.match(styles, /@keyframes explorer-confetti-burst/);
 });
 

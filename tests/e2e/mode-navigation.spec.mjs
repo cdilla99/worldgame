@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -29,7 +30,7 @@ test('Player contains preferences while challenge controls live in the difficult
   await expect(page.locator('#btn-explorer-music')).toBeVisible();
   await expect(page.locator('#atlas-utility-panel [data-level]')).toHaveCount(0);
   await page.locator('#btn-close-player-panel').click();
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   await page.locator('#btn-game-difficulty').click();
   await expect(page.locator('#activity-settings-dialog [data-level]')).toHaveCount(5);
   await expect(page.locator('#activity-settings-dialog [data-continent]:visible')).toHaveCount(0);
@@ -64,7 +65,7 @@ test('quiz outlines fit their frame and the flag hint stays in its corner', asyn
   for (const size of [{ width: 1440, height: 900 }, { width: 390, height: 844 }]) {
     await page.setViewportSize(size);
     await page.goto('/');
-    await page.locator('#btn-challenge-shapes').click();
+    await startLauncherGame(page, 'shapes');
     for (let round = 0; round < 8; round++) {
       await expect(page.locator('#silhouette-img')).toBeVisible();
       const fit = await page.evaluate(() => {

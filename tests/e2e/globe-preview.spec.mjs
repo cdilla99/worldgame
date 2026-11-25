@@ -9,6 +9,9 @@ async function openGlobe(page, { flags = true, reducedMotion = 'no-preference' }
   await page.clock.install({ time: new Date('2026-11-10T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-11-10T12:00:01Z'));
   await page.goto('/');
+  if (await page.locator('body').getAttribute('data-activity') !== 'home') {
+    await page.evaluate(() => GeoWars.activities.home({focus:false}));
+  }
   const preview = page.locator('#activity-hunt-preview');
   await expect(preview).toHaveAttribute('data-preview-country', '18');
   await page.clock.runFor(32);
@@ -90,6 +93,18 @@ test('a blocked flag keeps the country name and compact country-code fallback', 
   const preview = await openGlobe(page, { flags: false, reducedMotion: 'reduce' });
   await expect(preview.locator('.atlas-hunt-answer')).toContainText('South Africa');
   await expect(preview.locator('.asset-fallback__code')).toHaveText('ZA');
+});
+test('preview controls explicitly start reduced-motion previews and pause both cycles', async ({page})=>{
+  const preview=await openGlobe(page,{reducedMotion:'reduce'});
+  await page.getByRole('button',{name:'Play previews',exact:true}).click();
+  await page.clock.runFor(8200);
+  await expect(preview).not.toHaveAttribute('data-preview-country','18');
+  await page.getByRole('button',{name:'Pause previews',exact:true}).click();
+  const country=await preview.getAttribute('data-preview-country');
+  const shape=await page.locator('#quiz-preview-art .atlas-quiz-shape.is-visible path').getAttribute('d');
+  await page.clock.runFor(20000);
+  await expect(preview).toHaveAttribute('data-preview-country',country);
+  expect(await page.locator('#quiz-preview-art .atlas-quiz-shape.is-visible path').getAttribute('d')).toBe(shape);
 });
 
 test('scrolling away freezes drawing and returning rejoins the shared cycle', async ({ page }) => {

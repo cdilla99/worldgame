@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', hasTouch: true });
@@ -7,31 +8,19 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: activity home is centered, scales previews and exposes both paths`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
-    await expect(page.locator('.atlas-primary-nav')).toBeHidden();
-    for (const id of ['btn-explore-hunt', 'btn-challenge-hunt', 'btn-explore-shapes', 'btn-challenge-shapes', 'btn-activity-daily', 'btn-header-google']) await expect(page.locator('#' + id)).toBeVisible();
+    const phone = viewport.width < 768 || (viewport.width <= 960 && viewport.height <= 500);
+    await expect(page.locator('body')).toHaveAttribute('data-activity', phone ? 'hunt-explore' : 'home');
+    await openLauncher(page);
+    await expect(page.locator('.atlas-primary-nav')).toBeVisible();
+    for (const id of ['btn-explore-hunt', 'btn-challenge-hunt', 'btn-explore-shapes', 'btn-challenge-shapes']) await expect(page.locator('#' + id)).toBeVisible();
+    await expect(page.locator('#btn-activity-daily')).toBeHidden();
     for (const button of await page.locator('.activity-paths button').all()) {
-      await expect(button).toHaveAccessibleName(/^(Practise|Play) (Country Hunt|Shape Quiz)$/);
+      await expect(button).toHaveAccessibleName(/^(Explore globe|Learn shapes|Play Country Hunt|Play Shape Quiz)$/);
       await expect(button.locator('.activity-action-label')).toBeVisible();
-      await expect(button.locator('svg')).toBeVisible();
-      await expect.poll(() => button.locator('svg').evaluate(svg => svg.getBBox().width)).toBeGreaterThan(0);
       const box = await button.boundingBox();
-      expect(box.width).toBeGreaterThan(80);
-      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.width).toBeGreaterThan(40);
+      expect(box.height).toBe(viewport.width >= 960 ? 22 : 48);
     }
-    const daily = page.locator('#btn-activity-daily');
-    await expect(daily).toHaveAccessibleName('Daily challenge');
-    await expect(daily.locator('.activity-action-label')).toBeVisible();
-    await expect(daily.locator('svg')).toBeVisible();
-    await expect.poll(() => daily.locator('svg').evaluate(svg => svg.getBBox().width)).toBeGreaterThan(0);
-    const dailyBox = await daily.boundingBox();
-    expect(dailyBox.width).toBeGreaterThan(120);
-    expect(dailyBox.height).toBe(44);
-    const iconFits = await daily.locator('svg').evaluate(svg => {
-      const b = svg.getBBox();
-      return b.x >= 0 && b.y >= 0 && b.x + b.width <= 24 && b.y + b.height <= 24;
-    });
-    expect(iconFits).toBe(true);
     await expect(page.locator('[data-level="cadet"]')).toBeHidden();
     await expect(page.locator('#btn-sprint')).toBeHidden();
     const app = await page.locator('.app').boundingBox();
@@ -51,16 +40,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 
 test('action labels remain visible on touch and keyboard navigation', async ({ page }) => {
   await page.goto('/');
-  const daily = page.getByRole('button', { name: 'Daily challenge', exact: true });
-  await daily.focus();
-  await expect(daily.locator('.activity-action-label')).toBeVisible();
-  const tooltip = await daily.locator('.activity-action-label').boundingBox();
-  expect(tooltip.x).toBeGreaterThanOrEqual(0);
-  expect(tooltip.x + tooltip.width).toBeLessThanOrEqual(1280);
-  const explore = page.getByRole('button', { name: 'Practise Country Hunt', exact: true });
+  await openLauncher(page);
+  const explore = page.getByRole('button', { name: 'Explore globe', exact: true });
   await explore.focus();
   await expect(explore.locator('.activity-action-label')).toBeVisible();
-  await expect(explore.locator('.activity-action-label')).toHaveText('Practise');
+  await expect(explore.locator('.activity-action-label')).toHaveText('Explore');
   await page.keyboard.press('Tab');
   const challenge = page.getByRole('button', { name: 'Play Country Hunt', exact: true });
   await expect(challenge).toBeFocused();
@@ -72,7 +56,7 @@ test('action labels remain visible on touch and keyboard navigation', async ({ p
 test('Shape Quiz difficulty pauses play, resumes on dismissal, and restarts on selection', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   await expect(page.locator('#game')).toBeVisible();
   await expect(page.locator('#game-mode-label')).toBeHidden();
   await expect(page.locator('#btn-game-difficulty')).toHaveText('Difficulty: Auto');
@@ -105,40 +89,31 @@ test('Shape Quiz difficulty pauses play, resumes on dismissal, and restarts on s
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }]) {
-  test(`${viewport.width}: active quiz keeps the difficulty button usable without horizontal overflow`, async ({ page }) => {
+  test(`${viewport.width}: active quiz gives the outline space and keeps exit usable without horizontal overflow`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-challenge-shapes').click();
-    await expect(page.locator('#btn-game-difficulty')).toBeInViewport({ ratio: 1 });
-    const size = await page.locator('#btn-game-difficulty').boundingBox();
-    expect(size.width).toBeGreaterThanOrEqual(100);
-    expect(size.height).toBeGreaterThanOrEqual(44);
+    await startLauncherGame(page, 'shapes');
+    await expect(page.locator('#btn-game-difficulty')).toBeHidden();
+    await expect(page.locator('#silhouette-box')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#btn-quit')).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-    await page.locator('#btn-game-difficulty').click();
-    await expect(page.locator('[data-level="expert"]')).toBeVisible();
-    await page.locator('#btn-close-activity-settings').click();
-    await expect(page.locator('#btn-game-difficulty')).toBeFocused();
     await page.screenshot({ path: `test-results/activity-game-${viewport.width}.png`, fullPage: true });
   });
 }
 
-test('Country Hunt has Explore and Challenge paths with paused, effective difficulty settings', async ({ page }) => {
-  await page.setViewportSize({ width: 390, height: 844 });
+test('Country Hunt applies configured difficulty and confirms returning to Play', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
-  await page.locator('#btn-explore-hunt').click();
-  await expect(page.locator('body')).toHaveAttribute('data-activity', 'hunt-explore');
-  await expect(page.locator('#btn-activity-difficulty')).toBeHidden();
-  await page.locator('#btn-activity-challenge').click();
-  await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntTargetId)).not.toBeNull();
-  await page.locator('#btn-activity-difficulty').click();
-  expect(await page.evaluate(() => GeoWars.explorer.getState().huntPaused)).toBe(true);
-  await page.locator('[data-level="expert"]').click();
-  await expect(page.locator('#btn-activity-difficulty')).toHaveText('Difficulty: Expert');
+  await page.locator('#btn-challenge-hunt').click();
+  await page.locator('#play-difficulty').selectOption('expert');
+  await page.locator('#btn-activity-start').click();
+  await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntActive)).toBe(true);
+  expect(await page.evaluate(() => GeoWars.activities.getHuntOptions().level)).toBe('expert');
   await expect.poll(() => page.evaluate(() => {
     const id = GeoWars.explorer.getState().huntTargetId;
     return countryCards.some(c => c.id === id && ['hard', 'expert'].includes(c.difficulty));
   })).toBe(true);
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-explorer-home').click();
   await expect(page.locator('#hunt-switch-confirm')).toBeVisible();
   await page.locator('#btn-hunt-switch-yes').click();
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
@@ -146,11 +121,12 @@ test('Country Hunt has Explore and Challenge paths with paused, effective diffic
 
 test('Shape Quiz Explore and Daily Puzzle are reachable from the activity home', async ({ page }) => {
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-shapes').click();
   await expect(page.locator('#atlas-shapes-workspace')).toBeVisible();
-  await expect(page.locator('#activity-section-title')).toHaveText('Shape Quiz');
-  await page.locator('#btn-activity-home').click();
-  await page.locator('#btn-activity-daily').click();
+  await expect(page.locator('body')).toHaveAttribute('data-atlas-view', 'shapes');
+  await page.locator('#btn-explorer-home').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-screen')).toBeVisible();
   await expect(page.locator('#activity-context')).toBeHidden();
   await page.locator('#btn-explorer-home img').click();
@@ -159,7 +135,8 @@ test('Shape Quiz Explore and Daily Puzzle are reachable from the activity home',
 
 test('plain Sign in opens the player chooser with Google available inside', async ({ page }) => {
   await page.goto('/');
-  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await page.locator('#atlas-utility-menu > summary').click();
+  await page.locator('#btn-choose-player').click();
   await expect(page.locator('#player-profile-modal')).toBeVisible();
   await expect(page.locator('#player-google-status')).not.toHaveText('');
 });
@@ -168,7 +145,7 @@ test('a long signed-in name stays inside the phone header', async ({ page }) => 
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   await page.evaluate(() => renderPlayerContext({ claimed: true, local: true, displayName: 'A very long player name on a shared phone', email: 'player@example.test' }));
-  await expect(page.locator('#btn-header-google')).toBeInViewport({ ratio: 1 });
+  await expect(page.locator('#atlas-utility-menu > summary')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
 
@@ -180,7 +157,7 @@ test('flag colours and symbols stay concealed until the hint or answer reveals t
   for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-challenge-shapes').click();
+    await startLauncherGame(page, 'shapes');
     await page.evaluate(() => startGame({ deckCardIds: [countryCards.find(c => /turk/i.test(c.name)).id, 2], sessionKind: 'standard' }));
     const hint = page.locator('#flag-hint');
     await expect(hint).toBeVisible();
@@ -206,7 +183,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: challenge results keep the completed level and replay at the chosen difficulty`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-challenge-shapes').click();
+    await startLauncherGame(page, 'shapes');
     const answer = await page.evaluate(() => state.currentCard.name);
     if (await page.locator('#btn-show-options').isVisible()) await page.locator('#btn-show-options').click();
     await page.locator('#choices button').filter({ hasText: answer }).click();
@@ -214,6 +191,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('#results')).toBeVisible();
     await expect(page.locator('#btn-again')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#btn-home')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#res-score')).toBeVisible();
+    await expect(page.locator('#res-streak')).not.toBeVisible();
+    await page.locator('#quiz-result-details > summary').click();
     const levels = page.locator('#quiz-next-difficulty');
     await expect(levels).toBeVisible();
     await expect(levels.locator('button')).toHaveText(await page.evaluate(() => GeoWarsDifficulty.listLevels().map(level => level.name)));
@@ -231,6 +211,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('#btn-game-difficulty')).toHaveText('Difficulty: Medium');
     expect(await page.evaluate(() => state.level)).toBe('explorer');
     await page.evaluate(() => endGame());
+    await page.locator('#quiz-result-details > summary').click();
     await expect(levels.getByRole('button', { name: 'Medium', exact: true })).toHaveAttribute('aria-pressed', 'true');
     await expect(page.locator('#res-correct')).toHaveText('0/1');
   });
@@ -239,12 +220,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 test('Country Hunt results replay with a new difficulty and retain the final score', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
-  await page.locator('#btn-challenge-hunt').click();
+  await startLauncherGame(page, 'hunt');
   await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntTargetId)).not.toBeNull();
   await page.evaluate(() => {
     GeoWars.explorer.submitCountry(GeoWars.explorer.getState().huntTargetId);
     GeoWars.explorer.endHunt(true);
   });
+  await page.locator('#hunt-result-details > summary').click();
   const levels = page.locator('#hunt-next-difficulty');
   await expect(levels).toBeVisible();
   await levels.getByRole('button', { name: 'Expert', exact: true }).click();

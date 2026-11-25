@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', hasTouch: true });
@@ -7,7 +8,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: facts keep feedback open and Next advances once`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-challenge-shapes').click();
+    await startLauncherGame(page, 'shapes');
     if (await page.locator('#btn-show-options').isVisible()) await page.locator('#btn-show-options').click();
     const answer = await page.evaluate(() => state.currentCard.name);
     const originalOutline = await page.locator('#silhouette-img').innerHTML();
@@ -48,7 +49,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 
 test('untouched timed feedback still advances automatically', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   if (await page.locator('#btn-show-options').isVisible()) await page.locator('#btn-show-options').click();
   await page.locator('#choices .choice-btn:not(.hidden)').first().click();
   const round = await page.evaluate(() => state.total);

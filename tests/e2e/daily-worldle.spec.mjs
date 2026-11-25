@@ -7,6 +7,21 @@ test.beforeEach(async ({ page }) => {
   await expect(page.locator('#worldle-shape-art svg')).toBeVisible();
 });
 
+test('home identifies an unfinished daily puzzle and resumes its saved guesses', async ({ page }) => {
+  const wrong = await page.evaluate(() => {
+    const target = GeoWarsDailyWorldle.getDailyGame(countryCards).target;
+    return countryCards.find(card => card.id !== target.id).name;
+  });
+  await page.locator('#worldle-guess-input').fill(wrong);
+  await page.locator('#worldle-guess-submit').click();
+  await page.locator('#btn-explorer-home').click();
+  await expect(page.locator('#activity-daily-status')).toHaveText('In progress · 1 guess');
+  await expect(page.locator('#btn-activity-daily')).toHaveAccessibleName(/1 guess made\. Continue/);
+  await page.locator('#btn-activity-daily').click();
+  await expect(page.locator('#worldle-shape-art svg')).toBeVisible();
+  expect(await page.evaluate(() => GeoWarsDailyWorldle.getDailyGame(countryCards).guesses.length)).toBe(1);
+});
+
 test('real guesses give geographic hints, survive reload, and complete the puzzle', async ({ page }) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
@@ -89,7 +104,7 @@ test('Daily uses the logo to return home and shows geographic guidance without s
     await expect(page.locator('#btn-explorer-home')).toBeInViewport({ ratio: 1 });
     expect(await page.locator('#worldle-screen').innerText()).not.toMatch(/Daily discovery|Trust your first instinct|Your adventure starts here/);
     await page.screenshot({ path: `test-results/daily-home-guidance-${width}.png`, fullPage: true });
-    await page.locator('#btn-explorer-home img').click();
+    await page.locator('#btn-explorer-home').click();
     await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
     await page.locator('#btn-activity-daily').click();
   }

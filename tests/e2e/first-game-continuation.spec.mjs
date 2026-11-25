@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', hasTouch: true });
@@ -7,7 +8,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: Hunt results expose replay and Home before settings`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-challenge-hunt').click();
+    await startLauncherGame(page, 'hunt');
     await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntTargetId)).not.toBeNull();
     await page.evaluate(() => {
       GeoWars.explorer.submitCountry(GeoWars.explorer.getState().huntTargetId);
@@ -65,7 +66,7 @@ test('Daily exhausted guesses show a completed result rather than an unplayed ch
 test('wrong-answer feedback retains the exact outline beside the correct name', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   await expect(page.locator('#silhouette-img')).toBeVisible();
   const original = await page.locator('#silhouette-img').innerHTML();
   const name = await page.evaluate(() => state.currentCard.name);

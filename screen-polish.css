@@ -1,0 +1,46 @@
+/* Shared fixes for the setup, results and place-details screens. */
+body.activity-navigation :is(.results-card, .activity-settings-dialog) {
+  background: var(--color-surface);
+}
+body.activity-navigation .activity-play-fields { margin: 0; }
+body.activity-navigation .play-options { margin: 20px 0; }
+body.activity-navigation .activity-start { margin-top: 16px; }
+body.activity-navigation .activity-personal-best { margin: 16px 0 0; }
+body.activity-navigation #game-review {
+  max-height: none;
+  overflow: visible;
+  margin: 24px 0 0;
+  text-align: left;
+}
+body.activity-navigation .review-title { padding: 20px 0 8px; font-size: 1rem; }
+body.activity-navigation .review-row {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) minmax(0, auto);
+  gap: 12px;
+  padding: 14px 0;
+  align-items: center;
+}
+body.activity-navigation .review-name { overflow-wrap: anywhere; }
+body.activity-navigation .review-meta { font-size: .875rem; text-align: right; }
+body.activity-navigation .logged-in-badge {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  margin: 16px auto 0;
+  color: var(--color-muted);
+  font-size: .875rem;
+}
+#leaderboard-close { display: grid; place-items: center; width: 44px; flex-shrink: 0; }
+#leaderboard-name-rule { font-size: .875rem; line-height: 1.5; color: var(--color-muted); }
+/* The side-by-side desktop panel already contains the place details. */
+@media (min-width: 901px) {
+  body.activity-navigation .explorer-details-action { display: none; }
+}
+@media (max-width: 420px) {
+  body.activity-navigation .review-row { grid-template-columns: 24px minmax(0, 1fr); gap: 4px 10px; }
+  body.activity-navigation .review-icon { grid-row: 1 / 3; }
+  body.activity-navigation .review-meta { grid-column: 2; text-align: left; }
+}
+
+.leaderboard-signin-note { font-size: .875rem; line-height: 1.5; color: var(--color-muted); }
+#leaderboard-leave { margin-bottom: 12px; }

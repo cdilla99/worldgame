@@ -3,38 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#0a0a10" />
-  <title>EARTHLING | World Geography Game</title>
-  <meta name="description" content="EARTHLING is a browser geography game: explore an interactive globe, learn 197 countries, and test yourself with shape and country-hunt challenges." />
+  <meta name="theme-color" content="#101a18" />
+  <title>Earthling Game | World Geography Game</title>
+  <meta name="author" content="Collin Dillon">
+  <link rel="canonical" href="https://earthlinggame.com/">
+  <meta name="description" content="Explore countries, territories and geographic regions on an interactive globe, then play country and shape quizzes with EARTHLING." />
   <meta name="robots" content="index, follow" />
-  <link rel="icon" href="assets/earthling-icon.svg" type="image/svg+xml" />
-  <link rel="apple-touch-icon" href="assets/earthling-icon.svg" />
+  <link rel="icon" href="assets/earthling-icon.svg?v=20261124-atlas1" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="assets/earthling-icon-180.png?v=20261124-atlas1" />
   <link rel="manifest" href="assets/site.webmanifest" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="EARTHLING" />
   <meta property="og:title" content="EARTHLING | World Geography Game" />
-  <meta property="og:description" content="Explore an interactive globe, learn 197 countries, and test yourself with shape and country-hunt challenges." />
+  <meta property="og:description" content="Explore countries, territories and geographic regions on an interactive globe, then play country and shape quizzes." />
   <meta property="og:image" content="assets/geowars-logo.svg" />
 
   <!-- Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="EARTHLING | World Geography Game" />
-  <meta name="twitter:description" content="Explore an interactive globe, learn 197 countries, and test yourself with shape and country-hunt challenges." />
+  <meta name="twitter:description" content="Explore countries, territories and geographic regions on an interactive globe, then play country and shape quizzes." />
   <meta name="twitter:image" content="assets/geowars-logo.svg" />
 
   <link rel="stylesheet" href="styles.css?v=20261108-flagcover1" />
   <link rel="stylesheet" href="ux-polish.css?v=20261115-startup1" />
-  <link rel="stylesheet" href="globe-explorer.css?v=20261115-antarctica1" />
+  <link rel="stylesheet" href="globe-explorer.css?v=20261117-mobbin-review1" />
   <link rel="stylesheet" href="atlas.css?v=20261108-playerclose1" />
   <link rel="stylesheet" href="design-review.css?v=20261107-mode-nav2" />
   <link rel="stylesheet" href="worldle.css?v=20261108-layout2" />
   <link rel="stylesheet" href="theme.css?v=20261107-clean2" />
-  <link rel="stylesheet" href="mobile.css?v=20261114-login1" />
+  <link rel="stylesheet" href="mobile.css?v=20261117-details-access1" />
   <link rel="stylesheet" href="activities.css?v=20261115-pickers1" />
-  <link rel="stylesheet" href="app-design.css?v=20261115-auto1" />
-  <link rel="stylesheet" href="retro-theme.css?v=20261115-pickers1" />
+  <link rel="stylesheet" href="app-design.css?v=20261123-controls2" />
+  <link rel="stylesheet" href="retro-theme.css?v=20261123-views3" />
+  <link rel="stylesheet" href="leaderboard.css?v=20261124-subtle-rows1" />
+  <link rel="stylesheet" href="screen-polish.css?v=20261120-screens1" />
+  <link rel="stylesheet" href="/color-separation.css?v=20261124-rankings-layout1">
+  <link rel="stylesheet" href="mobile-native.css?v=20261124-phone-actions1">
 </head>
 <body class="is-explorer-active">
   <script>if (new URLSearchParams(location.search).get('design') === 'atlas') document.body.classList.add('design-review');</script>
@@ -62,10 +68,10 @@
 
       <section class="landing-hero" aria-labelledby="landing-title">
         <h1 id="landing-title" class="landing-tagline">Explore the world.</h1>
-        <p id="landing-objective" class="landing-objective">Drag the globe and select a country to discover something new.</p>
+        <p id="landing-objective" class="landing-objective">Select a country, territory or region to explore.</p>
         <p id="landing-eyebrow" class="landing-eyebrow" hidden>Interactive world atlas</p>
         <ul class="landing-proof" aria-label="Explorer highlights" hidden>
-          <li><strong id="landing-proof-one-value">197</strong><span id="landing-proof-one-label">countries</span></li>
+          <li><strong id="landing-proof-one-value">197</strong><span id="landing-proof-one-label">quiz countries</span></li>
           <li><strong id="landing-proof-two-value">Free</strong><span id="landing-proof-two-label">to explore</span></li>
           <li><strong id="landing-proof-three-value">Your pace</strong><span id="landing-proof-three-label">no pressure</span></li>
         </ul>
@@ -114,7 +120,7 @@
         </div>
         <div class="landing-challenge-grid">
           <button id="btn-open-explorer-hunt" class="landing-challenge-card landing-challenge-card-primary" type="button">
-            <span><strong>Country Hunt</strong><small>We name a country, you find it on the globe. 60 seconds.</small></span>
+            <span><strong>Country Hunt</strong><small>We name a country, you find it on the globe.</small></span>
             <span class="landing-challenge-action">Start</span>
           </button>
           <button id="btn-landing-shape-game" class="landing-challenge-card" type="button" aria-expanded="false" aria-controls="shape-challenge-panel">
@@ -244,29 +250,38 @@
     <section id="explorer" class="screen explorer-screen atlas-shell" aria-label="Playable Atlas" data-atlas-view="globe">
       <header class="explorer-utility atlas-header">
         <div class="explorer-brand">
-          <button id="btn-explorer-home" class="explorer-home-logo" type="button" data-explorer-home aria-label="Home">
-            <img class="atlas-logo-globe" src="assets/geowars-logo.svg" alt="EARTHLING">
+          <button id="btn-explorer-home" class="explorer-home-logo" type="button" data-explorer-home aria-label="Earthling Game home">
+            <span class="earthling-brand"><svg class="earthling-globe-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg?v=20261124-atlas1#icon-earthling"/></svg><span>earthling<span class="earthling-brand-game"> game</span></span></span>
           </button>
         </div>
+          <div class="activity-home-shortcuts">
+          <button id="btn-home-leaderboard" class="activity-daily" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog"><svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M8 3h8v5a4 4 0 0 1-8 0V3ZM8 5H4v2a4 4 0 0 0 4 4m8-6h4v2a4 4 0 0 1-4 4M12 12v6m-4 3h8m-6-3h4v3h-4z" fill="none" stroke="currentColor"/></svg><span class="activity-action-label">Leaderboard</span></button>
+          <button id="btn-activity-daily" class="activity-daily" type="button" aria-label="Daily challenge">
+            <svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-daily"/></svg>
+            <span class="activity-daily-copy"><span class="activity-action-label">Daily challenge</span><small id="activity-daily-status" hidden></small></span>
+          </button>
+          </div>
         <nav class="atlas-primary-nav" aria-label="Atlas modes">
           <button id="btn-mode-explore" class="is-active" type="button" aria-pressed="true" aria-controls="atlas-globe-workspace atlas-shapes-workspace" aria-label="Explore, globe and shapes">
             <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M128,24h0A104,104,0,1,0,232,128,104.12,104.12,0,0,0,128,24Zm88,104a87.61,87.61,0,0,1-3.33,24H174.16a157.44,157.44,0,0,0,0-48h38.51A87.61,87.61,0,0,1,216,128ZM102,168H154a115.11,115.11,0,0,1-26,45A115.27,115.27,0,0,1,102,168Zm-3.9-16a140.84,140.84,0,0,1,0-48h59.88a140.84,140.84,0,0,1,0,48ZM40,128a87.61,87.61,0,0,1,3.33-24H81.84a157.44,157.44,0,0,0,0,48H43.33A87.61,87.61,0,0,1,40,128ZM154,88H102a115.11,115.11,0,0,1,26-45A115.27,115.27,0,0,1,154,88Zm52.33,0H170.71a135.28,135.28,0,0,0-22.3-45.6A88.29,88.29,0,0,1,206.37,88ZM107.59,42.4A135.28,135.28,0,0,0,85.29,88H49.63A88.29,88.29,0,0,1,107.59,42.4ZM49.63,168H85.29a135.28,135.28,0,0,0,22.3,45.6A88.29,88.29,0,0,1,49.63,168Zm98.78,45.6a135.28,135.28,0,0,0,22.3-45.6h35.66A88.29,88.29,0,0,1,148.41,213.6Z"/></svg>
             <span class="atlas-nav-copy"><strong>Explore</strong></span>
           </button>
-          <button id="btn-mode-challenge" type="button" aria-pressed="false" aria-controls="atlas-challenge-panel" aria-label="Challenge, Country Hunt and Shape Quiz">
-            <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M221.87,83.16A104.1,104.1,0,1,1,195.67,49l22.67-22.68a8,8,0,0,1,11.32,11.32l-96,96a8,8,0,0,1-11.32-11.32l27.72-27.72a40,40,0,1,0,17.87,31.09,8,8,0,1,1,16-.9,56,56,0,1,1-22.38-41.65L184.3,60.39a87.88,87.88,0,1,0,23.13,29.67,8,8,0,0,1,14.44-6.9Z"/></svg>
-            <span class="atlas-nav-copy"><strong><span class="desktop-nav-label">Challenge</span><span class="mobile-nav-label">Play</span></strong></span>
+          <button id="btn-mode-challenge" type="button" aria-pressed="false" aria-controls="atlas-challenge-panel" aria-label="Play, Country Hunt and Shape Quiz">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M7 4l14 8-14 8V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+            <span class="atlas-nav-copy"><strong><span class="desktop-nav-label">Play</span><span class="mobile-nav-label">Play</span></strong></span>
           </button>
           <button id="btn-open-worldle" class="atlas-nav-worldle" type="button" aria-pressed="false" aria-controls="worldle-screen" aria-label="Daily Puzzle, today's Worldle">
             <svg class="icon" viewBox="0 0 256 256" fill="currentColor" aria-hidden="true" focusable="false"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></svg>
-            <span class="atlas-nav-copy"><strong><span class="desktop-nav-label">Daily Puzzle</span><span class="mobile-nav-label">Daily</span></strong></span>
+            <span class="atlas-nav-copy"><strong><span class="desktop-nav-label">Daily</span><span class="mobile-nav-label">Daily</span></strong></span>
           </button>
         </nav>
-        <button id="btn-header-google" class="activity-signin" type="button" aria-label="Sign in"><span id="header-google-label">Sign in</span></button>
-        <details id="atlas-utility-menu" class="atlas-utility-menu">
+        <button id="btn-header-google" class="activity-signin" type="button" aria-label="Sign in" hidden><span id="header-google-label">Sign in</span></button>
+        <details id="atlas-utility-menu" class="atlas-utility-menu" data-signed-in="false">
           <summary aria-label="Player and preferences">
+            <span class="player-menu-guest">Sign in</span>
             <svg class="player-avatar" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
-            <span class="player-initial" aria-hidden="true" hidden></span>
+            <span class="player-menu-identity" hidden><span class="player-menu-name"></span><span class="player-menu-status sr-only"></span></span>
+            <svg class="player-menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
             <span class="sr-only">Player</span>
           </summary>
           <button id="player-menu-backdrop" class="player-menu-backdrop" type="button" tabindex="-1" aria-label="Dismiss player menu" hidden></button>
@@ -277,6 +292,7 @@
             </div>
             <div id="atlas-player-slot" class="atlas-player-slot"></div>
             <div class="atlas-preference-controls" aria-label="Preferences">
+              <button class="leaderboard-open" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog">Leaderboard</button>
               <button id="btn-sound-effects" type="button" role="switch" aria-label="Sound effects" aria-checked="true">
                 <svg class="icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-sound"></use></svg>
                 <span>Sound effects</span><span class="player-switch" aria-hidden="true"></span>
@@ -290,6 +306,15 @@
                 <span>Haptics off</span>
               </button>
             </div>
+            <nav class="player-about-links" aria-label="About Earthling Game">
+              <a href="/about.html">About Earthling Game</a>
+              <a class="app-privacy-link" href="/privacy.html" aria-haspopup="dialog">Privacy</a>
+            </nav>
+            <details id="explorer-place-options" class="explorer-place-options"><summary>Globe places</summary><div class="explorer-place-filters" role="group" aria-label="Places to explore">
+              <button type="button" data-explorer-place-filter="countries" aria-pressed="false">Countries</button>
+              <button type="button" data-explorer-place-filter="regions" aria-pressed="false">Territories &amp; regions</button>
+              <button type="button" data-explorer-place-filter="all" aria-pressed="true">All places</button>
+            </div></details>
             <div id="atlas-menu-setup-slot" class="atlas-menu-setup-slot">
               <!-- Shared controls move into the quiz launcher on every screen. -->
               <div class="mode-select menu-mode-select" role="group" aria-labelledby="mode-title">
@@ -299,7 +324,7 @@
                     <use href="assets/geowars-icons.svg#icon-mode-sprint"></use>
                   </svg>
                   <span class="mode-title">Sprint</span>
-                  <span id="sprint-description" class="mode-desc">60 seconds</span>
+                  <span id="sprint-description" class="mode-desc">Timed challenge</span>
                 </button>
                 <button id="btn-showoff" class="mode-chip" type="button" aria-pressed="false" aria-describedby="practice-description">
                   <svg class="mode-icon" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -375,7 +400,7 @@
           <h2 id="atlas-challenge-title" class="atlas-challenge-title" tabindex="-1">Activities</h2>
         </div>
         <div class="activity-home-toolbar">
-          <div id="activity-home-settings" class="activity-home-settings" role="group" aria-labelledby="home-play-settings-title">
+          <div id="activity-home-settings" class="activity-home-settings" hidden role="group" aria-labelledby="home-play-settings-title">
             <span id="home-play-settings-title" class="sr-only">Play settings</span>
             <div class="activity-home-setting-fields">
               <button id="btn-home-difficulty" class="activity-home-setting" type="button" aria-haspopup="dialog" aria-controls="activity-settings-dialog">
@@ -388,55 +413,50 @@
               </button>
             </div>
           </div>
-          <button id="btn-activity-daily" class="activity-daily" type="button" aria-label="Daily challenge">
-            <svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-daily"/></svg>
-            <span class="activity-daily-copy"><span class="activity-action-label">Daily challenge</span><small id="activity-daily-status" hidden></small></span>
-          </button>
+
         </div>
         <div class="atlas-challenge-grid">
           <article class="atlas-challenge-card atlas-challenge-hunt" aria-labelledby="atlas-challenge-hunt-title">
             <div class="atlas-challenge-card-header">
-              <h3 id="atlas-challenge-hunt-title">Country Hunt</h3>
+              <h3 id="atlas-challenge-hunt-title">Find countries on the <span class="mode-word">globe.</span></h3>
             </div>
-            <p id="atlas-challenge-hunt-desc" class="sr-only">Find countries on the globe.</p>
+            <p id="atlas-challenge-hunt-desc" class="activity-description">Explore places or find countries on the globe.</p>
             <div id="activity-hunt-preview" class="atlas-challenge-stage" aria-hidden="true">
               <img class="atlas-hunt-preview" src="assets/landing-globe.svg" alt="" aria-hidden="true" width="240" height="240" />
             </div>
             <div class="activity-paths">
-              <button id="btn-explore-hunt" class="activity-explore-path" type="button" aria-label="Practise Country Hunt" aria-describedby="atlas-challenge-hunt-desc">
+              <button id="btn-explore-hunt" class="activity-explore-path" type="button" aria-label="Explore globe" aria-describedby="atlas-challenge-hunt-desc">
                 <svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-learn"/></svg>
-                <span class="activity-action-label">Practise</span>
+                <span class="activity-action-label">Explore</span>
               </button>
               <button id="btn-challenge-hunt" class="cta atlas-challenge-start" type="button" aria-label="Play Country Hunt" aria-describedby="atlas-challenge-hunt-desc hunt-time-rule">
-                <svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-game"/></svg>
-                <span class="activity-action-label">Play</span>
-                <span id="hunt-time-rule" class="sr-only">60 seconds</span>
+                <span class="activity-action-label"><svg class="activity-play-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 4l14 8-14 8V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Play</span>
+                <span id="hunt-time-rule" class="sr-only">Timed challenge</span>
               </button>
             </div>
           </article>
           <article class="atlas-challenge-card" aria-labelledby="atlas-challenge-quiz-title">
             <div class="atlas-challenge-card-header">
-              <h3 id="atlas-challenge-quiz-title">Shape Quiz</h3>
+              <h3 id="atlas-challenge-quiz-title">Identify countries by <span class="mode-word">shape.</span></h3>
             </div>
-            <p id="atlas-challenge-quiz-desc" class="sr-only">Identify countries by their outlines.</p>
+            <p id="atlas-challenge-quiz-desc" class="activity-description">Identify countries by their outlines.</p>
             <div id="atlas-challenge-quiz-slot" class="atlas-challenge-quiz-slot"></div>
             <div id="activity-shape-preview" class="atlas-challenge-stage activity-shape-preview"></div>
             <div class="activity-paths">
-              <button id="btn-explore-shapes" class="activity-explore-path" type="button" aria-label="Practise Shape Quiz" aria-describedby="atlas-challenge-quiz-desc">
+              <button id="btn-explore-shapes" class="activity-explore-path" type="button" aria-label="Learn shapes" aria-describedby="atlas-challenge-quiz-desc">
                 <svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-learn"/></svg>
-                <span class="activity-action-label">Practise</span>
+                <span class="activity-action-label">Learn</span>
               </button>
               <button id="btn-challenge-shapes" class="cta atlas-challenge-start" type="button" aria-label="Play Shape Quiz" aria-describedby="atlas-challenge-quiz-desc shapes-time-rule">
-                <svg class="activity-action-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-game"/></svg>
-                <span class="activity-action-label">Play</span>
-                <span id="shapes-time-rule" class="sr-only">60 seconds</span>
+                <span class="activity-action-label"><svg class="activity-play-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false"><path d="M7 4l14 8-14 8V4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>Play</span>
+                <span id="shapes-time-rule" class="sr-only">Timed challenge</span>
               </button>
             </div>
           </article>
         </div>
         <footer class="activity-home-footer" aria-label="About EARTHLING">
-          <a href="https://www.linkedin.com/in/collinedwarddillon/" target="_blank" rel="noopener noreferrer" aria-label="Created by Collin-Edward Dillon (opens in a new tab)">Created by Collin-Edward Dillon</a>
-          <a href="/privacy.html" aria-haspopup="dialog">Privacy</a>
+          <a class="app-privacy-link" href="/privacy.html" aria-haspopup="dialog">Privacy</a>
+          <a href="/about.html">About Earthling Game</a>
         </footer>
       </section>
 
@@ -449,13 +469,13 @@
               <span>Explore</span><small>Learn at your pace</small>
             </button>
             <button id="btn-explorer-hunt" type="button" aria-pressed="false">
-              <span>Country Hunt</span><small>60-second challenge</small>
+              <span>Country Hunt</span><small>Challenge</small>
             </button>
           </div>
 
           <header class="explorer-stage-heading">
             <div>
-              <p class="explorer-eyebrow">197 countries</p>
+              <p id="explorer-place-summary" class="explorer-eyebrow">All places</p>
               <h2 id="explorer-stage-title" tabindex="-1">Explore the world</h2>
             </div>
           </header>
@@ -467,7 +487,7 @@
             <div class="explorer-hunt-prompt">
               <span id="explorer-hunt-target-flag" class="explorer-hunt-target-flag" aria-hidden="true"></span>
               <span class="explorer-hunt-target-copy">
-                <span>Find</span>
+                <span id="hunt-difficulty-label">Find</span>
                 <strong id="explorer-hunt-target">Ready?</strong>
               </span>
             </div>
@@ -476,16 +496,17 @@
           </section>
 
           <div class="explorer-search">
+
             <div class="explorer-search-input-wrap">
               <svg class="explorer-search-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m15.5 15.5 4 4"></path></svg>
-              <input id="explorer-country-search" class="explorer-country-search" type="search" autocomplete="off" aria-label="Find a country or territory" placeholder="Search" role="combobox" aria-autocomplete="list" aria-controls="explorer-search-results" aria-expanded="false">
+              <input id="explorer-country-search" class="explorer-country-search" type="search" autocomplete="off" aria-label="Search all places" placeholder="Search all places" role="combobox" aria-autocomplete="list" aria-controls="explorer-search-results" aria-expanded="false">
             </div>
             <div id="explorer-search-results" class="explorer-search-results hidden" role="listbox" aria-label="Place search results"></div>
           </div>
 
           <div class="explorer-globe-wrap">
             <div id="explorer-globe-frame" class="explorer-globe-frame">
-              <canvas id="explorer-globe-canvas" class="explorer-globe-canvas" width="720" height="720" tabindex="0" aria-describedby="explorer-globe-status" aria-label="Interactive world globe. Use arrow keys to rotate, plus or minus to zoom, and Enter to select."></canvas>
+              <canvas id="explorer-globe-canvas" class="explorer-globe-canvas" width="720" height="720" tabindex="0" title="Mouse wheel to zoom. Drag to rotate; use two fingers to tilt or zoom." aria-describedby="explorer-globe-status" aria-label="Interactive world globe. Use arrow keys to rotate, plus or minus to zoom, and Enter to select."></canvas>
               <div id="explorer-globe-loading" class="explorer-globe-loading hidden" role="status">Loading the world…</div>
               <div id="explorer-globe-error" class="explorer-globe-error hidden" role="alert" aria-labelledby="explorer-globe-error-title" aria-describedby="explorer-globe-error-copy">
                 <strong id="explorer-globe-error-title">The map couldn’t load</strong>
@@ -501,26 +522,29 @@
                 <span id="explorer-hunt-celebration-country"></span>
               </div>
             </div>
+            <button id="btn-explorer-rotate-left" class="explorer-rotate explorer-rotate-left" type="button" aria-label="Rotate globe left" title="Rotate left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+            <button id="btn-explorer-rotate-right" class="explorer-rotate explorer-rotate-right" type="button" aria-label="Rotate globe right" title="Rotate right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
             <!-- Kept outside the globe frame: the frame is a circle with
                  overflow:hidden, so anything in its corners is clipped away. -->
-            <div class="explorer-globe-controls" aria-label="Globe controls">
+            <div class="explorer-globe-controls" aria-label="Globe controls" title="Zoom with the buttons, pinch, or Ctrl/Cmd + scroll.">
               <button id="btn-explorer-zoom-out" type="button" aria-label="Zoom out">−</button>
-              <button id="btn-explorer-reset" type="button">Reset</button>
+              <button id="btn-explorer-reset" type="button" aria-label="Reset globe" title="Reset globe">↺</button>
               <button id="btn-explorer-zoom-in" type="button" aria-label="Zoom in">+</button>
             </div>
+            <button id="btn-explorer-view-details" class="explorer-details-action" type="button" aria-controls="explorer-more-details" disabled>View place details <span aria-hidden="true">↓</span></button>
           </div>
 
           <div id="explorer-hunt-feedback" class="explorer-hunt-feedback is-waiting" aria-hidden="true">
             <span id="explorer-hunt-feedback-flag" class="explorer-hunt-feedback-flag"></span>
             <span class="explorer-hunt-feedback-selection">
-              <span id="explorer-hunt-feedback-outcome">Ready for your guess</span>
-              <strong id="explorer-hunt-feedback-selected">Tap a country</strong>
+              <span id="explorer-hunt-feedback-outcome"></span>
+              <strong id="explorer-hunt-feedback-selected">Tap a country on the globe.</strong>
             </span>
             <span class="explorer-hunt-feedback-guidance">
-              <span id="explorer-hunt-feedback-arrow" class="explorer-hunt-feedback-arrow">&#9678;</span>
+              <span id="explorer-hunt-feedback-arrow" class="explorer-hunt-feedback-arrow"></span>
               <span>
-                <strong id="explorer-hunt-feedback-distance">Ready</strong>
-                <small id="explorer-hunt-feedback-direction">Choose on the globe</small>
+                <strong id="explorer-hunt-feedback-distance"></strong>
+                <small id="explorer-hunt-feedback-direction"></small>
               </span>
             </span>
           </div>
@@ -531,11 +555,6 @@
         </section>
 
         <aside class="explorer-info-panel" aria-label="Place information">
-          <button id="country-sheet-toggle" class="country-sheet-toggle" type="button" aria-expanded="false" aria-controls="explorer-country-card">
-            <span class="country-sheet-grip" aria-hidden="true"></span>
-              <span id="country-sheet-label">Details</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 14 6-6 6 6"/></svg>
-          </button>
           <div id="explorer-empty-card" class="explorer-empty-card hidden">
             <span class="explorer-empty-mark" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><circle cx="12" cy="12" r="8.5"></circle><path d="M3.8 12h16.4M12 3.5c2.2 2.4 3.4 5.3 3.4 8.5S14.2 18.1 12 20.5M12 3.5C9.8 5.9 8.6 8.8 8.6 12s1.2 6.1 3.4 8.5"></path></svg></span>
             <h2>Select a country or territory</h2>
@@ -575,15 +594,18 @@
             <p class="explorer-country-kicker sr-only">Country Hunt complete</p>
             <h2 id="explorer-hunt-summary-title" tabindex="-1">Results</h2>
             <p><strong id="explorer-hunt-final-score">0</strong> found</p>
-            <p id="explorer-hunt-avg-guesses" class="explorer-hunt-avg-guesses hidden"></p>
             <div class="explorer-hunt-summary-actions">
               <button id="btn-explorer-hunt-again" class="explorer-practice-action" type="button">Play again</button>
-              <button id="btn-explorer-hunt-free" class="explorer-home-action" type="button">Home</button>
+              <button id="btn-explorer-hunt-free" class="explorer-home-action" type="button">Back to Play</button>
+              <button class="leaderboard-open" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog">Leaderboard</button>
             </div>
+            <details id="hunt-result-details" class="result-details"><summary>Game details</summary>
+            <p id="explorer-hunt-avg-guesses" class="explorer-hunt-avg-guesses hidden"></p>
             <fieldset id="hunt-next-difficulty" class="challenge-next-difficulty" hidden>
               <legend>Next game difficulty</legend>
               <div class="next-difficulty-options"></div>
             </fieldset>
+            </details>
           </section>
           <article id="explorer-country-card" class="explorer-country-card hidden" aria-labelledby="explorer-country-name">
             <header class="explorer-country-identity">
@@ -601,13 +623,28 @@
             </header>
             <dl class="explorer-country-facts">
               <div><dt>Capital</dt><dd id="explorer-country-capital"></dd></div>
-              <div><dt>Population</dt><dd id="explorer-country-population"></dd></div>
+              <div class="explorer-population-fact"><dt>Population</dt><svg id="explorer-population-icon" class="population-size-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="assets/geowars-icons.svg#icon-population-1"/></svg><dd id="explorer-country-population"></dd></div>
               <div><dt>Area</dt><dd id="explorer-country-area"></dd></div>
               <div><dt>Languages</dt><dd id="explorer-country-languages"></dd></div>
               <div><dt>Currency</dt><dd id="explorer-country-currency"></dd></div>
             </dl>
-            <details id="explorer-more-details" class="explorer-more-details">
-              <summary>Details</summary>
+            <button id="country-sheet-toggle" class="country-sheet-toggle" type="button" aria-expanded="false" aria-controls="explorer-more-details">
+              <span id="country-sheet-label">Economy, landmarks &amp; facts</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+            <details id="explorer-more-details" class="explorer-more-details" tabindex="-1">
+              <summary>Economy, landmarks &amp; facts</summary>
+              <section id="explorer-economics-callout" class="explorer-economics-callout hidden" aria-labelledby="explorer-economics-title">
+                <header class="explorer-economics-heading">
+                  <p id="explorer-economics-title">Economy</p>
+                  <small>2026 · USD</small>
+                </header>
+                <dl class="explorer-economics-values">
+                  <div><dt>Avg annual gross salary</dt><dd id="explorer-economics-salary">Data unavailable</dd></div>
+                  <div><dt>Big Mac</dt><dd id="explorer-economics-big-mac">Data unavailable</dd></div>
+                  <div><dt>Cola · 330 ml</dt><dd id="explorer-economics-coke">Data unavailable</dd></div>
+                </dl>
+              </section>
               <div id="explorer-landmark-placeholder" class="explorer-landmark-placeholder hidden" role="status" aria-live="polite">
                 <span class="landmark-placeholder-art" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="m3 9 9-6 9 6M4 10h16M5 10v9m5-9v9m4-9v9m5-9v9M3 21h18"/></svg></span>
                 <span><a id="explorer-landmark-placeholder-link" target="_blank" rel="noopener noreferrer">Landmark</a><small id="explorer-landmark-status">Loading photo…</small></span>
@@ -625,18 +662,8 @@
               <div class="explorer-extra-fact">
                 <p id="explorer-country-fact" class="explorer-fact"></p>
               </div>
-              <section id="explorer-economics-callout" class="explorer-economics-callout hidden" aria-labelledby="explorer-economics-title">
-                <header class="explorer-economics-heading">
-                  <p id="explorer-economics-title">Economy</p>
-                  <small>2026 · USD</small>
-                </header>
-                <dl class="explorer-economics-values">
-                  <div><dt>Avg annual gross salary</dt><dd id="explorer-economics-salary">Data unavailable</dd></div>
-                  <div><dt>Big Mac</dt><dd id="explorer-economics-big-mac">Data unavailable</dd></div>
-                  <div><dt>Coke · 330 ml</dt><dd id="explorer-economics-coke">Data unavailable</dd></div>
-                </dl>
-              </section>
             </details>
+            <button id="btn-explorer-back-to-globe" class="explorer-back-to-globe" type="button" aria-controls="explorer-globe-canvas">Back to globe <span aria-hidden="true">↑</span></button>
           </article>
         </aside>
       </div>
@@ -660,10 +687,10 @@
             <p id="atlas-shape-status" class="atlas-shape-status" role="status" aria-live="polite" aria-atomic="true">Preview playing.</p>
           </div>
           <div class="atlas-shape-controls" role="group" aria-label="Browse country shapes">
-            <button id="btn-atlas-shape-previous" type="button" aria-label="Previous country"><span aria-hidden="true">←</span><span class="atlas-control-label">Previous</span></button>
+
             <label class="sr-only" for="atlas-shape-country">Country</label>
             <select id="atlas-shape-country" aria-label="Choose a country outline"></select>
-            <button id="btn-atlas-shape-next" type="button" aria-label="Next country"><span class="atlas-control-label">Next</span><span aria-hidden="true">→</span></button>
+
           </div>
         </div>
 
@@ -679,7 +706,11 @@
               <span>Country shape</span>
               <strong id="atlas-shape-index" aria-hidden="true">U</strong>
             </figcaption>
-            <div id="atlas-shape-art" class="atlas-shape-art" aria-live="off"></div>
+            <div class="atlas-shape-viewer">
+              <button id="btn-atlas-shape-previous" class="explorer-rotate explorer-rotate-left" type="button" aria-label="Previous country" title="Previous country"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></button>
+              <div id="atlas-shape-art" class="atlas-shape-art" aria-live="off"></div>
+              <button id="btn-atlas-shape-next" class="explorer-rotate explorer-rotate-right" type="button" aria-label="Next country" title="Next country"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m10 5 7 7-7 7"/></svg></button>
+            </div>
             <div class="atlas-plate-axis" aria-hidden="true"><span>N</span><span>S</span></div>
           </figure>
 
@@ -719,8 +750,8 @@
     <section id="game" class="screen hidden game-layout-region" aria-labelledby="game-title" aria-describedby="game-stage-title" data-layout="desktop-mobile">
       <header id="game-utility-region" class="game-utility" aria-label="Game utility and HUD region">
         <div class="game-brand-nav">
-          <button id="btn-game-home" class="game-home-logo" type="button" aria-label="Return to the EARTHLING home page">
-            <img src="assets/geowars-logo.svg" alt="" aria-hidden="true">
+          <button id="btn-game-home" class="game-home-logo" type="button" aria-label="Return to the Earthling Game home page">
+            <span class="earthling-brand"><svg class="earthling-globe-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg?v=20261124-atlas1#icon-earthling"/></svg><span>earthling<span class="earthling-brand-game"> game</span></span></span>
           </button>
           <div class="game-run-context" aria-hidden="true">
             <span id="game-mode-label">Sprint run</span>
@@ -878,7 +909,7 @@
             <div id="feedback-actions" class="feedback-actions hidden" aria-label="Feedback actions">
               <button id="btn-feedback-next" class="feedback-next-btn" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-next"></use></svg><span>Next country</span></button>
               <button id="btn-feedback-results" class="feedback-results-btn" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-score"></use></svg><span>View results</span></button>
-              <button id="btn-feedback-home" class="feedback-home-btn" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-geowars-mark"></use></svg><span>Home</span></button>
+              <button id="btn-feedback-home" class="feedback-home-btn" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-geowars-mark"></use></svg><span>Back to Play</span></button>
             </div>
           </div>
         </section>
@@ -906,29 +937,32 @@
         </header>
         <section class="results-summary" aria-labelledby="results-summary-title">
           <h3 id="results-summary-title" class="sr-only">Score</h3>
-          <div class="results-stats">
-            <div class="result-stat"><strong id="res-level">Hard</strong><span>Level</span></div>
-            <div class="result-stat"><strong id="res-score">0</strong><span>Score</span></div>
-            <div class="result-stat"><strong id="res-streak">0</strong><span>Best streak</span></div>
-            <div class="result-stat"><strong id="res-correct">0/0</strong><span>Correct</span></div>
-          </div>
+          <div class="result-primary"><strong id="res-score">0</strong><span>Score</span></div>
         </section>
 
         <div class="results-actions" aria-label="Next actions">
-          <button id="btn-again" class="cta" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-retry"></use></svg><span>Replay</span></button>
-          <button id="btn-home" class="ghost-sm" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-geowars-mark"></use></svg><span>Home</span></button>
+          <button id="btn-again" class="cta" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-retry"></use></svg><span>Play again</span></button>
+          <button id="btn-home" class="ghost-sm" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-geowars-mark"></use></svg><span>Back to Play</span></button>
         </div>
+        <button class="leaderboard-open" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog">Leaderboard</button>
+        <details id="quiz-result-details" class="result-details"><summary>Game details</summary>
+          <div class="results-stats">
+            <div class="result-stat"><strong id="res-level">Hard</strong><span>Level</span></div>
+            <div class="result-stat"><strong id="res-streak">0</strong><span>Best streak</span></div>
+            <div class="result-stat"><strong id="res-correct">0/0</strong><span>Correct</span></div>
+          </div>
         <fieldset id="quiz-next-difficulty" class="challenge-next-difficulty" hidden>
           <legend>Next game difficulty</legend>
           <div class="next-difficulty-options"></div>
         </fieldset>
+        </details>
 
         <!-- Save progress prompt (shown for anonymous users) -->
         <section id="save-progress" class="save-progress hidden" aria-labelledby="save-progress-title">
           <h3 id="save-progress-title" class="save-prompt">Save progress</h3>
           <button id="btn-save-with-google" class="profile-submit" type="button">Sign in</button>
           <form id="claim-form" class="claim-form" hidden>
-            <input id="claim-name" type="text" placeholder="Display name" autocomplete="name" maxlength="20" />
+            <input id="claim-name" type="text" placeholder="Nickname" autocomplete="nickname" maxlength="20" />
             <input id="claim-email" type="email" placeholder="your@email.com" autocomplete="email" required />
             <button type="submit" class="claim-btn">Send sign-in code</button>
           </form>
@@ -942,10 +976,79 @@
       </div>
     </section>
 
+    <dialog id="leaderboard-dialog" class="leaderboard-dialog" aria-labelledby="leaderboard-title">
+      <header class="leaderboard-heading">
+        <div class="leaderboard-title-group"><h2 id="leaderboard-title">Leaderboard</h2><button id="leaderboard-info" type="button" aria-label="How ranking works" aria-controls="leaderboard-ranking-help" aria-expanded="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" fill="none" stroke="currentColor"/><circle cx="12" cy="7" r="1" fill="currentColor" stroke="none"/></svg></button></div>
+        <button id="leaderboard-close" type="button" aria-label="Close leaderboard"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+        <section id="leaderboard-ranking-help" popover="auto" hidden role="dialog" aria-labelledby="leaderboard-help-title"><header><h3 id="leaderboard-help-title">How ranking works</h3><button id="leaderboard-help-close" type="button" aria-label="Close ranking information">×</button></header><p>Your best completed 60-second score ranks within the selected game, period and difficulty. Tied scores share a rank. Choose a difficulty to compare matching levels.</p></section>
+      </header>
+      <div class="leaderboard-content">
+      <section class="leaderboard-board-controls" aria-label="Ranking filters">
+        <select id="leaderboard-game" hidden aria-label="Game"><option value="hunt">Country Hunt</option><option value="sprint">Shape Quiz</option></select>
+        <div id="leaderboard-game-tabs" class="leaderboard-game-tabs" role="group" aria-label="Game">
+          <button type="button" data-board-game="hunt" aria-pressed="true" aria-label="Globe, Country Hunt leaderboard"><img class="leaderboard-mode-art" src="assets/leaderboard/globe.svg?v=20261124-label1" width="96" height="40" alt="globe."></button>
+          <button type="button" data-board-game="sprint" aria-pressed="false" aria-label="Shape, Shape Quiz leaderboard"><img class="leaderboard-mode-art" src="assets/leaderboard/shape.svg?v=20261124-label1" width="96" height="40" alt="shape."></button>
+        </div>
+        <div class="leaderboard-filters">
+          <div class="leaderboard-period-field"><span id="leaderboard-period-label">Period</span>
+            <select id="leaderboard-period" hidden aria-label="Period"><option value="month">Month</option><option value="all" selected>All time</option></select>
+            <div id="leaderboard-period-switch" class="leaderboard-period-switch" role="group" aria-labelledby="leaderboard-period-label">
+              <button type="button" data-board-period="month" aria-pressed="false">Month</button>
+              <button type="button" data-board-period="all" aria-pressed="true">All time</button>
+            </div>
+          </div>
+          <label>Difficulty<select id="leaderboard-difficulty"><option value="*">All difficulties</option><option value="adaptive">Auto</option><option value="cadet">Easy</option><option value="explorer">Medium</option><option value="earthling">Hard</option><option value="expert">Expert</option></select></label>
+        </div>
+      </section>
+      <p id="leaderboard-personal-best"></p>
+      <div class="leaderboard-results" aria-busy="false">
+      <p id="leaderboard-status" role="status" aria-live="polite"></p>
+      <button id="leaderboard-refresh" type="button" hidden>Retry</button>
+      <table class="leaderboard-table"><caption class="sr-only">Public rankings for the selected game settings</caption><thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col" id="leaderboard-score-unit">Score</th></tr></thead><tbody id="leaderboard-rows"></tbody></table>
+      </div>
+      <div class="leaderboard-secondary">
+      <details id="leaderboard-membership" hidden><summary><span id="leaderboard-membership-label">Choose your nickname</span><span class="leaderboard-membership-action">Edit</span></summary>
+      <p id="leaderboard-participation" hidden></p>
+      <form id="leaderboard-profile-form" class="leaderboard-profile-form">
+        <label for="leaderboard-nickname">Public nickname</label>
+        <input id="leaderboard-nickname" type="text" autocomplete="nickname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" aria-describedby="leaderboard-name-rule" required>
+        <small id="leaderboard-name-rule">3–20 letters, numbers or underscores. Unique, ignoring case.</small>
+        <button id="leaderboard-generate-name" type="button">Generate a name</button>
+        <div class="leaderboard-preview" aria-label="Public nickname preview"><span id="leaderboard-name-preview">Your nickname</span></div>
+        <p>Only new completed games can rank. Changing your public nickname updates existing ranking rows. Leaving removes you from public rankings. Personal progress stays saved.</p>
+        <div class="leaderboard-actions"><button id="leaderboard-join" type="submit" disabled>Join leaderboard</button><button id="leaderboard-not-now" type="button">Not now</button></div>
+      </form>
+      <button id="leaderboard-leave" type="button" hidden>Turn off leaderboard</button>
+      </details>
+      <button id="leaderboard-report-open" class="leaderboard-text-action" type="button" disabled>Report a player</button>
+      <form id="leaderboard-report-form" class="leaderboard-report-form" hidden>
+        <label>Player to report<select id="leaderboard-report-player" required></select></label>
+        <label>Reason<select id="leaderboard-report-reason" required><option value="nickname">Offensive nickname</option><option value="impersonation">Impersonation</option><option value="score">Suspicious score</option></select></label>
+        <p>Reports are private. Reporting does not automatically remove a player.</p>
+        <div class="leaderboard-actions"><button id="leaderboard-report-submit" type="submit">Send report</button><button id="leaderboard-report-cancel" type="button">Cancel report</button></div>
+      </form>
+      </div>
+      <!-- Retired hooks let older cached scripts initialize; never exposed as UI. -->
+      <div id="leaderboard-retired-actions" hidden inert aria-hidden="true">
+        <p id="leaderboard-challenge-rules"></p>
+        <button id="leaderboard-play" type="button" hidden tabindex="-1"></button>
+      </div>
+      </div>
+      <footer class="leaderboard-footer">
+        <p id="leaderboard-own-rank"></p>
+      </footer>
+    </dialog>
+
     <dialog id="activity-settings-dialog" class="activity-settings-dialog" aria-labelledby="activity-settings-title">
-      <header><h2 id="activity-settings-title">Play settings</h2><button id="btn-close-activity-settings" type="button" aria-label="Close difficulty settings">×</button></header>
+      <header><h2 tabindex="-1" id="activity-settings-title">Play settings</h2><button id="btn-close-activity-settings" type="button" aria-label="Close difficulty settings">×</button></header>
       <p id="activity-settings-description" role="status" aria-live="polite"></p>
       <div id="activity-settings-slot"></div>
+      <div id="activity-play-options" class="play-options" hidden>
+      <div id="activity-play-fields" class="activity-play-fields" hidden><div><label for="play-difficulty">Difficulty</label><select id="play-difficulty"></select></div><div><label for="play-region">Region</label><select id="play-region"></select></div></div>
+      </div>
+      <p id="play-personal-best" class="activity-personal-best" hidden></p>
+      <button id="btn-activity-start" class="cta activity-start" type="button" hidden>Start Quiz</button>
+      <button id="btn-activity-personal" type="button" hidden>Play for a personal score</button>
     </dialog>
     <div id="activity-legacy-controls" hidden inert></div>
 
@@ -953,21 +1056,27 @@
       <div class="profile-modal-card">
         <div class="profile-modal-heading"><h2 id="player-profile-title" tabindex="-1">Your player</h2><div class="profile-close-slot"><button id="btn-close-player-modal" class="profile-modal-close" type="button" aria-label="Close player chooser">×</button></div></div>
         <p id="player-profile-description" class="profile-modal-description sr-only">Choose a saved player or create one.</p>
-        <section class="player-google-options" aria-labelledby="player-google-title">
-          <h3 id="player-google-title">Sign in</h3>
+        <div id="player-chooser-step">
+        <div class="current-player-card"><strong id="chooser-current-name">Guest</strong><span id="chooser-current-status">On this device</span></div>
+        <details id="player-switch-options"><summary>Switch player</summary>
+        <h3 class="device-player-heading sr-only">On this device</h3>
+        <div id="device-player-list" class="device-player-list" aria-label="Players on this device"></div>
+        <button id="btn-add-device-player" class="add-device-player" type="button">+ Add a device player</button>
+        </details>
+        <details id="player-cloud-options" class="player-google-options" aria-labelledby="player-google-title"><summary id="player-google-title">Save across devices</summary>
           <div id="player-google-button" class="google-signin-container" tabindex="-1" aria-label="Google sign-in"></div>
+          <p class="leaderboard-signin-note">After signing in, choose your public nickname or generate one. Confirm it to join the leaderboard.</p>
           <button id="btn-player-google" class="google-signin-button" type="button" hidden>
             Retry Google sign-in
           </button>
           <p id="player-google-status" class="profile-status" role="status" aria-live="polite"></p>
-        </section>
-        <h3 class="device-player-heading">On this device</h3>
-        <div id="device-player-list" class="device-player-list" aria-label="Players on this device"></div>
-        <form id="local-player-form" class="profile-form">
-          <h3>New player</h3>
-          <label for="player-local-name">Player name</label>
-          <input id="player-local-name" type="text" maxlength="40" autocomplete="off" required />
-          <label id="keep-guest-progress-label" class="profile-check"><input id="keep-guest-progress" type="checkbox" checked /> Keep my guest progress</label>
+        </details>
+        </div>
+        <form id="local-player-form" class="profile-form" hidden>
+          <button id="btn-back-player-chooser" class="profile-back" type="button">Back</button>
+          <label for="player-local-name">Nickname</label>
+          <input id="player-local-name" type="text" maxlength="40" autocomplete="nickname" required />
+          <label id="keep-guest-progress-label" class="profile-check"><input id="keep-guest-progress" type="checkbox" checked /> Use my guest progress</label>
           <button class="profile-submit" type="submit">Create player</button>
           <small>Saved on this device.</small>
         </form>
@@ -976,8 +1085,8 @@
           <summary>Save across devices / Sign in</summary>
           <p>Legacy email sign-in.</p>
         <form id="player-profile-form" class="profile-form">
-          <label for="player-profile-name">Display name <span>(optional)</span></label>
-          <input id="player-profile-name" type="text" autocomplete="name" maxlength="80" />
+          <label for="player-profile-name">Nickname <span>(optional)</span></label>
+          <input id="player-profile-name" type="text" autocomplete="nickname" maxlength="80" />
           <label for="player-profile-email">Email</label>
           <input id="player-profile-email" type="email" autocomplete="email" required />
           <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
@@ -1021,6 +1130,16 @@
             </div>
             <h2 id="worldle-play-title">Name the country</h2>
           </div>
+          <section id="worldle-completed" class="worldle-completed hidden" aria-labelledby="worldle-completed-title">
+            <h3 id="worldle-completed-title">Today's challenge complete</h3>
+            <p id="worldle-completed-summary"></p>
+            <p>Next challenge tomorrow.</p>
+            <div class="worldle-actions">
+              <button id="btn-worldle-completed-explore" class="worldle-share-btn" type="button">Explore answer</button>
+              <button id="btn-worldle-view-result" class="worldle-icon-btn" type="button">View result</button>
+              <button id="btn-worldle-completed-share" class="worldle-icon-btn" type="button">Share</button>
+            </div>
+          </section>
           <div class="worldle-input-section">
             <div class="worldle-input-wrapper">
               <svg class="worldle-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></svg>
@@ -1095,40 +1214,50 @@
               <span>Share</span>
             </button>
           </div>
+          <p id="worldle-share-status" class="worldle-share-status" role="status" aria-live="polite" aria-atomic="true"></p>
+          <div id="worldle-share-fallback" class="worldle-share-fallback hidden">
+            <label for="worldle-share-text">Result to copy</label>
+            <textarea id="worldle-share-text" rows="7" readonly aria-describedby="worldle-share-status"></textarea>
+            <button id="btn-worldle-copy-done" class="worldle-icon-btn" type="button">Done</button>
+          </div>
         </div>
       </div>
     </section>
   </div>
 
   <script src="data/countries.js?v=20260831-cy-ps197"></script>
-  <script src="data/territories.js?v=20260730-territories3"></script>
+  <script src="data/territories.js?v=20261124-territory-details1"></script>
   <script src="data/geographic-features.js?v=20261115-antarctica1"></script>
   <script src="difficulty-ladder.js?v=20261115-auto1"></script>
   <script src="ladder-progress.js?v=20260803-ladder1"></script>
-  <script src="player-profiles.js?v=20261108-profiles1"></script>
+  <script src="player-profiles.js?v=20261117-rankings1"></script>
   <script src="learning-progress.js?v=20261115-auto1"></script>
   <script src="daily-challenge.js?v=20261014-worldle-nav1"></script>
-  <script src="daily-worldle.js?v=20261108-profiles1"></script>
+  <script src="daily-worldle.js?v=20261120-completed-return1"></script>
   <script src="anthems.js"></script>
-  <script src="supabase-client.js?v=20261110-security1"></script>
+  <script src="supabase-client.js?v=20261118-identity1"></script>
+  <script src="analytics.js?v=20261120-totals1"></script>
   <script src="google-signin.js?v=20261109-google-direct1"></script>
-  <script src="audio-engine.js?v=20261115-home-sound1"></script>
+  <script src="audio-engine.js?v=20261124-balanced-taps1"></script>
   <script src="haptics.js?v=20260802-hunt-resilience1"></script>
   <script src="particles.js"></script>
   <script src="celebration-text.js"></script>
   <script src="background-music.js?v=20261115-lazy1"></script>
-  <script src="asset-fallbacks.js?v=20261114-native-flags1"></script>
+  <script src="asset-fallbacks.js?v=20261124-peru-emblem1"></script>
   <script src="shape-geometry.js?v=20261114-compact-outlines3"></script>
-  <script src="app.js?v=20261115-auto1"></script>
+  <script src="ad-breaks.js"></script>
+  <script src="country-names.js?v=20261123-aliases1"></script>
+  <script src="app.js?v=20261123-controls2"></script>
   <script src="assets/globe-data.js?v=20260729-natural-earth"></script>
   <script src="interactive-globe.js?v=20261014-worldle-nav1"></script>
   <script src="geography.js?v=20260730-guidance1"></script>
-  <script src="globe-explorer.js?v=20261115-antarctica1"></script>
+  <script src="globe-explorer.js?v=20261124-desktop-details1"></script>
   <script src="atlas.js?v=20261108-approx1"></script>
-  <script src="worldle.js?v=20261114-first-game1"></script>
+  <script src="worldle.js?v=20261120-completed-return1"></script>
   <script src="challenge-previews.js?v=20261114-preview-cadence1"></script>
-  <script src="mobile-experience.js?v=20261114-player-menu3"></script>
+  <script src="mobile-experience.js?v=20261124-desktop-details1"></script>
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
-  <script src="activities.js?v=20261115-pickers1"></script>
+  <script src="leaderboard.js?v=20261124-open-compat1"></script>
+  <script src="activities.js?v=20261124-desktop-hunt1"></script>
 </body>
 </html>

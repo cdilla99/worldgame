@@ -7,6 +7,7 @@
 
   const STORAGE_KEY = 'geowars-daily-worldle';
   const MAX_GUESSES = 6;
+  const SHARE_URL = 'https://earthlinggame.netlify.app/#daily';
   const MAX_EARTH_DISTANCE_KM = 20015; // Max half-circumference (antipodal distance)
 
   function now() {
@@ -233,6 +234,10 @@
       return { error: 'Could not save your guess. Check your browser storage settings and try again.' };
     }
 
+    if (dayHistory.guesses.length === 1) root.EarthlingUsage?.count('game_start');
+    if (dayHistory.completed) root.EarthlingUsage?.count('game_complete');
+
+
     return {
       game: getDailyGame(cards),
       evalResult: evalResult,
@@ -252,8 +257,8 @@
     };
   }
 
-  function generateShareEmojiGrid(game) {
-    if (!game || !game.guesses) return '';
+  function generateShareData(game) {
+    if (!game?.completed || !Array.isArray(game.guesses)) return null;
     const num = game.dayNumber || dayNumber();
     const scoreText = game.won ? `${game.guesses.length}/${MAX_GUESSES}` : `X/${MAX_GUESSES}`;
     const header = `EARTHLING Daily #${num} ${scoreText}`;
@@ -269,7 +274,12 @@
       return `${squares} ${g.arrow || ''}`;
     });
 
-    return `${header}\n\n${rows.join('\n')}\n\nhttps://earthling.game`;
+    return { title: 'EARTHLING Daily', text: `${header}\n\n${rows.join('\n')}`, url: SHARE_URL };
+  }
+
+  function generateShareEmojiGrid(game) {
+    const data = generateShareData(game);
+    return data ? `${data.text}\n\n${data.url}` : '';
   }
 
   function reset() {
@@ -293,6 +303,7 @@
     submitGuess: submitGuess,
     getStats: getStats,
     generateShareEmojiGrid: generateShareEmojiGrid,
+    generateShareData: generateShareData,
     reset: reset,
     STORAGE_KEY: STORAGE_KEY,
     MAX_GUESSES: MAX_GUESSES

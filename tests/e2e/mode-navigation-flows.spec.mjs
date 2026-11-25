@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -37,7 +38,7 @@ test('leaving a completed puzzle cancels its delayed result dialog', async ({ pa
 });
 
 test('Explore during Country Hunt requires confirmation and cancel restores focus', async ({ page }) => {
-  await page.locator('#btn-challenge-hunt').click();
+  await startLauncherGame(page, 'hunt');
   await expect(page.locator('#explorer-hunt-hud')).toBeVisible();
   await page.locator('#btn-activity-explore').click();
   await expect(page.locator('#hunt-switch-confirm')).toBeVisible();
@@ -51,7 +52,7 @@ test('Explore during Country Hunt requires confirmation and cancel restores focu
 });
 
 test('All activities requires confirmation before ending Country Hunt', async ({ page }) => {
-  await page.locator('#btn-challenge-hunt').click();
+  await startLauncherGame(page, 'hunt');
   await page.locator('#btn-activity-home').click();
   await expect(page.locator('#hunt-switch-message')).toContainText('Returning to all activities');
   await page.locator('#btn-hunt-switch-no').click();
@@ -63,7 +64,7 @@ test('All activities requires confirmation before ending Country Hunt', async ({
 });
 
 test('legacy navigation API cannot silently end a hunt for Daily Puzzle', async ({ page }) => {
-  await page.locator('#btn-challenge-hunt').click();
+  await startLauncherGame(page, 'hunt');
   await page.evaluate(() => GeoWars.atlas.openDailyPuzzle());
   await expect(page.locator('#hunt-switch-confirm')).toBeVisible();
   await page.locator('#btn-hunt-switch-yes').click();
@@ -72,12 +73,13 @@ test('legacy navigation API cannot silently end a hunt for Daily Puzzle', async 
 });
 
 test('hunt summary can replay at a new difficulty or return Home', async ({ page }) => {
-  await page.locator('#btn-challenge-hunt').click();
+  await startLauncherGame(page, 'hunt');
   await page.locator('#btn-explorer-hunt-exit').click();
   await expect(page.locator('#explorer-hunt-summary')).toBeVisible();
   await page.locator('#btn-explorer-hunt-again').click();
   expect(await page.evaluate(() => GeoWars.explorer.getState().huntActive)).toBe(true);
   await page.locator('#btn-explorer-hunt-exit').click();
+  await page.locator('#hunt-result-details > summary').click();
   await page.locator('#hunt-next-difficulty').getByRole('button', { name: 'Medium', exact: true }).click();
   await page.locator('#btn-explorer-hunt-again').click();
   expect(await page.evaluate(() => GeoWars.explorer.getState().huntActive)).toBe(true);
@@ -88,13 +90,13 @@ test('hunt summary can replay at a new difficulty or return Home', async ({ page
 });
 
 test('difficulty and region persist without appearing on the activity home', async ({ page }) => {
-  await page.locator('#btn-home-difficulty').click();
+  await page.evaluate(() => GeoWars.activities.openSettings('difficulty'));
   await page.locator('[data-level="explorer"]').click();
-  await page.locator('#btn-home-region').click();
+  await page.evaluate(() => GeoWars.activities.openSettings('region'));
   await page.locator('[data-continent="Europe"]').click();
   await page.reload();
   await expect(page.locator('[data-level="explorer"]')).toBeHidden();
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   await expect(page.locator('#btn-game-difficulty')).toHaveText('Difficulty: Medium');
   expect(await page.evaluate(() => state.currentCard.continent)).toBe('Europe');
 });

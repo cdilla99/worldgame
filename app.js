@@ -969,6 +969,7 @@ if ($changeSettingsButton) {
 // Shapes view back to Explore (collapsed quiz setup) whenever it is opened.
 window.GeoWars = window.GeoWars || {};
 window.GeoWars.showScreen = showScreen;
+window.GeoWars.feedback = Object.freeze({ pulseScore });
 window.GeoWars.shapes = Object.freeze({
   setQuizSetupOpen: setShapeQuizSetupOpen
 });
@@ -1400,7 +1401,11 @@ if ($statsResetDialog) {
   });
 }
 
+let quizLeaderboardRun = null;
 function saveStats() {
+  void window.GeoWarsLeaderboard?.finishRun(quizLeaderboardRun, {
+    score: state.score, correct: state.correct, total: state.total, duration: 60 - state.timeLeft
+  });
   if (window.GeoWarsDB) {
     return GeoWarsDB.saveGameSession({
       mode: state.mode,
@@ -1471,6 +1476,8 @@ function startGame(options) {
     }
   }
   state.sessionSize = state.finiteDeck ? state.deck.length : 0;
+  quizLeaderboardRun = state.mode === 'sprint' && state.sessionKind === 'standard'
+    ? window.GeoWarsLeaderboard?.beginRun({ mode: 'sprint', level: state.level, region: state.continent }) : null;
   state.score = 0;
   state.streak = 0;
   state.bestStreak = 0;
@@ -1509,6 +1516,7 @@ function startGame(options) {
 
   nextRound();
   AudioEngine.playRoundStart(0);
+  window.EarthlingUsage?.count('game_start');
 }
 
 function startTimer() {
@@ -1559,22 +1567,24 @@ function updateTimerDisplay() {
   }
 }
 
+const scorePulses = new WeakMap();
+
+function pulseScore(element) {
+  if (!element) return;
+  scorePulses.get(element)?.cancel();
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !element.animate) return;
+  scorePulses.set(element, element.animate([
+    { transform: 'scale(1)' },
+    { transform: 'scale(1.08)', offset: 0.35 },
+    { transform: 'scale(1)' }
+  ], { duration: 240, easing: 'ease-out' }));
+}
+
 function animateScore(target) {
-  const current = parseInt($scoreDisplay.textContent) || 0;
-  if (current === target) return;
-  const diff = target - current;
-  const steps = Math.min(Math.abs(diff), 10);
-  const increment = diff / steps;
-  let step = 0;
-  const interval = setInterval(() => {
-    step++;
-    if (step >= steps) {
-      $scoreDisplay.textContent = target;
-      clearInterval(interval);
-    } else {
-      $scoreDisplay.textContent = Math.round(current + increment * step);
-    }
-  }, 40);
+  const previous = parseInt($scoreDisplay.textContent) || 0;
+  // Commit the real score immediately; the pulse never delays data or gameplay.
+  $scoreDisplay.textContent = target;
+  if (target > previous) pulseScore($scoreDisplay);
 }
 
 function updateHUD() {
@@ -1836,24 +1846,28 @@ function selectAutocompleteSuggestion(index) {
   if (!name) return;
   $answerInput.value = name;
   dismissAutocomplete();
+  if (window.matchMedia?.('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches) {
+    submitTypedAnswer();
+    return;
+  }
   focusElement($answerInput);
 }
 
 function renderAutocomplete() {
-  const query = $answerInput.value.trim().toLowerCase();
+  const query = $answerInput.value.trim().toLowerCase().replace(/^st\.?\s+/, 'saint ');
   dismissAutocomplete();
   if (query.length < 2) return;
 
   autocompleteMatches = allCountryNames
-    .filter(name => name.toLowerCase().includes(query))
-    .slice(0, 5);
+    .filter(name => window.EarthlingCountryNames?.matches(name, query) ?? name.toLowerCase().includes(query))
+    .slice(0, window.matchMedia?.('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches ? 3 : 5);
   if (!autocompleteMatches.length) return;
 
   const options = document.createDocumentFragment();
   autocompleteMatches.forEach((name, index) => {
     const option = document.createElement('button');
     option.type = 'button';
-    const matchStart = name.toLowerCase().indexOf(query);
+    const matchStart = Math.max(0, name.toLowerCase().indexOf(query));
     const matchEnd = matchStart + query.length;
     option.id = 'autocomplete-option-' + index;
     option.className = 'autocomplete-item';
@@ -1930,9 +1944,7 @@ function submitTypedAnswer() {
   const guess = $answerInput.value.trim();
   dismissAutocomplete();
   if (!guess || state.answered || state.gameOver) return;
-  AudioEngine.playSubmitClick();
-
-  if (guess.toLowerCase() === state.currentCard.name.toLowerCase()) {
+  if (window.EarthlingCountryNames?.equals(guess, state.currentCard.name) ?? guess.toLowerCase() === state.currentCard.name.toLowerCase()) {
     handleAnswer(true, null, 3); // 3x points
   } else if (window.NearMiss && NearMiss.isNearMiss(guess, state.currentCard.name)) {
     // Close enough spelling — still give them credit at 2x
@@ -2011,15 +2023,8 @@ function handleAnswer(correct, btnEl, multiplier) {
     updateHUD();
     showFeedback(true, false);
 
-    // Sound
-    var playedAnthem = false;
-    if (window.Anthems && window.Anthems.has(state.currentCard.name)) {
-      AudioEngine.playAnthem(state.currentCard.name);
-      playedAnthem = true;
-    } else {
-      AudioEngine.playCorrect(points, state.streak);
-    }
-    if (state.streak >= 3 && !playedAnthem) AudioEngine.playSpeedBonus();
+    // One consistent cue per answer, including countries with an anthem.
+    AudioEngine.playCorrect(points, state.streak);
   } else {
     state.streak = 0;
     updateHUD();
@@ -2208,15 +2213,17 @@ function buildReview() {
 
 function endGame() {
   if (state.gameOver) return;
+  document.getElementById('quiz-result-details').open = false;
   state.gameOver = true;
+  window.EarthlingUsage?.count('game_complete');
+  if (state.mode === 'sprint' && state.sessionKind === 'standard' && state.timeLeft <= 0) window.EarthlingAdBreaks?.completedRound();
   clearInterval(state.timer);
   const savePromise = saveStats();
   invokeBackgroundMusic('stop');
-  AudioEngine.playGameEnd();
   const discoveryMark = document.getElementById('results-discovery-mark');
   if (discoveryMark) discoveryMark.hidden = state.sessionKind !== 'practice';
   const replayLabel = document.querySelector('#btn-again span');
-  if (replayLabel) replayLabel.textContent = state.sessionKind === 'practice' ? 'Explore more countries' : 'Replay';
+  if (replayLabel) replayLabel.textContent = state.sessionKind === 'practice' ? 'Explore more countries' : 'Play again';
 
   if (ladderProgress && typeof ladderProgress.recordRun === 'function') {
     ladderProgress.recordRun(state.level, {
@@ -2260,7 +2267,11 @@ function endGame() {
   updateSaveProgressUI();
   buildReview();
   Promise.resolve(savePromise).then(() => loadStats());
-  setTimeout(() => showScreen($results), 800);
+  setTimeout(() => {
+    showScreen($results);
+    pulseScore($resScore);
+    AudioEngine.playGameEnd();
+  }, 800);
 }
 
 if ($gameHomeLogo) {
@@ -2291,7 +2302,7 @@ if ($landingHomeLogo) {
 $btnQuit.addEventListener('click', () => {
   // Confirm before abandoning any game mode that has rounds in progress (Sprint
   // or Practice). A not-yet-started or finished game quits immediately.
-  if (state.total > 0 && !state.gameOver) {
+  if ((state.total > 0 || state.mode === 'sprint') && !state.gameOver) {
     clearInterval(state.timer);
     document.getElementById('quit-confirm').classList.remove('hidden');
   } else {
@@ -2335,7 +2346,9 @@ function quitGame() {
 }
 
 document.getElementById('btn-again').addEventListener('click', () => {
-  startGame();
+  const owner = window.GeoWarsProfiles?.active()?.id;
+  if (window.EarthlingAdBreaks) window.EarthlingAdBreaks.replay(() => startGame(), () => state.gameOver && currentScreen === $results && owner === window.GeoWarsProfiles?.active()?.id);
+  else startGame();
 });
 
 document.getElementById('btn-home').addEventListener('click', () => {
@@ -2371,11 +2384,14 @@ function updateSaveProgressUI() {
   }
 }
 
+let playerContextRenderVersion = 0;
+window.addEventListener('geowars:auth-changed', () => { void renderPlayerContext(); });
 async function renderPlayerContext(identityOverride) {
+  const renderVersion = ++playerContextRenderVersion;
   if (!$playerContextName || !$playerContextDetail || !$choosePlayerButton) return;
 
   let identity = identityOverride || { online: false, claimed: false, displayName: 'Guest', email: null };
-  if (!identityOverride) {
+  if (window.GeoWarsDB?.getIdentity) {
     try {
       if (window.GeoWarsDB && GeoWarsDB.getIdentity) {
         const resolvedIdentity = await GeoWarsDB.getIdentity();
@@ -2384,24 +2400,32 @@ async function renderPlayerContext(identityOverride) {
     } catch (error) {}
   }
 
+  if (renderVersion !== playerContextRenderVersion) return;
   $playerContextName.textContent = (identity.local ? (identity.avatar || '🌍') + ' ' : '') + (identity.displayName || 'Guest');
   const headerGoogle = document.getElementById('btn-header-google');
   const headerGoogleLabel = document.getElementById('header-google-label');
   if (headerGoogle && headerGoogleLabel) {
     headerGoogle.classList.toggle('is-signed-in', !!identity.claimed);
+    headerGoogle.hidden = true;
     headerGoogleLabel.textContent = identity.claimed ? identity.displayName : 'Sign in';
     headerGoogle.setAttribute('aria-label', identity.claimed ? 'Manage player ' + identity.displayName : 'Sign in');
   }
   const playerMenuButton = document.querySelector('#atlas-utility-menu > summary');
-  playerMenuButton?.setAttribute('aria-label', 'Player menu for ' + (identity.displayName || 'Guest'));
-  const playerInitial = playerMenuButton?.querySelector('.player-initial');
-  const hasSavedPlayer = !!(identity.claimed || identity.local);
-  if (playerInitial) {
-    playerInitial.textContent = Array.from((identity.displayName || 'Player').trim())[0]?.toLocaleUpperCase() || 'P';
-    playerInitial.hidden = !hasSavedPlayer;
+  const playerMenu = document.getElementById('atlas-utility-menu');
+  if (playerMenu) playerMenu.dataset.signedIn = String(Boolean(identity.claimed));
+  const guestLabel = playerMenuButton?.querySelector('.player-menu-guest');
+  if (guestLabel) guestLabel.hidden = Boolean(identity.claimed) || window.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches;
+  playerMenuButton?.setAttribute('aria-label', (identity.claimed ? 'Player menu for ' : 'Sign in and player preferences for ') + (identity.displayName || 'Guest'));
+  const playerIdentity = playerMenuButton?.querySelector('.player-menu-identity');
+  if (playerIdentity) {
+    playerIdentity.hidden = !identity.claimed || window.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches;
+    playerMenuButton.querySelector('.player-menu-name').textContent = identity.displayName || 'Player';
+    playerMenuButton.querySelector('.player-menu-status').textContent = identity.claimed ? 'Signed in' : 'On this device';
+    playerMenuButton.title = identity.displayName || 'Player';
   }
-  const playerAvatar = playerMenuButton?.querySelector('.player-avatar');
-  if (playerAvatar) playerAvatar.style.display = hasSavedPlayer ? 'none' : '';
+  const googleOptions = document.querySelector('.player-google-options');
+  if (googleOptions) googleOptions.hidden = !!identity.claimed;
+  if (!$playerProfileModal.classList.contains('hidden')) renderDevicePlayers();
   if (identity.signInError) {
     $playerContextDetail.textContent = identity.signInError;
   } else if (identity.claimed) {
@@ -2412,10 +2436,11 @@ async function renderPlayerContext(identityOverride) {
     $playerContextDetail.textContent = 'Saved on this device.';
   }
 
-  $choosePlayerButton.textContent = 'Switch player';
-  $choosePlayerButton.hidden = !(window.GeoWarsProfiles?.list().length > 0);
+  $choosePlayerButton.textContent = identity.claimed || identity.local ? 'Switch player' : 'Sign in';
+  $choosePlayerButton.dataset.intent = identity.claimed || identity.local ? 'switch-player' : 'sign-in';
+  $choosePlayerButton.hidden = false;
   $choosePlayerButton.disabled = false;
-  $choosePlayerButton.setAttribute('aria-label', 'Switch player');
+  $choosePlayerButton.setAttribute('aria-label', $choosePlayerButton.textContent);
 }
 
 function playerProfilesAreOnline() {
@@ -2441,6 +2466,8 @@ function renderDevicePlayers() {
   if (!store || !list) return;
   list.replaceChildren();
   const active = store.active();
+  document.getElementById('chooser-current-name').textContent = active?.name || 'Guest';
+  document.getElementById('chooser-current-status').textContent = window.GeoWarsDB?.isClaimed() ? 'Signed in' : 'On this device';
   document.getElementById('keep-guest-progress-label')?.classList.toggle('hidden', !!active);
   const players = [{ id: 'guest', name: 'Guest', avatar: '🌍' }, ...store.list()];
   players.forEach(player => {
@@ -2465,6 +2492,46 @@ function renderDevicePlayers() {
 }
 
 let googlePlayerRenderVersion = 0;
+function setPlayerChooserStep(creating) {
+  document.getElementById('player-chooser-step').hidden = creating;
+  document.getElementById('local-player-form').hidden = !creating;
+  document.getElementById('player-profile-title').textContent = creating ? 'Add a device player' : 'Your player';
+  document.getElementById('local-player-status').textContent = '';
+  if (creating) {
+    ++googlePlayerRenderVersion;
+    window.EarthlingGoogleSignIn?.cancel();
+    document.getElementById('btn-player-google').disabled = false;
+    document.getElementById('player-cloud-options').open = false;
+    let hasProgress = false;
+    try {
+      const stats = JSON.parse(localStorage.getItem('geowars-stats') || '{}');
+      const learning = JSON.parse(localStorage.getItem('geowars-learning') || '{}');
+      const daily = JSON.parse(localStorage.getItem('geowars-daily-worldle') || '{}');
+      hasProgress = !!(stats.played || stats.totalCorrect || stats.bestStreak
+        || Object.values(learning).some(item => item?.seen)
+        || daily.guesses?.length || Object.values(daily).some(item => item?.guesses?.length)
+        || ['geowars-session-queue','geowars-ranked-history','geowars-ranked-queue'].some(key => JSON.parse(localStorage.getItem(key) || '[]').length));
+    } catch (_) { /* Creating a nickname remains available if progress cannot be read. */ }
+    document.getElementById('keep-guest-progress-label').classList.toggle('hidden', !!window.GeoWarsProfiles?.active() || !hasProgress);
+    document.getElementById('player-local-name').focus();
+  }
+}
+document.getElementById('btn-add-device-player')?.addEventListener('click', () => setPlayerChooserStep(true));
+document.getElementById('btn-back-player-chooser')?.addEventListener('click', () => {
+  setPlayerChooserStep(false);
+  document.getElementById('btn-add-device-player').focus();
+});
+document.getElementById('player-cloud-options').addEventListener('toggle', () => {
+  const options = document.getElementById('player-cloud-options');
+  if (options.open && !options.hidden && !document.getElementById('player-chooser-step').hidden && !$playerProfileModal.classList.contains('hidden')) {
+    if (!window.GeoWarsDB?.isClaimed()) void startGooglePlayerSignIn();
+  } else {
+    ++googlePlayerRenderVersion;
+    window.EarthlingGoogleSignIn?.cancel();
+    document.getElementById('btn-player-google').disabled = false;
+    document.getElementById('player-google-button').replaceChildren();
+  }
+});
 async function startGooglePlayerSignIn() {
   const button = document.getElementById('btn-player-google');
   const container = document.getElementById('player-google-button');
@@ -2512,6 +2579,7 @@ async function startGooglePlayerSignIn() {
 document.getElementById('btn-player-google')?.addEventListener('click', startGooglePlayerSignIn);
 document.getElementById('btn-save-with-google')?.addEventListener('click', async () => {
   await openPlayerModal();
+  document.getElementById('player-cloud-options').open = true;
   document.getElementById('player-google-button')?.scrollIntoView({ block: 'center' });
   document.getElementById('player-google-button')?.focus();
 });
@@ -2582,10 +2650,11 @@ function closePlayerModal() {
   if (lastPlayerModalTrigger && typeof lastPlayerModalTrigger.focus === 'function') lastPlayerModalTrigger.focus();
 }
 
-async function openPlayerModal() {
+async function openPlayerModal(event) {
   if (!$playerProfileModal) return;
 
-  lastPlayerModalTrigger = document.activeElement;
+  const signInRequested = event?.currentTarget?.id === 'btn-header-google' || event?.currentTarget?.dataset?.intent === 'sign-in';
+  lastPlayerModalTrigger = event?.currentTarget || document.activeElement;
   const playerPopover = document.getElementById('atlas-utility-menu');
   if (playerPopover?.contains(lastPlayerModalTrigger)) {
     playerPopover.open = false;
@@ -2595,6 +2664,9 @@ async function openPlayerModal() {
   $playerProfileModal.classList.remove('hidden');
   // Must run before any await so the dialog is clickable immediately.
   setPlayerModalInteractive(true);
+  setPlayerChooserStep(false);
+  document.getElementById('player-switch-options').open = false;
+  document.getElementById('player-cloud-options').open = false;
   renderDevicePlayers();
   $playerProfileModal.querySelector('.profile-modal-card').scrollTop = 0;
   document.getElementById('player-profile-title')?.focus({ preventScroll: true });
@@ -2621,7 +2693,10 @@ async function openPlayerModal() {
   }
   if (!identity.claimed && identity.local && $playerProfileName) $playerProfileName.value = identity.displayName || '';
   document.getElementById('player-google-status').textContent = identity.signInError || '';
-  if (!$playerProfileModal.classList.contains('hidden')) void startGooglePlayerSignIn();
+  const googleOptions = document.querySelector('.player-google-options');
+  if (googleOptions) googleOptions.hidden = !!identity.claimed;
+  renderDevicePlayers();
+  if (signInRequested && !identity.claimed && !document.getElementById('player-chooser-step').hidden && !$playerProfileModal.classList.contains('hidden')) document.getElementById('player-cloud-options').open = true;
 }
 
 function getProfileModalFocusable() {
@@ -2960,10 +3035,10 @@ quitGame = function() {
 };
 
 const renderOpenPlayerModal = openPlayerModal;
-openPlayerModal = async function() {
+openPlayerModal = async function(event) {
   setAccessibilityAvailability(currentScreen, false);
   setAccessibilityAvailability($playerProfileModal, true);
-  return renderOpenPlayerModal();
+  return renderOpenPlayerModal(event);
 };
 
 const renderClosePlayerModal = closePlayerModal;

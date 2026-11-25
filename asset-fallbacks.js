@@ -66,6 +66,9 @@
     // Use Nepal's native pennant, including its transparent cutout and full border.
     // Standard 4:3 icon variants clip or pad its original proportions.
     if (type === 'flag' && code === 'NP') urls = ['assets/flags/np.svg', 'https://flagcdn.com/np.svg'];
+    // Players recognize Peru by its coat of arms. Keep that variant consistent
+    // in every flag slot; a plain-tricolour fallback would reintroduce confusion.
+    if (type === 'flag' && code === 'PE') urls = ['assets/flags/pe.svg'];
     return Object.freeze({ type: type, code: code, url: urls[0] || '', urls: Object.freeze(urls), source: metadata.source, documentationUrl: metadata.documentationUrl, aspectRatio: type === 'flag' && code === 'NP' ? '726 / 885' : metadata.aspectRatio, fallback: metadata.fallback });
   }
 

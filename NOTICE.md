@@ -52,6 +52,15 @@ support due-diligence review.
 
 ## Landmark images
 
+### Peru flag with coat of arms - public domain
+- Used for: Peru flag slots throughout the app, locally hosted at
+  `assets/flags/pe.svg` in its native 3:2 proportions.
+- Source: https://commons.wikimedia.org/wiki/File:State_flag_of_Peru_(variant).svg
+- Author: FDRMRZUSA; released into the public domain worldwide.
+- Artwork downloaded unchanged on 24 November 2026. This familiar emblem
+  variant is used for player recognition; the plain national tricolour is
+  also a valid flag of Peru.
+
 ### Wikipedia / Wikimedia — REVIEW
 - Used for: optional landmark thumbnails in World Explorer, fetched live from the
   Wikipedia API (`globe-explorer.js`). Displayed with a "Learn about this
@@ -75,6 +84,15 @@ support due-diligence review.
   formally established for commercial use.
 
 ## Audio
+
+### Bencho interface sounds — MIT
+- Used for: correct-answer, incorrect-answer and round-completion feedback in
+  `audio-engine.js`, adapted from the Paid, Bump and Landed synthesis recipes.
+- Source: https://github.com/cabralorenzo/bencho/blob/main/sounds/sounds.ts
+- Copyright (c) 2026 Lorenzo Cabra. The full MIT permission and warranty notice
+  is retained in the distributed `audio-engine.js` source.
+- Only these free recipes are included. No Bencho Pro assets, branding,
+  photographs or cuelume-derived Beacon/Plop recipes are used.
 
 ### Sound effects — REVIEW
 - Used for: UI and gameplay sounds (`sounds/`).
@@ -101,7 +119,8 @@ The following are original project assets and are owned by the project:
 and all first-party source code. The "EARTHLING" name is not a registered
 trademark unless separately secured.
 
-The wordmark in `assets/geowars-logo.svg` is outlined from Sora (SIL Open Font
+The wordmark in `assets/geowars-logo.svg` and mode labels in
+`assets/leaderboard/` are outlined from Sora (SIL Open Font
 License 1.1), and `assets/fonts/` bundles Sora and Inter under the same licence.
 Phosphor Icons (MIT) are embedded in the navigation; see
 `assets/phosphor-icons-LICENSE.txt`.

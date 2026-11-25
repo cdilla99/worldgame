@@ -7,11 +7,15 @@ EARTHLING is a browser-based world geography game with two connected experiences
 
 The app uses Vite with a vanilla JavaScript/TypeScript runtime. Existing gameplay remains in ordered classic scripts while typed data accessors are bundled as modules.
 
-On phones (below 768px), the app opens on Play with bottom navigation for Play, Explore, and Daily. New players start with Easy Practice: five countries, immediate answer choices, and no timer. Explicit quiz settings are remembered on the device. Country facts appear in an expandable sheet beside the globe; drag or tap its handle to expand it, or press Escape to collapse it. Daily Puzzle shows submitted guesses and offers a country fact and an Explore action after completion.
+On phones (below 768px, plus short touch landscape screens), the app opens directly on the live globe. Fixed Explore, Play and Daily tabs lead to exploration, the activity launcher, and the daily puzzle. Play shows remembered difficulty and region settings before starting. Explore and Country Hunt use a viewport-locked globe with two-axis drag and pinch zoom. Place details appear in a peek sheet with capital and one available economy fact; drag or tap the handle to expand, swipe down from peek or use the close button to dismiss. Full details scroll inside the sheet. The combined player/preferences icon remains in the top-right corner outside timed runs. Timed runs hide navigation and require confirmation before exiting. Shape Quiz and Daily Puzzle adapt to the visual viewport while typing, with up to three suggestions above the input. Suggestions submit immediately on phones. Both games accept explicit country aliases and accent/punctuation variations through `country-names.js`, retaining the existing scoring multipliers and difficulty choice counts. Daily sharing prefers the native Share Sheet and falls back to copying. The standalone manifest includes PNG icons for Home Screen installation; offline gameplay caching is not provided by a service worker.
 
 Practice displays progress above the shape, counts revealed answers as exploration, and ends on a discovery summary. Country framing uses the bundled geometry across the Atlas, Daily Puzzle and quiz, with regression checks covering all 197 countries. See [RELEASE.md](RELEASE.md) for deployment preparation and the remaining physical-phone checks.
 
+The desktop launcher uses aligned title, artwork and action rows; phones use larger artwork beside the title and compact Explore / Learn / Play actions with 44px touch targets. The words globe and shape use a slightly tilted warm amber highlight. Its decorative globe and shape previews cycle through countries while visible. Reduced-motion preferences keep them still by default. The footer's Play previews / Pause previews control explicitly starts or pauses both demos without changing gameplay, and hidden/offscreen previews stop repainting.
+
 The responsive behavior lives in `mobile.css` and `mobile-experience.js`, sharing the existing game controls and country card with desktop. Browser tests cover short phones, touch interaction, five-round completion, saved settings, and switching between phone and desktop layouts. Physical iOS and Android keyboard checks remain a manual QA step.
+
+Navigation uses the same Explore / Play / Daily destinations on desktop and phones. The Earthling globe mark and wordmark appear on the main screens and results; selecting the brand returns to Play, with confirmation before abandoning an active run. Mobile Globe and Shapes share one expandable country-details sheet. Quiz outlines fill the space between the compact branded header and the answer controls; landscape places outlines beside the answers. The convention checks cover browsing, Daily, settings, player selection, leaderboards, both games, and their exit/results flows without connecting to live accounts.
 
 ## Current gameplay
 
@@ -26,6 +30,9 @@ The responsive behavior lives in `mobile.css` and `mobile-experience.js`, sharin
 ### 2) World Explorer
 
 - Interactive globe with drag, zoom, keyboard support, and search.
+- Countries / Territories & regions / All places filters live under Player/settings → Globe places and apply to search and globe selection. All places is the default on every screen size. Other land stays visible for context; Country Hunt always uses the country pool. Shapes uses the same soft chevrons as the globe, positioned beside its artwork for previous/next browsing.
+- Drag in either direction to rotate; pinch to zoom on touchscreens. The mobile globe owns touch gestures while the expanded detail sheet scrolls internally. Desktop zoom also supports the mouse wheel, zoom buttons and Ctrl/Cmd + scroll.
+- Mobile Explore has a Globe / Shapes view switch and expandable search across all places; timed games stay under Play. Search has a magnifying-glass icon. Compact zoom and reset icons sit at the lower left, clear of the country card; subtle side arrows rotate the globe while browsing. Country peeks show a bold capital, then Coke (330 ml, USD) on its own row, with a quiet See more / See less action. Missing prices remain Data unavailable; Big Mac stays in the full Economy section. Territory peeks omit economics. Expanded mobile details hide the account control and group the small Zoom to place action beside See less. Population counts omit the word people; one-to-four-person icons indicate under 1 million, 1–10 million, 10–100 million, and 100 million or more. Original date/context remains in the count's title. Desktop retains its place-detail controls. See the [Mobbin review and human test script](docs/mobbin-explorer-review.md) for the earlier review.
 - Country and territory detail panel (flag, capital, population, languages, currency, facts).
 - Country Hunt: 60-second find-the-country challenge on the globe.
 - Distance and direction guidance after misses.
@@ -34,10 +41,18 @@ The responsive behavior lives in `mobile.css` and `mobile-experience.js`, sharin
 ## Data scope
 
 - Canonical dataset: 197 countries.
-- Explorer also includes territory records for map browsing.
+- Explorer accounts for all 249 ISO country-and-area codes, plus Kosovo, using 55 territory/area records alongside the country pool and Antarctica. See [coverage decisions and validation](docs/explorer-coverage.md), including three point markers and three explicit map-unit exclusions.
 - Globe geometry is bundled locally in the repository and loaded lazily when Explorer opens.
 
 ## Identity and stats
+
+The player chooser supports saved nickname profiles and personal scores. Opt-in
+leaderboards for Country Hunt and timed Shape Quiz are available from the player
+menu and game results after the [leaderboard migration](docs/leaderboard.md) is
+applied. Players choose a separate public nickname and confirm participation.
+Raw game sessions and account details stay private. Explorer describes countries,
+territories, and regions; the 197-country count applies to country quizzes and
+learning progress.
 
 - Guest play works offline with device-local stats.
 - Optional Supabase-backed profile flow is available through magic links.
@@ -99,7 +114,10 @@ Netlify configuration is in netlify.toml.
 - Build command: `npm run build`
 - Publish directory: `dist`
 
-Production deploys remain branch/push driven.
+Recent production releases have also used direct Netlify deployments from a local
+`dist` build. Confirm the deployed build and its source revision separately; a Git
+push alone does not establish which build is live. The Supabase workflow validates
+migrations against a local database and does not apply them to production.
 
 ## Project structure highlights
 

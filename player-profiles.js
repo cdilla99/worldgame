@@ -2,7 +2,7 @@
 (function (root) {
   'use strict';
   const KEY = 'earthling-player-profiles-v1';
-  const RESOURCES = ['geowars-stats', 'geowars-learning', 'geowars-daily-worldle', 'geowars-session-queue'];
+  const RESOURCES = ['geowars-stats', 'geowars-learning', 'geowars-daily-worldle', 'geowars-session-queue', 'geowars-ranked-history', 'geowars-ranked-queue'];
   const AVATARS = ['🌍', '🚀', '🦊', '🐼', '🐬', '🦉'];
   function read() {
     const value = JSON.parse(localStorage.getItem(KEY) || '{"active":"guest","profiles":[]}');

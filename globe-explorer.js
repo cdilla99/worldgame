@@ -9,7 +9,7 @@
  */
 (function installGlobeExplorer(root) {
   const geometryUrl = 'assets/globe-countries.js?v=20260831-cy-ps197';
-  const territoryGeometryUrl = 'assets/globe-territories.js?v=20260730-guidance1';
+  const territoryGeometryUrl = 'assets/globe-territories.js?v=20261117-coverage1';
   const featureGeometryUrl = 'assets/globe-features.js?v=20261115-antarctica1';
   const MIN_ZOOM = 1;
   const DEFAULT_VIEW = Object.freeze({ longitude: -16, latitude: 12, zoom: MIN_ZOOM });
@@ -31,6 +31,27 @@
     'Białowieża bison reserve': Object.freeze(['Białowieża Forest'])
   });
   const EMPTY_LANDMARK_CANDIDATES = Object.freeze([]);
+  let currencyCodesByName;
+  function currencyLabel(value) {
+    if (!value || !root.Intl?.NumberFormat) return value;
+    try {
+      if (!currencyCodesByName) {
+        currencyCodesByName = new Map([['pound sterling', 'GBP'], ['taiwan dollar', 'TWD']]);
+        const codes = root.Intl.supportedValuesOf?.('currency') || ['EUR','USD','GBP','CAD','AUD','NZD','JPY','CNY','INR','BRL','RUB','KRW','TWD','CHF','SEK','NOK','DKK','PLN','TRY'];
+        const names = root.Intl.DisplayNames ? new root.Intl.DisplayNames(['en'], {type:'currency'}) : null;
+        for (const code of codes) {
+          if (names) currencyCodesByName.set(names.of(code).toLowerCase(), code);
+        }
+        currencyCodesByName.set('euro', 'EUR');
+        currencyCodesByName.set('us dollar', 'USD');
+      }
+      const code = currencyCodesByName.get(value.toLowerCase());
+      if (!code) return value;
+      const symbol = new root.Intl.NumberFormat('en', {style:'currency',currency:code,currencyDisplay:'narrowSymbol'})
+        .formatToParts(0).find(part => part.type === 'currency')?.value;
+      return symbol && symbol !== code ? `${symbol} ${value}` : value;
+    } catch (_) { return value; }
+  }
   const clamp = (value, minimum, maximum) =>
     Math.min(maximum, Math.max(minimum, value));
   const toRadians = degrees => degrees * Math.PI / 180;
@@ -58,6 +79,11 @@
     const live = document.getElementById('explorer-live');
     const searchInput = document.getElementById('explorer-country-search');
     const searchList = document.getElementById('explorer-search-results');
+    const viewDetailsButton = document.getElementById('btn-explorer-view-details');
+    const backToGlobeButton = document.getElementById('btn-explorer-back-to-globe');
+    const placeFilterButtons = Array.from(document.querySelectorAll('[data-explorer-place-filter]'));
+    const placeSummary = document.getElementById('explorer-place-summary');
+    const placeFilterLabels = { countries: 'Countries', regions: 'Territories & regions', all: 'All places' };
     const emptyCard = document.getElementById('explorer-empty-card');
     const countryCard = document.getElementById('explorer-country-card');
     const flag = document.getElementById('explorer-country-flag');
@@ -187,10 +213,12 @@
     let dragDistance = 0;
     let pinchDistance = 0;
     let pinchZoom = 1;
+    let pinchCenter = null;
     let animationFrame = 0;
     let interactionFrame = 0;
     let resizeFrame = 0;
     let searchMatches = [];
+    let placeFilter = 'all';
     let activeSearchIndex = -1;
     let opened = false;
     let huntActive = false;
@@ -204,6 +232,8 @@
     let huntInterval = 0;
     let huntAdvanceTimeout = 0;
     let huntSessionId = 0;
+    let huntLeaderboardRun = null;
+    let huntRunOptions = null;
     let landmarkMediaRequestId = 0;
     let pendingLandmarkCountry = null;
     let landmarkImageObserver = null;
@@ -211,6 +241,62 @@
 
     function getRadius() {
       return baseRadius * zoom;
+    }
+
+    function matchesPlaceFilter(card, filter = placeFilter) {
+      if (!card) return false;
+      const isCountry = !card.kind || card.kind === 'country';
+      return filter === 'all' || (filter === 'countries' ? isCountry : !isCountry);
+    }
+
+    function isPlaceAvailable(card) {
+      return matchesPlaceFilter(card, huntActive ? 'countries' : placeFilter);
+    }
+
+    function syncPlaceFilterControls() {
+      placeFilterButtons.forEach(button => {
+        button.setAttribute('aria-pressed', String(button.dataset.explorerPlaceFilter === placeFilter));
+      });
+      const label = placeFilterLabels[placeFilter];
+      searchInput.setAttribute('placeholder', `Search ${label.toLowerCase()}`);
+      searchInput.setAttribute('aria-label', `Search ${label.toLowerCase().replace('&', 'and')}`);
+      if (placeSummary) {
+        const count = huntActive ? cards.length : explorerCards.filter(card => matchesPlaceFilter(card)).length;
+        const noun = huntActive || placeFilter === 'countries' ? (count === 1 ? 'country' : 'countries')
+          : placeFilter === 'regions' ? 'territories & regions' : (count === 1 ? 'place' : 'places');
+        placeSummary.textContent = `${count} ${noun}`;
+      }
+      if (emptyCardTitle) emptyCardTitle.textContent = placeFilter === 'countries'
+        ? 'Select a country' : placeFilter === 'regions' ? 'Select a territory or region' : 'Select a place';
+    }
+
+    function setPlaceFilter(nextFilter) {
+      if (huntActive || !Object.hasOwn(placeFilterLabels, nextFilter)) return false;
+      if (nextFilter === placeFilter) return true;
+      stopAnimation();
+      placeFilter = nextFilter;
+      hoveredCountryId = null;
+      centeredCountryId = null;
+      const selected = cardsById.get(selectedCountryId);
+      if (selected && !matchesPlaceFilter(selected)) {
+        if (searchInput.value === selected.name) searchInput.value = '';
+        selectedCountryId = null;
+        hideLandmarkMedia();
+        countryCard.classList.add('hidden');
+        emptyCard.classList.remove('hidden');
+      }
+      huntSummary?.classList.add('hidden');
+      huntCompare?.classList.add('hidden');
+      syncPlaceFilterControls();
+      syncFocusControl();
+      renderSearchResults();
+      draw();
+      setStatus(`${placeFilterLabels[placeFilter]} selected. Search or select a matching place on the globe.`);
+      return true;
+    }
+
+    function focusActionFor(country) {
+      return country.kind === 'continent' ? 'Zoom to continent' : country.kind === 'territory' ? 'Zoom to territory' : 'Zoom to country';
     }
 
     function getCountryName(id) {
@@ -227,7 +313,7 @@
     // Spreading the bits across all three channels makes adjacent ids differ in
     // several channels at once, so a blended edge pixel almost never lands on
     // another valid id. The transform is a reversible bit interleave.
-    // Ids span 1..197 for countries and 1001..1013 for territories, so the
+    // Country, territory, and feature IDs occupy separate ranges, so the
     // encoding must cover the full 0..2047 (11-bit) range. Bits are interleaved
     // across R/G/B (4/4/3 bits) so neighbouring ids differ in several channels,
     // then each channel is scaled by HIT_STEP so its quantised levels sit far
@@ -279,7 +365,7 @@
         if (remainder > tolerance && remainder < HIT_STEP - tolerance) return null;
       }
       const id = decodeHitId(pixel);
-      return cardsById.has(id) ? id : null;
+      return isPlaceAvailable(cardsById.get(id)) ? id : null;
     }
 
     function project(longitudeValue, latitudeValue) {
@@ -371,6 +457,8 @@
     }
 
     function drawCountry(targetContext, country, hitTarget) {
+      const available = isPlaceAvailable(cardsById.get(country.i));
+      if (hitTarget && !available) return;
       const radius = getRadius();
       const selected = country.i === selectedCountryId;
       const hovered = country.i === hoveredCountryId;
@@ -396,7 +484,10 @@
           center + gradientSpan,
           center + gradientSpan
         );
-        if (country.f) {
+        if (!available) {
+          land.addColorStop(0, '#435c5a');
+          land.addColorStop(1, '#253b3b');
+        } else if (country.f) {
           land.addColorStop(0, '#f0f7f8');
           land.addColorStop(0.6, '#d0e4e9');
           land.addColorStop(1, '#9fbfc9');
@@ -455,7 +546,10 @@
     }
 
     function drawSmallCountryMarkers(targetContext, hitTarget) {
+      const touchMarker = zoom >= 2 && root.matchMedia?.('(pointer: coarse)').matches;
+      const touchHitRadius = touchMarker ? 14 * size / Math.max(1, canvas.getBoundingClientRect().width) : 5;
       countries.filter(country => country.s).forEach(country => {
+        if (!isPlaceAvailable(cardsById.get(country.i))) return;
         const projected = project(country.x, country.y);
         if (!projected.visible) return;
         const selected = country.i === selectedCountryId;
@@ -468,17 +562,17 @@
         // while the real shape is still too small to reliably target.
         const angularRadius = getCountryAngularRadius(country);
         const screenRadius = getRadius() * Math.sin(toRadians(Math.max(angularRadius, 0.01)));
-        const REAL_SHAPE_CLICKABLE_PX = 7;
+        const REAL_SHAPE_CLICKABLE_PX = touchMarker ? touchHitRadius : 7;
         const shapeIsClickable = screenRadius >= REAL_SHAPE_CLICKABLE_PX;
         // Past this altitude the real outline is legible, so a stand-in dot on
         // top of it is just noise. The hit marker also disappears once the real
         // shape is large enough to be its own hit target.
-        if (!hitTarget && !selected && !hovered && (zoom >= 24 || shapeIsClickable)) return;
+        if (!country.m && !hitTarget && !selected && !hovered && (zoom >= 24 || shapeIsClickable)) return;
         if (hitTarget && shapeIsClickable && !selected && !hovered) return;
         // A tighter hit dot (min 5px radius) keeps microstates tappable without
         // spilling far over their neighbours at low zoom.
         const markerRadius = hitTarget
-          ? Math.max(5, 8 / Math.sqrt(zoom))
+          ? Math.max(touchHitRadius, 8 / Math.sqrt(zoom))
           : selected ? 5.4 : hovered ? 4.7 : zoom >= 1.15 ? 2.7 : 2.25;
         targetContext.save();
         targetContext.beginPath();
@@ -533,6 +627,7 @@
       let nearestId = null;
       let nearestDistance = Number.POSITIVE_INFINITY;
       countries.forEach(country => {
+        if (!isPlaceAvailable(cardsById.get(country.i))) return;
         const projected = project(country.x, country.y);
         if (!projected.visible) return;
         const distance = Math.hypot(projected.x - center, projected.y - center);
@@ -545,11 +640,13 @@
       if (nearestId) {
         const centeredLabel = huntActive
           ? `Country Hunt globe. Find ${getCountryName(huntTargetId)}. `
-          : `Interactive country globe. ${getCountryName(nearestId)} is centered. `;
+          : `Interactive world globe. ${getCountryName(nearestId)} is centered. `;
         canvas.setAttribute(
           'aria-label',
           centeredLabel + 'Use arrow keys to rotate, plus or minus to zoom, and Enter to select.'
         );
+      } else {
+        canvas.setAttribute('aria-label', 'Interactive world globe. Use arrow keys to rotate and find matching places, plus or minus to zoom, and Enter to select.');
       }
     }
 
@@ -578,7 +675,7 @@
       }
       if (selectedCountry) drawCountryOutline(context, selectedCountry);
       const pole = project(0, -90);
-      southPoleMarker.hidden = huntActive || !geometryById.has(2001) || !pole.visible || pole.visibility < 0.2;
+      southPoleMarker.hidden = huntActive || !isPlaceAvailable(cardsById.get(2001)) || !geometryById.has(2001) || !pole.visible || pole.visibility < 0.2;
       southPoleMarker.style.left = `${pole.x}px`;
       southPoleMarker.style.top = `${pole.y}px`;
       drawSmallCountryMarkers(context, false);
@@ -926,6 +1023,26 @@
       if (element) element.textContent = String(value || '—').replace(/\b(?:about|around)\s+(?=\d)/gi, '~');
     }
 
+    function renderPopulation(hint) {
+      const original = String(hint || '—');
+      const clean = original.replace(/\s*\bpeople\b/gi, '').trim();
+      const match = clean.match(/^(?:(about|around|approximately)\s+|(~))?(\d[\d,]*(?:\.\d+)?)\s*(billion|million|thousand)?(?:\s*\([^)]*\))?$/i);
+      const amount = match ? Number(match[3].replace(/,/g, '')) * ({billion:1e9, million:1e6, thousand:1e3}[match[4]?.toLowerCase()] || 1) : null;
+      const tier = amount === null ? null : amount < 1e6 ? 1 : amount < 1e7 ? 2 : amount < 1e8 ? 3 : 4;
+      setDetailValue(population, match ? `${match[1] || match[2] ? '~' : ''}${match[3]}${match[4] ? ' ' + match[4] : ''}` : clean);
+      if (population) {
+        population.dataset.populationTier = tier ? String(tier) : 'unknown';
+        population.title = original;
+      }
+      const icon = document.getElementById('explorer-population-icon');
+      const symbol = icon?.querySelector('use');
+      icon?.classList.toggle('hidden', tier === null);
+      if (symbol && tier) {
+        const sprite = (symbol.getAttribute('href') || 'assets/geowars-icons.svg').split('#')[0];
+        symbol.setAttribute('href', `${sprite}#icon-population-${tier}`);
+      }
+    }
+
     function clearLandmarkMedia() {
       landmarkImageObserver?.disconnect();
       landmarkImageObserver = null;
@@ -989,7 +1106,7 @@
       try {
         const image = new URL(imageUrl);
         const source = new URL(sourceUrl);
-        if (image.protocol !== 'https:' || image.hostname !== 'upload.wikimedia.org'
+        if (image.protocol !== 'https:' || !['upload.wikimedia.org', 'thumb.wikimedia.org'].includes(image.hostname)
           || source.protocol !== 'https:' || source.hostname !== 'en.wikipedia.org'
           || image.username || image.password || source.username || source.password) return null;
       } catch (_) { return null; }
@@ -1207,16 +1324,20 @@
       huntFeedback.classList.remove('is-correct', 'is-wrong');
       huntFeedback.classList.add('is-waiting');
       huntFeedbackFlag?.replaceChildren();
-      if (huntFeedbackOutcome) huntFeedbackOutcome.textContent = 'Ready for your guess';
-      if (huntFeedbackSelected) huntFeedbackSelected.textContent = 'Tap a country';
-      if (huntFeedbackArrow) huntFeedbackArrow.textContent = '\u25CE';
-      if (huntFeedbackDistance) huntFeedbackDistance.textContent = 'Ready';
-      if (huntFeedbackDirection) huntFeedbackDirection.textContent = 'Choose on the globe';
+      if (huntFeedbackOutcome) huntFeedbackOutcome.textContent = '';
+      if (huntFeedbackSelected) huntFeedbackSelected.textContent = 'Tap a country on the globe.';
+      if (huntFeedbackArrow) huntFeedbackArrow.textContent = '';
+      if (huntFeedbackDistance) huntFeedbackDistance.textContent = '';
+      if (huntFeedbackDirection) huntFeedbackDirection.textContent = '';
     }
 
     function renderHuntFeedback(country, correct, hint) {
       if (!huntFeedback || !country) return;
+      globeFrame.classList.remove('tap-correct', 'tap-miss');
+      void globeFrame.offsetWidth;
+      globeFrame.classList.add(correct ? 'tap-correct' : 'tap-miss');
       huntFeedback.classList.remove('is-waiting', 'is-correct', 'is-wrong');
+      void huntFeedback.offsetWidth;
       huntFeedback.classList.add(correct ? 'is-correct' : 'is-wrong');
       renderFlagInto(huntFeedbackFlag, country);
       if (huntFeedbackOutcome) {
@@ -1314,7 +1435,6 @@
       huntCelebration.classList.remove('is-active');
       void huntCelebration.offsetWidth;
       huntCelebration.classList.add('is-active');
-      root.Particles?.burst?.(globeFrame, { count: 30, duration: 1700 });
     }
 
     function hideHuntCelebration() {
@@ -1328,18 +1448,18 @@
       const isTerritory = country.kind === 'territory';
       const isContinent = country.kind === 'continent';
       const focusLabel = focusCountryButton?.querySelector('span');
-      if (focusLabel) focusLabel.textContent = isContinent ? 'Zoom to continent' : 'Zoom to country';
+      if (focusLabel) focusLabel.textContent = focusActionFor(country);
       [capital, languages, currency, neighbors].forEach(value => {
         if (value?.parentElement) value.parentElement.hidden = isContinent;
       });
       if (identityKicker) identityKicker.textContent = isContinent ? 'Continent selected' : isTerritory ? 'Territory selected' : 'Country selected';
       if (territoryStatus) {
         const relationship = country.parentName ? ` · Connected to ${country.parentName}` : '';
-        territoryStatus.textContent = isContinent ? `${country.status} ${country.flagNote}` : isTerritory ? `${country.status}${relationship}. ${country.flagNote}` : '';
+        territoryStatus.textContent = isContinent ? `${country.status} ${country.flagNote}` : isTerritory ? `${country.status}${relationship}. ${country.flagNote}${country.geometryNote ? ` ${country.geometryNote}` : ''}` : '';
         territoryStatus.classList.toggle('hidden', !isTerritory && !isContinent);
       }
       const detailsSummary = details?.querySelector('summary');
-      if (detailsSummary) detailsSummary.textContent = 'Details';
+      if (detailsSummary) detailsSummary.textContent = 'See more';
       flag.replaceChildren();
       flag.hidden = isContinent;
       flag.classList.remove('is-flag-code');
@@ -1362,10 +1482,13 @@
       name.textContent = country.name;
       region.textContent = [country.continent, country.subregion].filter((value, index, values) => value && values.indexOf(value) === index).join(' · ');
       setDetailValue(capital, country.capital);
-      setDetailValue(population, country.population_hint);
+      renderPopulation(country.population_hint);
       setDetailValue(languages, country.main_languages?.join(', '));
-      setDetailValue(currency, country.currency);
-      setDetailValue(area, country.area_hint);
+      setDetailValue(currency, currencyLabel(country.currency));
+      if (currency) currency.setAttribute('aria-label', country.currency || 'Data unavailable');
+      const areaText = country.area_hint || country.detail_notes?.area;
+      setDetailValue(area, areaText ? areaText.replace(/square kilo(?:meters|metres)/gi, 'km²') : areaText);
+      if (area) area.setAttribute('aria-label', area.textContent.replace(/km²/g, 'square kilometres'));
       setDetailValue(
         neighbors,
         country.neighbors?.length ? country.neighbors.join(', ') : 'No land borders'
@@ -1378,6 +1501,8 @@
     }
 
     details?.addEventListener('toggle', () => {
+      const summary = details.querySelector('summary');
+      if (summary) summary.textContent = details.open ? 'See less' : 'See more';
       if (!details.open || !pendingLandmarkCountry) return;
       const country = pendingLandmarkCountry;
       pendingLandmarkCountry = null;
@@ -1418,11 +1543,11 @@
       renderCountryCard(country);
       dismissSearch();
       searchInput.value = country.name;
-      const focusAction = country.kind === 'continent' ? 'Zoom to continent' : 'Zoom to country';
+      const focusAction = focusActionFor(country);
       setStatus(`${country.name} ${country.kind || 'country'} selected. Use ${focusAction} to center and magnify it.`);
       live.textContent = country.kind === 'continent'
         ? `${country.name} continent selected. Geographic South Pole at 90 degrees south. Activate Zoom to continent to center it.`
-        : `${country.name} selected. Capital: ${country.capital}. Activate Zoom to country to center and magnify it.`;
+        : `${country.name} selected.${country.capital ? ` Capital: ${country.capital}.` : ''} Activate ${focusAction} to center and magnify it.`;
       // Selection no longer moves the camera by default. Exploratory taps keep
       // the current view (and neighbours) in frame; centering + auto-zoom is an
       // explicit action via focusSelectedCountry() (card button, second tap on
@@ -1450,13 +1575,34 @@
     // The card focus button only makes sense once a country is selected and we
     // are not mid-hunt.
     function syncFocusControl() {
-      if (!focusCountryButton) return;
       const available = !huntActive && Boolean(selectedCountryId);
+      if (viewDetailsButton) viewDetailsButton.disabled = !available;
+      if (!focusCountryButton) return;
       focusCountryButton.disabled = !available;
+    }
+
+    function viewPlaceDetails() {
+      if (huntActive || !selectedCountryId || !details) return;
+      const country = cardsById.get(selectedCountryId);
+      if (!country) return;
+      dispatchCountryEvent(country, 'details');
+      details.open = true;
+      root.GeoWars?.mobile?.showDetails?.();
+      root.requestAnimationFrame(() => {
+        details.scrollIntoView({ block: 'start', behavior: prefersReducedMotion.matches ? 'instant' : 'smooth' });
+        details.focus({ preventScroll: true });
+      });
+    }
+
+    function backToGlobe() {
+      if (huntActive) return;
+      canvas.scrollIntoView({ block: 'center', behavior: prefersReducedMotion.matches ? 'instant' : 'smooth' });
+      canvas.focus({ preventScroll: true });
     }
 
     function setExplorerMode(mode) {
       const isHunt = mode === 'hunt';
+      syncPlaceFilterControls();
       syncFocusControl();
       freeModeButton?.classList.toggle('is-active', !isHunt);
       huntModeButton?.classList.toggle('is-active', isHunt);
@@ -1516,7 +1662,7 @@
 
     function chooseNextHuntTarget() {
       if (!huntActive || !cards.length) return;
-      const options = root.GeoWars?.activities?.getHuntOptions?.();
+      const options = huntRunOptions || root.GeoWars?.activities?.getHuntOptions?.();
       const filtered = options && root.GeoWarsDifficulty
         ? root.GeoWarsDifficulty.buildLevelDeck(options.level, cards, options.continent)
         : cards;
@@ -1552,6 +1698,14 @@
     }
 
     function startHunt() {
+      if (huntActive && huntDeadline) {
+        void root.GeoWarsLeaderboard?.finishRun(huntLeaderboardRun, {
+          score: huntScore, correct: huntScore, total: huntGuesses, duration: 60 - huntTimeLeft
+        });
+      }
+      huntLeaderboardRun = null;
+      const chosenOptions = root.GeoWars?.activities?.getHuntOptions?.();
+      huntRunOptions = { level: chosenOptions?.level || 'adaptive', continent: chosenOptions?.continent || 'all' };
       clearHuntTimers();
       const sessionId = ++huntSessionId;
       stopAnimation();
@@ -1582,6 +1736,8 @@
       loadGeometry().then(loadedCountries => {
         if (!huntActive || sessionId !== huntSessionId || loadedCountries.length < cards.length) return;
         huntDeadline = Date.now() + 60000;
+        root.EarthlingUsage?.count('game_start');
+        huntLeaderboardRun = root.GeoWarsLeaderboard?.beginRun({ mode: 'hunt', level: huntRunOptions.level, region: huntRunOptions.continent });
         if (huntPauseReasons.size) huntPausedAt = Date.now();
         chooseNextHuntTarget();
         huntInterval = root.setInterval(updateHuntClock, 250);
@@ -1591,7 +1747,15 @@
     }
 
     function endHunt(showSummary = true) {
+      if (huntActive && huntDeadline && huntTimeLeft <= 0) root.EarthlingUsage?.count('game_complete');
+      if (huntActive && huntDeadline && huntTimeLeft <= 0) root.EarthlingAdBreaks?.completedRound();
       const completedScore = huntScore;
+      if (huntActive && huntDeadline) {
+        void root.GeoWarsLeaderboard?.finishRun(huntLeaderboardRun, {
+          score: huntScore, correct: huntScore, total: huntGuesses, duration: 60 - huntTimeLeft
+        });
+        huntLeaderboardRun = null;
+      }
       huntSessionId += 1;
       clearHuntTimers();
       huntActive = false;
@@ -1621,6 +1785,7 @@
       }
       draw();
       emitModeChange('free', showSummary);
+      if (showSummary) root.GeoWars?.feedback?.pulseScore(huntFinalScore);
     }
 
     function showFreeExplorer() {
@@ -1652,6 +1817,7 @@
     }
 
     function handleCountryActivation(countryId, options = {}) {
+      if (!isPlaceAvailable(cardsById.get(Number(countryId)))) return;
       if (!huntActive) {
         // Activating the already-selected country is the "confirm" gesture that
         // centers and zooms — the deliberate second step after an exploratory
@@ -1680,6 +1846,7 @@
         huntScore += 1;
         pauseHuntClock('answer-feedback');
         if (huntScoreElement) huntScoreElement.textContent = String(huntScore);
+        root.GeoWars?.feedback?.pulseScore(huntScoreElement);
         renderHuntSelection(country, true, target);
         showHuntCelebration(country);
         playExplorerSound('playCorrect', 3, huntScore);
@@ -1730,6 +1897,7 @@
       }
 
       searchMatches = explorerCards
+        .filter(country => matchesPlaceFilter(country))
         .filter(country => [country.name, ...(country.aliases || [])].some(name => name.toLocaleLowerCase('en').includes(query)))
         .sort((first, second) => {
           const firstStarts = first.name.toLocaleLowerCase('en').startsWith(query) ? 0 : 1;
@@ -1741,7 +1909,8 @@
       if (!searchMatches.length) {
         const noResults = document.createElement('p');
         noResults.className = 'explorer-search-empty';
-        noResults.textContent = 'No countries or territories found.';
+        noResults.textContent = placeFilter === 'countries' ? 'No countries found.'
+          : placeFilter === 'regions' ? 'No territories or regions found.' : 'No places found.';
         searchList.appendChild(noResults);
       } else {
         searchMatches.forEach((country, index) => {
@@ -1909,10 +2078,11 @@
       if (!defaultSelectionApplied && !huntActive && selectedCountryId === null) {
         defaultSelectionApplied = true;
         const defaultCountry = cardsById.get(2); // Canada
-        if (defaultCountry) {
+        if (defaultCountry && isPlaceAvailable(defaultCountry)) {
           selectedCountryId = defaultCountry.id;
           hoveredCountryId = defaultCountry.id;
           renderCountryCard(defaultCountry);
+          dispatchCountryEvent(defaultCountry, 'initial');
         }
       }
       // Establish the focus button's disabled state on open: with no country
@@ -1957,6 +2127,10 @@
       showFreeExplorer();
     });
     renderHapticsControl();
+    syncPlaceFilterControls();
+    placeFilterButtons.forEach(button => button.addEventListener('click', () => {
+      setPlaceFilter(button.dataset.explorerPlaceFilter);
+    }));
     syncGlobeControls();
     openHuntButton?.addEventListener('click', () => {
       openExplorer();
@@ -1965,12 +2139,18 @@
     freeModeButton?.addEventListener('click', showFreeExplorer);
     huntModeButton?.addEventListener('click', startHunt);
     huntExitButton?.addEventListener('click', () => endHunt(true));
-    huntAgainButton?.addEventListener('click', startHunt);
+    huntAgainButton?.addEventListener('click', () => {
+      const owner = root.GeoWarsProfiles?.active()?.id;
+      if (root.EarthlingAdBreaks) root.EarthlingAdBreaks.replay(startHunt, () => !huntActive && !huntSummary.classList.contains('hidden') && owner === root.GeoWarsProfiles?.active()?.id);
+      else startHunt();
+    });
     huntFreeButton?.addEventListener('click', () => {
       if (root.GeoWars?.activities) root.GeoWars.activities.home({ focus: true });
       else showFreeExplorer();
     });
     focusCountryButton?.addEventListener('click', focusSelectedCountry);
+    viewDetailsButton?.addEventListener('click', viewPlaceDetails);
+    backToGlobeButton?.addEventListener('click', backToGlobe);
     homeButtons.forEach(button => button.addEventListener('click', returnHome));
     musicButton?.addEventListener('click', toggleExplorerMusic);
     hapticsButton?.addEventListener('click', toggleExplorerHaptics);
@@ -1987,6 +2167,14 @@
     // feel constant at every altitude, unlike the previous fixed increments.
     zoomInButton.addEventListener('click', () => setZoom(zoom * ZOOM_STEP));
     zoomOutButton.addEventListener('click', () => setZoom(zoom / ZOOM_STEP));
+    [['btn-explorer-rotate-left', -15], ['btn-explorer-rotate-right', 15]].forEach(([id, step]) => {
+      document.getElementById(id)?.addEventListener('click', () => {
+        stopAnimation();
+        hoveredCountryId = null;
+        setRotation(longitude + step / zoom, latitude);
+        setStatus('Drag to rotate, or use the rotation arrows.');
+      });
+    });
     resetButton.addEventListener('click', () => {
       stopAnimation();
       resetGlobeView();
@@ -2038,6 +2226,7 @@
         const [first, second] = [...pointers.values()];
         pinchDistance = Math.hypot(second.x - first.x, second.y - first.y);
         pinchZoom = zoom;
+        pinchCenter = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
       }
       globeFrame.classList.add('is-dragging');
     });
@@ -2050,6 +2239,12 @@
       if (pointers.size >= 2) {
         const [first, second] = [...pointers.values()];
         const nextDistance = Math.hypot(second.x - first.x, second.y - first.y);
+        const nextCenter = { x: (first.x + second.x) / 2, y: (first.y + second.y) / 2 };
+        if (pinchCenter) {
+          setRotation(longitude - (nextCenter.x - pinchCenter.x) * 0.38 / Math.sqrt(zoom),
+            latitude + (nextCenter.y - pinchCenter.y) * 0.28 / Math.sqrt(zoom), true);
+        }
+        pinchCenter = nextCenter;
         if (pinchDistance > 0) setZoom(pinchZoom * nextDistance / pinchDistance, true);
         dragDistance = Math.max(dragDistance, 12);
         return;
@@ -2110,8 +2305,9 @@
         draw();
         primaryPointerId = null;
         pinchDistance = 0;
+        pinchCenter = null;
         globeFrame.classList.remove('is-dragging');
-        if (wasPrimary && dragDistance < 7 && countries.length) {
+        if (event.type !== 'pointercancel' && wasPrimary && dragDistance < 7 && countries.length) {
           const countryId = readCountryAt(releasePoint.x, releasePoint.y);
           if (countryId) handleCountryActivation(countryId, { source: event.pointerType || 'pointer' });
         } else if (dragDistance >= 7) {
@@ -2142,8 +2338,13 @@
       draw();
     });
     canvas.addEventListener('wheel', event => {
-      if (!countries.length) return;
+      // A mouse wheel over the globe zooms. Touch-first devices retain page
+      // scrolling; modified wheel events also support trackpad pinch zoom.
+      const mouseAvailable = root.matchMedia('(any-hover: hover) and (any-pointer: fine)').matches;
+      if (!mouseAvailable && !event.ctrlKey && !event.metaKey) return;
+      if (!countries.length || !event.deltaY) return;
       event.preventDefault();
+      stopAnimation();
       setZoom(zoom * (event.deltaY < 0 ? 1.14 : 1 / 1.14), true);
     }, { passive: false });
     canvas.addEventListener('keydown', event => {
@@ -2196,6 +2397,8 @@
       renderCountry,
       selectCountry,
       focusSelectedCountry,
+      setPlaceFilter,
+      dismissSearch,
       startHunt,
       endHunt,
       dismissHuntSummary,
@@ -2204,6 +2407,7 @@
       submitCountry: handleCountryActivation,
       getState: () => ({
         opened,
+        placeFilter,
         longitude,
         latitude,
         zoom,

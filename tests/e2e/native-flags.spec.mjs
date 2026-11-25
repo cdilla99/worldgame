@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -71,7 +72,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expectNativeNepal(page.locator('#explorer-country-flag img'));
     await page.locator('#explorer-country-card').screenshot({ path: `test-results/nepal-explore-${viewport.width}.png` });
     await page.goto('/');
-    await page.locator('#btn-challenge-shapes').click();
+    await startLauncherGame(page, 'shapes');
     await page.evaluate(() => startGame({ deckCardIds: [87, 2], sessionKind: 'standard' }));
     await expect(page.locator('#flag-hint img')).toBeHidden();
     await page.locator('#btn-show-flag').click();
@@ -114,7 +115,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: Hunt feedback preserves Nepal and Qatar without cropping`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-challenge-hunt').click();
+    await startLauncherGame(page, 'hunt');
     await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntTargetId)).not.toBeNull();
     for (const name of ['Nepal', 'Qatar']) {
       await page.evaluate(name => GeoWars.explorer.submitCountry(countryCards.find(card => card.name === name).id), name);

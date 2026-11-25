@@ -44,6 +44,8 @@ class FakeElement {
     this.listeners = new Map();
     this.children = [];
     this.dataset = {};
+    this.style = {};
+    this.clientWidth = this.clientHeight = 560;
     this.textContent = '';
     this.value = '';
     this.disabled = false;
@@ -62,8 +64,8 @@ class FakeElement {
   querySelector() { return null; }
   querySelectorAll() { return []; }
   closest() { return null; }
-  focus() {}
-  scrollIntoView() {}
+  focus(options) { this.focusOptions = options; }
+  scrollIntoView(options) { this.scrollOptions = options; }
   click() { (this.listeners.get('click') ?? []).forEach(listener => listener({ preventDefault() {} })); }
   dispatch(type, event = {}) {
     const dispatched = { preventDefault() {}, target: this, ...event };
@@ -80,13 +82,14 @@ function createCanvasContext() {
   return new Proxy({}, {
     get(target, property) {
       if (property === 'getImageData') return () => ({ data: [0, 0, 0, 0] });
+      if (property === 'createLinearGradient' || property === 'createRadialGradient') return () => ({ addColorStop() {} });
       return target[property] ?? (() => {});
     },
     set(target, property, value) { target[property] = value; return true; }
   });
 }
 
-function createHarness() {
+function createHarness({ includePlaces = false, geometryReady = false } = {}) {
   const elements = new Map();
   const homeButtons = [];
   const getElement = id => {
@@ -103,7 +106,12 @@ function createHarness() {
     hidden: false,
     getElementById: getElement,
     querySelector: selector => selector.startsWith('#') ? getElement(selector.slice(1)) : null,
-    querySelectorAll: selector => selector === '[data-explorer-home]' ? [getElement('btn-explorer-home')] : [],
+    querySelectorAll: selector => selector === '[data-explorer-home]' ? [getElement('btn-explorer-home')]
+      : selector === '[data-explorer-place-filter]' ? ['countries', 'regions', 'all'].map(filter => {
+        const button = getElement(`filter-${filter}`);
+        button.dataset.explorerPlaceFilter = filter;
+        return button;
+      }) : [],
     createElement: tag => new FakeElement(tag),
     head: { appendChild() {} },
     addEventListener() {}
@@ -123,11 +131,21 @@ function createHarness() {
   class CustomEvent { constructor(type, options = {}) { this.type = type; this.detail = options.detail; } }
   const events = [];
   const audioCalls = [];
+  const animationFrames = [];
   const root = {
     document,
+    ...(geometryReady ? { GeoWarsGlobeCountries: [{ i: country.id, c: 'XX', x: 0, y: 0, s: 0, p: [] }], GeoWarsGlobeTerritories: [] } : {}),
+    GeoWarsExplorerTerritories: includePlaces ? [{
+      ...country, id: 1014, name: 'Greenland', kind: 'territory', capital: 'Nuuk',
+      status: 'Self-governing territory', flagNote: 'Greenland flag', aliases: ['Kalaallit Nunaat']
+    }] : [],
+    GeoWarsExplorerFeatures: includePlaces ? [{
+      ...country, id: 2001, name: 'Antarctica', kind: 'continent', capital: null,
+      status: 'Continent', flagNote: 'No national flag'
+    }] : [],
     performance: { now: () => 0 },
     matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
-    requestAnimationFrame: () => 1,
+    requestAnimationFrame: callback => { animationFrames.push(callback); return animationFrames.length; },
     cancelAnimationFrame() {},
     setTimeout: () => 0,
     clearTimeout() {},
@@ -151,7 +169,15 @@ function createHarness() {
     country,
     events,
     audioCalls,
+    canvas: getElement('explorer-globe-canvas'),
+    details: getElement('explorer-more-details'),
+    viewDetailsButton: getElement('btn-explorer-view-details'),
+    backToGlobeButton: getElement('btn-explorer-back-to-globe'),
+    flushFrames: () => animationFrames.splice(0).forEach(callback => callback(0)),
     searchInput: getElement('explorer-country-search'),
+    searchList: getElement('explorer-search-results'),
+    filterButtons: Object.fromEntries(['countries', 'regions', 'all'].map(filter => [filter, getElement(`filter-${filter}`)])),
+    placeSummary: getElement('explorer-place-summary'),
     live: getElement('explorer-live'),
     countryName: getElement('explorer-country-name'),
     countryCapital: getElement('explorer-country-capital'),
@@ -170,6 +196,129 @@ function modeEvents(events) {
 test('the country card markup includes a Zoom to country control', () => {
   assert.match(indexHtml, /id="btn-explorer-focus-country"/);
   assert.match(indexHtml, /Zoom to country/);
+});
+
+test('ordinary wheel scrolling passes through the loaded globe while Ctrl+wheel zooms', async () => {
+  const { explorer, canvas } = createHarness({ geometryReady: true });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(explorer.getState().geometryReady, true);
+  const initialZoom = explorer.getState().zoom;
+  let prevented = false;
+  canvas.dispatch('wheel', { deltaY: 100, preventDefault() { prevented = true; } });
+  assert.equal(prevented, false);
+  assert.equal(explorer.getState().zoom, initialZoom);
+  canvas.dispatch('wheel', { deltaY: -100, ctrlKey: true, preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.ok(explorer.getState().zoom > initialZoom);
+});
+
+test('vertical and sideways touches rotate the globe on both axes', () => {
+  const { explorer, canvas } = createHarness();
+  const before = explorer.getState();
+  canvas.dispatch('pointerdown', { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 200 });
+  canvas.dispatch('pointermove', { pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 140 });
+  assert.notEqual(explorer.getState().latitude, before.latitude);
+  assert.equal(explorer.getState().longitude, before.longitude);
+  canvas.dispatch('pointercancel', { type: 'pointercancel', pointerId: 1, pointerType: 'touch', clientX: 200, clientY: 140 });
+  assert.equal(explorer.getState().selectedCountryId, null);
+  canvas.dispatch('pointerdown', { pointerId: 2, pointerType: 'touch', clientX: 200, clientY: 200 });
+  canvas.dispatch('pointermove', { pointerId: 2, pointerType: 'touch', clientX: 250, clientY: 200 });
+  assert.notEqual(explorer.getState().longitude, before.longitude);
+});
+
+test('View place details opens and brings the additional facts into view without changing selection', () => {
+  const { explorer, country, details, viewDetailsButton, flushFrames, events } = createHarness();
+  assert.equal(viewDetailsButton.disabled, true);
+  explorer.selectCountry(country.id);
+  assert.equal(viewDetailsButton.disabled, false);
+  viewDetailsButton.click();
+  assert.equal(details.open, true);
+  flushFrames();
+  assert.equal(details.scrollOptions.block, 'start');
+  assert.equal(details.focusOptions.preventScroll, true);
+  assert.equal(explorer.getState().selectedCountryId, country.id);
+  assert.equal(events.at(-1).detail.source, 'details');
+  assert.equal(events.at(-1).detail.countryId, country.id);
+  explorer.startHunt();
+  assert.equal(viewDetailsButton.disabled, true);
+});
+
+test('Back to globe restores the map focus without resetting the place or camera', () => {
+  const { explorer, country, canvas, backToGlobeButton } = createHarness();
+  explorer.selectCountry(country.id);
+  const before = explorer.getState();
+  backToGlobeButton.click();
+  const after = explorer.getState();
+  assert.equal(canvas.scrollOptions.block, 'center');
+  assert.equal(canvas.focusOptions.preventScroll, true);
+  assert.equal(after.selectedCountryId, before.selectedCountryId);
+  assert.equal(after.latitude, before.latitude);
+  assert.equal(after.longitude, before.longitude);
+  assert.equal(after.zoom, before.zoom);
+});
+
+test('place filters narrow real search results, include aliases, and update accessible controls', () => {
+  const { explorer, searchInput, searchList, filterButtons, placeSummary } = createHarness({ includePlaces: true });
+  const search = query => {
+    searchInput.value = query;
+    searchInput.dispatch('input');
+    return searchList.children.map(option => option.children[1]?.textContent || option.textContent);
+  };
+  assert.equal(explorer.getState().placeFilter, 'all');
+  assert.equal(filterButtons.all.getAttribute('aria-pressed'), 'true');
+  assert.deepEqual(search('green'), ['Greenland']);
+  filterButtons.countries.click();
+  assert.equal(explorer.getState().placeFilter, 'countries');
+  assert.deepEqual(search('green'), ['No countries found.']);
+  assert.deepEqual(search('fixture'), ['Fixture Country']);
+  assert.equal(searchInput.getAttribute('aria-label'), 'Search countries');
+  filterButtons.regions.click();
+  assert.deepEqual(search('fixture'), ['No territories or regions found.']);
+  assert.deepEqual(search('Kalaallit'), ['Greenland']);
+  assert.deepEqual(search('Antarctica'), ['Antarctica']);
+  assert.equal(filterButtons.countries.getAttribute('aria-pressed'), 'false');
+  assert.equal(filterButtons.regions.getAttribute('aria-pressed'), 'true');
+  assert.equal(placeSummary.textContent, '2 territories & regions');
+  filterButtons.all.click();
+  assert.deepEqual(search('fixture'), ['Fixture Country']);
+  assert.equal(placeSummary.textContent, '3 places');
+});
+
+test('changing place filters clears incompatible selection and blocks map activation outside the filter', () => {
+  const { explorer, country, countryCard, emptyCard, searchInput, focusButton } = createHarness({ includePlaces: true });
+  explorer.selectCountry(country.id);
+  assert.equal(explorer.setPlaceFilter('regions'), true);
+  assert.equal(explorer.getState().selectedCountryId, null);
+  assert.equal(searchInput.value, '');
+  assert.equal(countryCard.classList.contains('hidden'), true);
+  assert.equal(emptyCard.classList.contains('hidden'), false);
+  assert.equal(focusButton.disabled, true);
+  explorer.submitCountry(country.id);
+  assert.equal(explorer.getState().selectedCountryId, null);
+  explorer.submitCountry(1014);
+  assert.equal(explorer.getState().selectedCountryId, 1014);
+  explorer.setPlaceFilter('all');
+  assert.equal(explorer.getState().selectedCountryId, 1014);
+  assert.equal(explorer.setPlaceFilter('invalid'), false);
+  assert.equal(explorer.getState().placeFilter, 'all');
+});
+
+test('filtered results support keyboard selection and preserve the filter across a country hunt', () => {
+  const { explorer, searchInput, placeSummary } = createHarness({ includePlaces: true });
+  explorer.setPlaceFilter('regions');
+  searchInput.value = 'Kalaallit';
+  searchInput.dispatch('input');
+  searchInput.dispatch('keydown', { key: 'ArrowDown' });
+  searchInput.dispatch('keydown', { key: 'Enter' });
+  assert.equal(explorer.getState().selectedCountryId, 1014);
+  explorer.startHunt();
+  assert.equal(explorer.getState().huntActive, true);
+  assert.equal(placeSummary.textContent, '1 country');
+  assert.equal(explorer.setPlaceFilter('all'), false);
+  explorer.endHunt(false);
+  assert.equal(explorer.getState().placeFilter, 'regions');
+  assert.equal(placeSummary.textContent, '2 territories & regions');
+  assert.equal(searchInput.getAttribute('aria-label'), 'Search territories and regions');
 });
 
 test('selectCountry no longer moves the camera unless animate is explicitly true', () => {

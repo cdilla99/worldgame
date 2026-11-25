@@ -170,7 +170,7 @@ function markupSnapshot() {
     calloutCount: (html.match(/id="explorer-economics-callout"/g) ?? []).length,
     heading: html.match(/id="explorer-economics-title">([^<]+)</)?.[1],
     source: html.match(/<small>(2026 · USD)<\/small>/)?.[1],
-    labels: [...html.matchAll(/<dt>(Avg annual gross salary|Big Mac|Coke · 330 ml)<\/dt>/g)].map(match => match[1]),
+    labels: [...html.matchAll(/<dt>(Avg annual gross salary|Big Mac|Cola · 330 ml)<\/dt>/g)].map(match => match[1]),
     siblingOrder: detailsOrderSnapshot()
   };
 }
@@ -239,7 +239,7 @@ const UNFIXED_MARKUP_BASELINE = {
   calloutCount: 1,
   heading: 'Economy',
   source: '2026 · USD',
-  labels: ['Avg annual gross salary', 'Big Mac', 'Coke · 330 ml'],
+  labels: ['Avg annual gross salary', 'Big Mac', 'Cola · 330 ml'],
   siblingOrder: ['more-facts', 'economics-callout', 'landmark-media']
 };
 assert.deepEqual(

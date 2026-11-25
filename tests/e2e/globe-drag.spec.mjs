@@ -44,3 +44,21 @@ test('globe drag batches pointer updates and paints the final position on releas
   expect(await page.evaluate(() => window.globePaints)).toBeGreaterThan(beforeRelease);
   expect(await page.evaluate(() => GeoWars.explorer.getState().longitude)).toBeCloseTo(burst.after, 5);
 });
+
+test('mouse wheel zooms the globe without modifier keys', async ({page, browserName}) => {
+  test.skip(browserName !== 'chromium');
+  await page.route(/^https:\/\//, route=>route.abort());
+  await page.goto('/');
+  await page.locator('#btn-explore-hunt').click();
+  await expect.poll(()=>page.evaluate(()=>GeoWars.explorer.getState().geometryReady)).toBe(true);
+  const canvas=page.locator('#explorer-globe-canvas');
+  await canvas.click();
+  await canvas.hover();
+  const before=await page.evaluate(()=>({zoom:GeoWars.explorer.getState().zoom,y:scrollY}));
+  await page.mouse.wheel(0,-120);
+  await expect.poll(()=>page.evaluate(()=>GeoWars.explorer.getState().zoom)).toBeGreaterThan(before.zoom);
+  expect(await page.evaluate(()=>scrollY)).toBe(before.y);
+  await page.mouse.wheel(0,120);
+  await expect.poll(()=>page.evaluate(()=>GeoWars.explorer.getState().zoom)).toBeCloseTo(before.zoom,5);
+  expect(await page.evaluate(()=>scrollY)).toBe(before.y);
+});

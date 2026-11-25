@@ -9,7 +9,9 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: privacy closes in place with X and Escape`, async ({ page, context }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const footerLink = page.locator('.activity-home-footer a[href="/privacy.html"]');
+    await expect(page.locator('.activity-home-footer .app-privacy-link')).toHaveCount(1);
+    await page.locator('#atlas-utility-menu > summary').click();
+    const footerLink = page.locator('.player-about-links .app-privacy-link');
     await footerLink.scrollIntoViewIfNeeded();
     const scrollBefore = await page.evaluate(() => scrollY);
     await footerLink.click();
@@ -31,9 +33,8 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(dialog).not.toBeVisible();
     await expect(footerLink).toBeFocused();
     expect(await page.evaluate(() => scrollY)).toBe(scrollBefore);
-    await page.locator('#btn-header-google').click();
-    const playerDialog = page.locator('#player-profile-modal');
-    const playerLink = playerDialog.locator('a[href="/privacy.html"]');
+    const playerDialog = page.locator('#atlas-utility-panel');
+    const playerLink = playerDialog.locator('.app-privacy-link');
     await playerLink.click();
     await expect(dialog).toBeVisible();
     await page.keyboard.press('Escape');
@@ -49,19 +50,21 @@ test('standalone privacy keeps a visible top-right return control', async ({ pag
   const close = page.getByRole('link', { name: 'Close privacy and return to Earthling' });
   await expect(close).toBeInViewport({ ratio: 1 });
   await close.click();
-  await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
+  await expect(page.locator('#btn-explorer-home')).toBeVisible();
 });
 
-test('hosting clean URLs still open privacy in place', async ({ page }) => {
-  await page.route('http://127.0.0.1:4173/', async route => {
+test('hosting clean URLs still open privacy in place', async ({ page, baseURL }) => {
+  await page.route(new URL('/', baseURL).href, async route => {
     const response = await route.fetch();
     const body = (await response.text()).replaceAll('href="/privacy.html"', 'href="/privacy"');
     await route.fulfill({ response, body });
   });
   await page.goto('/');
-  await page.locator('.activity-home-footer').getByRole('link', { name: 'Privacy', exact: true }).click();
+  await page.locator('#atlas-utility-menu > summary').click();
+  const activity = await page.locator('body').getAttribute('data-activity');
+  await page.locator('.player-about-links .app-privacy-link').click();
   await expect(page.getByRole('dialog', { name: 'Privacy', exact: true })).toBeVisible();
   await expect(page.locator('#privacy-dialog').getByRole('link', { name: 'info@thinkabacus.ca' })).toBeVisible();
   await page.getByRole('button', { name: 'Close privacy', exact: true }).click();
-  await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
+  await expect(page.locator('body')).toHaveAttribute('data-activity', activity);
 });

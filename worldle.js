@@ -13,6 +13,11 @@
     const modal = document.getElementById('worldle-modal');
     const modalClose = document.getElementById('btn-worldle-modal-close');
     const shareBtn = document.getElementById('btn-worldle-share');
+    const shareLabel = shareBtn?.querySelector('span');
+    const shareStatus = document.getElementById('worldle-share-status');
+    const shareFallback = document.getElementById('worldle-share-fallback');
+    const shareText = document.getElementById('worldle-share-text');
+    const copyDone = document.getElementById('btn-worldle-copy-done');
     const toast = document.getElementById('worldle-toast');
 
     if (!screen || !shapeArt || !input || !submitBtn || !guessesContainer) return;
@@ -30,10 +35,16 @@
     let active = false;
     let outcomeTimer = null;
     let openSequence = 0;
+    let sharing = false;
+    let copyInstead = false;
     let suggestionFrame = null;
 
     function positionSuggestions(ensureVisible = false) {
       if (!suggestionsList || suggestionsList.classList.contains('hidden')) return;
+      if (document.body.classList.contains('is-phone-keyboard')) {
+        for (const key of ['left', 'right', 'width', 'maxHeight', 'top']) suggestionsList.style[key] = '';
+        return;
+      }
       const viewport = root.visualViewport;
       const top = (viewport?.offsetTop || 0) + 10;
       let bottom = (viewport?.offsetTop || 0) + (viewport?.height || root.innerHeight) - 10;
@@ -178,6 +189,16 @@
       const emptyHint = document.getElementById('worldle-empty-hint');
       if (emptyHint) emptyHint.hidden = guesses.length > 0;
       updateGuidance(game);
+      const completed = document.getElementById('worldle-completed');
+      completed?.classList.toggle('hidden', !game.completed);
+      input.closest('.worldle-input-section')?.classList.toggle('hidden', game.completed);
+      document.getElementById('worldle-guidance')?.classList.toggle('hidden', game.completed);
+      if (game.completed) {
+        document.getElementById('worldle-completed-summary').textContent = (game.won
+          ? `Solved in ${guesses.length} ${guesses.length === 1 ? 'guess' : 'guesses'}`
+          : `${guesses.length} guesses used`) + ' \u00b7 Answer: ' + game.target.name;
+        document.getElementById('btn-worldle-completed-explore').textContent = 'Explore ' + game.target.name;
+      }
 
       if (game.completed) {
         input.disabled = true;
@@ -282,7 +303,14 @@
         if (nameEl) nameEl.textContent = 'Mystery country';
         if (regionEl) regionEl.textContent = 'Finish the puzzle to reveal the answer.';
       }
-      if (shareBtn) shareBtn.classList.toggle('hidden', !game.completed);
+      if (shareBtn) {
+        shareBtn.classList.toggle('hidden', !game.completed);
+        copyInstead = !supportsNativeShare(worldleApi?.generateShareData(game));
+        shareLabel.textContent = copyInstead ? 'Copy result' : 'Share';
+      }
+      if (shareStatus) shareStatus.textContent = '';
+      shareFallback?.classList.add('hidden');
+      if (shareText) shareText.value = '';
       const exploreAnswer = document.getElementById('btn-worldle-explore-answer');
       if (exploreAnswer) exploreAnswer.classList.toggle('hidden', !game.completed);
       const revealedFact = document.getElementById('worldle-revealed-fact');
@@ -294,6 +322,8 @@
       if (streakEl) streakEl.textContent = stats.currentStreak || 0;
       if (maxStreakEl) maxStreakEl.textContent = stats.maxStreak || 0;
 
+      screen.querySelector('main').inert = true;
+      screen.querySelector('main').setAttribute('aria-hidden', 'true');
       modal.classList.remove('hidden');
     }
 
@@ -310,9 +340,6 @@
         console.error('Daily Puzzle guidance failed to load:', error);
         showMessage('Could not load geographic guidance. Try submitting your guess again.');
       }
-      if (active && sequence === openSequence && game.completed) {
-        scheduleOutcome(game, 600);
-      }
     }
 
     function dismissSuggestions() {
@@ -325,15 +352,15 @@
     }
 
     function handleInput() {
-      const query = input.value.trim().toLowerCase();
+      const query = input.value.trim().toLowerCase().replace(/^st\.?\s+/, 'saint ');
       if (!query || query.length < 2) {
         dismissSuggestions();
         return;
       }
 
       filteredCards = cards
-        .filter(c => c.name.toLowerCase().includes(query))
-        .slice(0, 5);
+        .filter(c => root.EarthlingCountryNames?.matches(c.name, query) ?? c.name.toLowerCase().includes(query))
+        .slice(0, root.matchMedia?.('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches ? 3 : 5);
 
       if (!filteredCards.length) {
         dismissSuggestions();
@@ -370,7 +397,7 @@
       const name = input.value.trim().toLowerCase();
       if (!name || !worldleApi || submitting) return;
 
-      const guessedCard = cards.find(c => c.name.toLowerCase() === name);
+      const guessedCard = cards.find(c => root.EarthlingCountryNames?.equals(name, c.name) ?? c.name.toLowerCase() === name);
       if (!guessedCard) {
         showMessage('Unknown country name');
         return;
@@ -471,6 +498,17 @@
     root.visualViewport?.addEventListener('resize', () => positionSuggestions(true));
     root.visualViewport?.addEventListener('scroll', scheduleSuggestionPosition, { passive: true });
 
+    document.getElementById('btn-worldle-view-result')?.addEventListener('click', () => statsBtn?.click());
+    document.getElementById('btn-worldle-completed-share')?.addEventListener('click', () => {
+      statsBtn?.click(); shareBtn?.click();
+    });
+    document.getElementById('btn-worldle-completed-explore')?.addEventListener('click', () => {
+      const game = worldleApi?.getDailyGame(cards);
+      if (!game?.completed || !game.target) return;
+      root.GeoWars?.atlas?.showGlobe?.();
+      root.GeoWars?.explorer?.selectCountry?.(game.target.id, { animate: true, source: 'daily-answer' });
+    });
+
     if (statsBtn) {
       statsBtn.addEventListener('click', () => {
         if (worldleApi) {
@@ -482,9 +520,13 @@
 
     if (modalClose) {
       modalClose.addEventListener('click', () => {
+        screen.querySelector('main').inert = false;
+        screen.querySelector('main').removeAttribute('aria-hidden');
         if (modal) modal.classList.add('hidden');
+        statsBtn?.focus({ preventScroll: true });
       });
     }
+    copyDone?.addEventListener('click', () => modalClose?.click());
     document.getElementById('btn-worldle-explore-answer')?.addEventListener('click', () => {
       const game = worldleApi?.getDailyGame(cards);
       if (!game?.completed || !game.target) return;
@@ -492,18 +534,55 @@
       root.GeoWars?.explorer?.selectCountry?.(game.target.id, { animate: true, source: 'daily-answer' });
     });
 
+    function supportsNativeShare(data) {
+      if (!data || typeof navigator.share !== 'function') return false;
+      try { return !navigator.canShare || navigator.canShare(data); }
+      catch (_) { return false; }
+    }
+
     if (shareBtn) {
-      shareBtn.addEventListener('click', () => {
-        if (!worldleApi) return;
+      shareBtn.addEventListener('click', async () => {
+        if (!worldleApi || sharing) return;
         const game = worldleApi.getDailyGame(cards);
+        const data = worldleApi.generateShareData(game);
+        if (!data) return;
         const text = worldleApi.generateShareEmojiGrid(game);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(() => {
-            if (toast) {
-              toast.textContent = 'Copied';
-              setTimeout(() => { toast.textContent = ''; }, 3000);
+        sharing = true;
+        shareBtn.disabled = true;
+        shareBtn.setAttribute('aria-busy', 'true');
+        shareStatus.textContent = '';
+        shareFallback.classList.add('hidden');
+        try {
+          if (!copyInstead && supportsNativeShare(data)) {
+            try {
+              // Call from the click gesture, before any asynchronous work.
+              await navigator.share(data);
+            } catch (error) {
+              if (error?.name !== 'AbortError') {
+                // A fresh tap preserves the activation needed for clipboard access.
+                copyInstead = true;
+                shareLabel.textContent = 'Copy result';
+                shareStatus.textContent = "Couldn't share. Tap Copy result.";
+              }
             }
-          });
+          } else {
+            try {
+              if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+              await navigator.clipboard.writeText(text);
+              shareStatus.textContent = 'Result copied. Paste it into a message.';
+            } catch (_) {
+              shareStatus.textContent = "Couldn't copy automatically. Select and copy your result below.";
+              shareText.value = text;
+              shareFallback.classList.remove('hidden');
+              shareText.focus();
+              shareText.select();
+              copyDone?.scrollIntoView({ block: 'nearest' });
+            }
+          }
+        } finally {
+          sharing = false;
+          shareBtn.disabled = false;
+          shareBtn.removeAttribute('aria-busy');
         }
       });
     }
@@ -528,6 +607,8 @@
         openSequence += 1;
         clearTimeout(outcomeTimer);
         outcomeTimer = null;
+        screen.querySelector('main').inert = false;
+        screen.querySelector('main').removeAttribute('aria-hidden');
         modal?.classList.add('hidden');
         dismissSuggestions();
       },

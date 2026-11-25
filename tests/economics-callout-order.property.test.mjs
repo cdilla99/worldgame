@@ -64,7 +64,7 @@ function renderExplorerDetails(input) {
     economicsCallout: { visible: true, parent: '#explorer-more-details' },
     landmarkMedia: { parent: '#explorer-more-details' },
     directChildIds,
-    lastContentSection: directChildIds.at(-1),
+    firstContentSection: directChildIds[0],
     snapshots
   };
 }
@@ -74,7 +74,7 @@ function isBugCondition(result) {
     && result.economicsCallout.visible
     && result.economicsCallout.parent === '#explorer-more-details'
     && result.directChildIds.indexOf('#explorer-landmark-media')
-      > result.directChildIds.indexOf('#explorer-economics-callout');
+      < result.directChildIds.indexOf('#explorer-economics-callout');
 }
 
 function expectedBehavior(result) {
@@ -83,8 +83,8 @@ function expectedBehavior(result) {
   return result.economicsCallout.visible
     && result.economicsCallout.parent === '#explorer-more-details'
     && landmarkIndex > -1
-    && landmarkIndex < economicsIndex
-    && result.lastContentSection === '#explorer-economics-callout'
+    && landmarkIndex > economicsIndex
+    && result.firstContentSection === '#explorer-economics-callout'
     && result.snapshots.every(snapshot =>
       snapshot.directChildIds.indexOf('#explorer-landmark-media') === landmarkIndex
       && snapshot.directChildIds.indexOf('#explorer-economics-callout') === economicsIndex
@@ -117,7 +117,7 @@ function runProperty({ name, seed, cases, fixedCases, generate, verify }) {
         iteration,
         input,
         directChildIds: result.directChildIds,
-        lastContentSection: result.lastContentSection,
+        firstContentSection: result.firstContentSection,
         failure: error.message
       });
     }
@@ -136,11 +136,11 @@ const fixedCases = landmarkStates.map((landmarkState, iteration) => ({
   case: `fixed-${landmarkState}`
 }));
 
-// Property 1: Expected Behavior — Economics Is Final Across Landmark-Media States
+// Property 1: Expected Behavior — Economics Is First Across Landmark-Media States
 // **Validates: Requirements 2.1, 2.2, 2.3**
-test('Property 1: Expected Behavior — Economics Is Final Across Landmark-Media States', () => {
+test('Property 1: Expected Behavior — Economics Is First Across Landmark-Media States', () => {
   runProperty({
-    name: 'Property 1: Expected Behavior — Economics Is Final Across Landmark-Media States',
+    name: 'Property 1: Expected Behavior — Economics Is First Across Landmark-Media States',
     seed: 0xEC0F1A1,
     cases: 300,
     fixedCases,
@@ -150,7 +150,7 @@ test('Property 1: Expected Behavior — Economics Is Final Across Landmark-Media
       assert.equal(isBugCondition(result), false, 'fixed eligible-country markup must not satisfy the bug condition');
       assert.ok(
         expectedBehavior(result),
-        `expected landmark before economics with economics final; observed ${JSON.stringify(result.directChildIds)}`
+        `expected economics before landmarks and facts; observed ${JSON.stringify(result.directChildIds)}`
       );
     }
   });

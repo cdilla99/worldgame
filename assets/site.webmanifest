@@ -1,16 +1,28 @@
 {
   "name": "EARTHLING — World Geography Game",
   "short_name": "EARTHLING",
-  "description": "Explore an interactive globe, learn 195 countries, and test yourself with shape and country-hunt challenges.",
+  "description": "Explore an interactive globe, learn 197 countries, and test yourself with shape and country-hunt challenges.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0a0a10",
-  "theme_color": "#0a0a10",
+  "background_color": "#101a18",
+  "theme_color": "#101a18",
   "icons": [
     {
-      "src": "earthling-icon.svg",
+      "src": "earthling-icon-192.png?v=20261124-atlas1",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "earthling-icon-512.png?v=20261124-atlas1",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "earthling-icon.svg?v=20261124-atlas1",
       "type": "image/svg+xml",
       "sizes": "any",
       "purpose": "any"

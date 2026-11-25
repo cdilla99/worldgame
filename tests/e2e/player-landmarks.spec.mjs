@@ -71,7 +71,9 @@ test('phone player menu stays beneath its icon, shows full names, traps focus an
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await page.evaluate(async () => {
-    await renderPlayerContext({ local: true, displayName: 'Alexandra Long Player Name', claimed: false });
+    await GeoWarsDB.init();
+    GeoWarsProfiles.create('Alexandra Long Player Name', '🌍', false);
+    await renderPlayerContext();
     let playing = false;
     let muted = false;
     window.BackgroundMusic = {
@@ -82,9 +84,9 @@ test('phone player menu stays beneath its icon, shows full names, traps focus an
     };
   });
   const trigger = page.locator('#atlas-utility-menu > summary');
-  await expect(trigger.locator('.player-initial')).toBeVisible();
-  await expect(trigger.locator('.player-initial')).toHaveText('A');
-  await expect(trigger.locator('.player-avatar')).toBeHidden();
+  await expect(trigger.locator('.player-menu-name')).toBeVisible();
+  await expect(trigger.locator('.player-menu-name')).toHaveText('Alexandra Long Player Name');
+  await expect(trigger.locator('.player-avatar')).toBeVisible();
   await trigger.click();
   const sheet = page.locator('#atlas-utility-panel');
   await expect(sheet).toHaveAttribute('aria-modal', 'true');

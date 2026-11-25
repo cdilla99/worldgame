@@ -47,8 +47,8 @@ function preserveClassicRuntime() {
       await mkdir(resolve(outDir, 'vendor'), { recursive: true });
       await copyFile(sdkPath, resolve(outDir, sdkUrl.slice(1)));
       await copyFile(resolve(rootDir, 'node_modules/@supabase/supabase-js/LICENSE'), resolve(outDir, 'vendor/supabase-LICENSE'));
-      await writeFile(resolve(outDir, '_headers'), '/*\n' + Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`).join('\n') + '\n');
-      await Promise.all(['privacy.html', 'privacy.css'].map(file =>
+      await writeFile(resolve(outDir, '_headers'), '/*\n' + Object.entries(headers).map(([name, value]) => `  ${name}: ${value}`).join('\n') + '\n' + ['/owner.html', '/owner'].map(path => `${path}\n  Cache-Control: no-store\n  X-Robots-Tag: noindex, nofollow, noarchive\n`).join(''));
+      await Promise.all(['about.html', 'about.css', 'robots.txt', 'sitemap.xml', 'privacy.html', 'privacy.css', 'owner.html', 'owner.css', 'color-separation.css', 'theme.css', 'retro-theme.css', 'mobile-native.css'].map(file =>
         copyFile(resolve(rootDir, file), resolve(outDir, file))
       ));
       const entries = await readdir(rootDir, { withFileTypes: true });

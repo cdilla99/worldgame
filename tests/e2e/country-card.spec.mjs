@@ -33,6 +33,12 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
         await expect(page.locator(`#explorer-country-${field}`)).toHaveText(value.replace(/^(?:about|around) /, '~'));
       }
       await expect(page.locator('#explorer-more-details')).toHaveJSProperty('open', false);
+      await expect(page.locator('#explorer-more-details > summary')).toHaveText('Economy, landmarks & facts');
+      const focusButton = page.getByRole('button', { name: 'Zoom to country', exact: true });
+      if (view === 'globe') {
+        await expect(focusButton).toBeVisible();
+        await expect(focusButton).toBeEnabled();
+      }
       await expect(page.locator('#explorer-country-fact')).toBeHidden();
       await page.locator('#explorer-country-card').screenshot({ path: `test-results/country-${view}-${viewport.width}.png` });
       await expect(page.locator('#explorer-landmark-placeholder')).toBeHidden();

@@ -1,20 +1,26 @@
-/**
- * Audio Engine v4 — Warm, satisfying synthesized sounds
- * 
- * Inspired by Duolingo, Wordle, and Nintendo feedback sounds.
- * The secret: sine waves with soft harmonics, musical intervals that
- * resolve pleasantly, gentle attack/release curves (no clicks), and
- * layered voices that feel "warm" rather than harsh.
+/*
+ * Answer and finish recipes adapted from Bencho (Paid, Bump, Landed):
+ * https://github.com/cabralorenzo/bencho/blob/main/sounds/sounds.ts
+ * MIT License
+ * Copyright (c) 2026 Lorenzo Cabra
  *
- * Key techniques:
- * - Sine waves as base (warm, not harsh like square)
- * - Soft triangle sub-oscillators for body
- * - Musical intervals: major thirds, perfect fifths, octaves
- * - Exponential gain ramps (no clicks/pops)
- * - Subtle detuning for chorus/shimmer
- * - Filtered noise for percussive texture
- * - Each sound tells a micro-story (tension → resolution)
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
  */
+// Synthesized feedback through one shared mute/volume bus.
 (function () {
   'use strict';
 
@@ -157,6 +163,62 @@
     o.onended = function () { release(); try { o.disconnect(); g.disconnect(); } catch (e) {} };
   }
 
+  // Only the three selected MIT recipes are bundled. No React, SDK or audio files.
+  var FEEDBACK = {
+    correct: [
+      { hz: 587, ms: 170, gain: 0.05, cut: 2600, atk: 5 },
+      { hz: 880, ms: 280, gain: 0.046, cut: 2800, atk: 6, at: 95 },
+      { hz: 1760, ms: 200, gain: 0.009, atk: 8, at: 100 }
+    ],
+    wrong: [
+      { hz: 208, to: 165, ms: 120, gain: 0.03, cut: 520, atk: 10 }
+    ],
+    complete: [
+      { hz: 330, to: 620, ms: 120, gain: 0.018, wave: 'triangle', cut: 1400, atk: 30 },
+      { hz: 784, ms: 120, gain: 0.04, cut: 2600, atk: 4, at: 70 },
+      { hz: 1047, ms: 130, gain: 0.04, cut: 2800, atk: 4, at: 140 },
+      { hz: 1319, ms: 520, gain: 0.044, cut: 3000, atk: 5, at: 210 },
+      { hz: 2638, ms: 320, gain: 0.007, atk: 8, at: 215 }
+    ]
+  };
+
+  function feedback(kind) {
+    if (!ok()) return;
+    if (ctx.state === 'suspended') ctx.resume();
+    FEEDBACK[kind].forEach(function (note) {
+      if (!tick()) return;
+      var t = ctx.currentTime + (note.at || 0) / 1000;
+      var end = t + note.ms / 1000;
+      var oscillator = ctx.createOscillator();
+      var gain = ctx.createGain();
+      oscillator.type = note.wave || 'sine';
+      oscillator.frequency.setValueAtTime(note.hz, t);
+      if (note.to) oscillator.frequency.exponentialRampToValueAtTime(note.to, end);
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(note.gain * 1.7, t + note.atk / 1000);
+      gain.gain.exponentialRampToValueAtTime(0.0001, end);
+      var filter = null;
+      if (note.cut) {
+        filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.value = note.cut;
+        oscillator.connect(filter);
+        filter.connect(gain);
+      } else {
+        oscillator.connect(gain);
+      }
+      gain.connect(master);
+      oscillator.onended = function () {
+        release();
+        oscillator.disconnect();
+        gain.disconnect();
+        if (filter) filter.disconnect();
+      };
+      oscillator.start(t);
+      oscillator.stop(end + 0.02);
+    });
+  }
+
   // Musical frequencies (equal temperament)
   var NOTE = {
     C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.00, A4: 440.00, B4: 493.88,
@@ -173,7 +235,7 @@
       if (!enabled) return;
       init();
       if (!ok()) return;
-      voice(NOTE.C5, 0, 0.045, 'sine', 0.035);
+      voice(NOTE.E4, 0, 0.04, 'sine', 0.025);
     },
 
     /**
@@ -201,73 +263,28 @@
     playSubmitClick: function () {
       if (!ok()) return;
       if (ctx.state === 'suspended') ctx.resume();
-      voice(1400, 0, 0.025, 'sine', 0.07);
-      noise(0, 0.015, 0.03, 8000);
+      voice(NOTE.G4, 0, 0.04, 'sine', 0.032);
     },
 
     /**
-     * Correct answer — warm, triumphant major chord bloom.
+     * Correct answer: one short ascending confirmation, without streak layering.
      */
     playCorrect: function (pointsEarned, streak) {
-      if (!ok()) return;
-      if (ctx.state === 'suspended') ctx.resume();
-      pointsEarned = Math.max(1, Math.min(4, pointsEarned || 1));
-      streak = streak || 0;
-
-      var base = 523 + (pointsEarned - 1) * 50;
-      if (streak >= 3) base += streak * 8;
-
-      var third = base * 1.26;
-      var fifth = base * 1.5;
-      var oct = base * 2;
-
-      voice(base, 0, 0.2, 'sine', 0.16);
-      voice(base, 0, 0.15, 'triangle', 0.06);
-      voice(third, 0.07, 0.2, 'sine', 0.15);
-      voice(third, 0.07, 0.15, 'triangle', 0.05);
-      voice(fifth, 0.14, 0.2, 'sine', 0.15);
-
-      voice(oct, 0.21, 0.4, 'sine', 0.14);
-      voice(oct, 0.21, 0.35, 'sine', 0.06, 7);
-      voice(oct, 0.21, 0.35, 'sine', 0.06, -7);
-      pad(base * 0.5, 0.21, 0.4, 0.07);
-      noise(0.21, 0.08, 0.03, 5000);
-
-      if (streak >= 2) {
-        voice(oct * 1.5, 0.28, 0.2, 'sine', 0.04, 12);
-      }
-      if (streak >= 4) {
-        voice(oct * 2, 0.32, 0.15, 'sine', 0.03);
-      }
+      feedback('correct');
     },
 
     /**
-     * Wrong answer — gentle descending minor third. Non-punishing.
+     * Wrong answer: a quiet, low-pitched tap.
      */
     playWrong: function () {
-      if (!ok()) return;
-      if (ctx.state === 'suspended') ctx.resume();
-
-      voice(311, 0, 0.15, 'sine', 0.1);
-      voice(311, 0, 0.12, 'triangle', 0.04);
-      voice(262, 0.1, 0.22, 'sine', 0.09);
-      voice(262, 0.1, 0.18, 'triangle', 0.04);
-      noise(0.05, 0.04, 0.02, 800);
+      feedback('wrong');
     },
 
     /**
-     * Near miss — ascending but unresolved (lands on leading tone).
+     * Near miss: the same gentle wrong-answer cue; visual guidance gives proximity.
      */
     playNearMiss: function () {
-      if (!ok()) return;
-      if (ctx.state === 'suspended') ctx.resume();
-
-      voice(NOTE.C4, 0, 0.1, 'sine', 0.1);
-      voice(NOTE.E4, 0.08, 0.1, 'sine', 0.1);
-      voice(NOTE.G4, 0.16, 0.1, 'sine', 0.11);
-      voice(NOTE.B4, 0.24, 0.25, 'sine', 0.12);
-      voice(NOTE.B4, 0.24, 0.2, 'sine', 0.04, 8);
-      bend(NOTE.B4, NOTE.B4 * 1.02, 0.35, 0.1, 'sine', 0.05);
+      feedback('wrong');
     },
 
     /**
@@ -302,27 +319,10 @@
     },
 
     /**
-     * Game end — ascending pentatonic scale into held major chord.
+     * Game end: a brief ascending finish, separate from answer feedback.
      */
     playGameEnd: function () {
-      if (!ok()) return;
-      if (ctx.state === 'suspended') ctx.resume();
-
-      var scale = [NOTE.C4, NOTE.D4, NOTE.E4, NOTE.G4, NOTE.A4, NOTE.C5];
-      for (var i = 0; i < scale.length; i++) {
-        voice(scale[i], i * 0.09, 0.14, 'sine', 0.11);
-        voice(scale[i], i * 0.09, 0.1, 'triangle', 0.04);
-      }
-
-      var ct = 0.6;
-      pad(NOTE.C5, ct, 0.9, 0.1);
-      pad(NOTE.E5, ct, 0.9, 0.08);
-      pad(NOTE.G5, ct, 0.9, 0.08);
-      pad(NOTE.C6, ct + 0.1, 0.8, 0.07, 5);
-      pad(NOTE.C6, ct + 0.1, 0.8, 0.07, -5);
-      pad(NOTE.C4 * 0.5, ct, 1.0, 0.06);
-      noise(ct, 0.1, 0.03, 6000);
-      noise(ct + 0.4, 0.08, 0.02, 5000);
+      feedback('complete');
     },
 
     /**
@@ -372,6 +372,8 @@
       if (!master || !ctx) return;
       master.gain.setValueAtTime(Math.max(0, Math.min(1, v)) * 0.6, ctx.currentTime);
     },
+
+    isEnabled: function () { return enabled; },
 
     setEnabled: function (v) {
       enabled = !!v;

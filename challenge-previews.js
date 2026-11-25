@@ -21,6 +21,9 @@
   var timelineStartedAt = null;
   var timelinePausedAt = root.document.hidden ? root.performance.now() : null;
   var timelinePausedMs = 0;
+  var motionOverride = null;
+  var motionListeners = [];
+  var motionButton = null;
 
   // Both cards read one clock, so rendering and timer delays cannot accumulate drift.
   // Hidden tabs freeze the clock; offscreen cards catch up when visible again.
@@ -58,7 +61,15 @@
   }
 
   function reducedMotion() {
-    return !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    return motionOverride === null
+      ? !!(root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)').matches)
+      : !motionOverride;
+  }
+
+  function syncMotionButton() {
+    if (!motionButton) return;
+    motionButton.textContent = reducedMotion() ? 'Play previews' : 'Pause previews';
+    motionButton.setAttribute('aria-label', motionButton.textContent);
   }
 
   function prepareFlag(card) {
@@ -342,6 +353,7 @@
     }, 0.5);
     if (motion && motion.addEventListener) motion.addEventListener('change', syncMotion);
     else if (motion && motion.addListener) motion.addListener(syncMotion);
+    motionListeners.push(syncMotion);
 
     if (geometry && geometry.loadGeometry) geometry.loadGeometry().then(function (countries) {
       var cards = root.countryCards || [];
@@ -523,11 +535,23 @@
     onScreen(container, function (isVisible) { visible = isVisible; sync(); }, 0.5);
     if (motion && motion.addEventListener) motion.addEventListener('change', syncMotion);
     else if (motion && motion.addListener) motion.addListener(syncMotion);
+    motionListeners.push(syncMotion);
     return { next: next };
   }
 
   function init() {
     var document = root.document;
+    if (document.documentElement.dataset.previewsReady) return;
+    document.documentElement.dataset.previewsReady = 'true';
+    motionButton = document.getElementById('btn-preview-motion');
+    if (motionButton) motionButton.addEventListener('click', function () {
+      motionOverride = reducedMotion();
+      motionListeners.forEach(function (listener) { listener(); });
+      syncMotionButton();
+    });
+    var preference = root.matchMedia && root.matchMedia('(prefers-reduced-motion: reduce)');
+    if (preference && preference.addEventListener) preference.addEventListener('change', syncMotionButton);
+    syncMotionButton();
     var huntImage = document.querySelector('.atlas-hunt-preview');
     if (huntImage) {
       var canvas = document.createElement('canvas');

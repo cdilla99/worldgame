@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -55,12 +56,12 @@ test('revealing an answer counts as exploration and View results reaches the res
 });
 
 test('challenge settings persist and stay in the same dialog after resizing', async ({ page }) => {
-  await page.locator('#btn-home-difficulty').click();
+  await page.evaluate(() => GeoWars.activities.openSettings('difficulty'));
   await page.locator('[data-level="explorer"]').click();
-  await page.locator('#btn-home-region').click();
+  await page.evaluate(() => GeoWars.activities.openSettings('region'));
   await page.locator('[data-continent="Europe"]').click();
   await page.reload();
-  await page.locator('#btn-challenge-shapes').click();
+  await startLauncherGame(page, 'shapes');
   await expect(page.locator('#btn-game-difficulty')).toHaveText('Difficulty: Medium');
   await page.locator('#btn-game-difficulty').click();
   await page.setViewportSize({ width: 1440, height: 900 });

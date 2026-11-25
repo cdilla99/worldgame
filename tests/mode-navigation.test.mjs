@@ -84,7 +84,7 @@ const classList = element => (element.attributes.class || '').split(/\s+/).filte
 
 const allIds = () => [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 
-test('Mode_Nav is named "Atlas modes" with Explore, Challenge, Daily Puzzle in order', () => {
+test('Mode_Nav is named "Atlas modes" with Explore, Play, Daily in order', () => {
   const nav = elementByOpenTag(html, /<nav\b[^>]*class="atlas-primary-nav"[^>]*>/);
   assert.equal(nav.attributes['aria-label'], 'Atlas modes');
 
@@ -94,7 +94,7 @@ test('Mode_Nav is named "Atlas modes" with Explore, Challenge, Daily Puzzle in o
     'btn-mode-challenge',
     'btn-open-worldle'
   ]);
-  assert.deepEqual(buttons.map(strongLabel), ['Explore', 'Challenge', 'Daily Puzzle']);
+  assert.deepEqual(buttons.map(strongLabel), ['Explore', 'Play', 'Daily']);
 
   for (const button of buttons) {
     assert.equal(button.attributes.type, 'button', `${button.attributes.id} is type="button"`);
@@ -188,17 +188,17 @@ test('Challenge_Panel starts hidden with a Country Hunt card and a Shape Quiz ca
 
   const [hunt, quiz] = cards;
   assert.equal(hunt.attributes['aria-labelledby'], 'atlas-challenge-hunt-title');
-  assert.equal(elementById(hunt.outer, 'atlas-challenge-hunt-title').inner.trim(), 'Country Hunt');
+  assert.equal(elementById(hunt.outer, 'atlas-challenge-hunt-title').inner.replace(/<[^>]+>/g, '').trim(), 'Find countries on the globe.');
   const huntDescription = elementById(hunt.outer, 'atlas-challenge-hunt-desc').inner.trim();
   assert.ok(huntDescription.length > 0 && !/\n/.test(huntDescription));
   const huntButton = elementById(hunt.outer, 'btn-challenge-hunt');
   assert.equal(huntButton.attributes.type, 'button');
   assert.equal(huntButton.attributes['aria-describedby'], 'atlas-challenge-hunt-desc hunt-time-rule');
-  assert.equal(elementById(hunt.outer, 'hunt-time-rule').inner.trim(), '60 seconds');
+  assert.equal(elementById(hunt.outer, 'hunt-time-rule').inner.trim(), 'Timed challenge');
   assert.ok(huntButton.inner.trim().length > 0);
 
   assert.equal(quiz.attributes['aria-labelledby'], 'atlas-challenge-quiz-title');
-  assert.equal(elementById(quiz.outer, 'atlas-challenge-quiz-title').inner.trim(), 'Shape Quiz');
+  assert.equal(elementById(quiz.outer, 'atlas-challenge-quiz-title').inner.replace(/<[^>]+>/g, '').trim(), 'Identify countries by shape.');
   const quizDescription = /<p\b[^>]*>([^<]*)<\/p>/.exec(quiz.inner);
   assert.ok(quizDescription && quizDescription[1].trim().length > 0 && !/\n/.test(quizDescription[1].trim()));
   const slot = elementById(quiz.outer, 'atlas-challenge-quiz-slot');
@@ -220,6 +220,7 @@ test('classic engines retain their order and the activity controller loads last'
     'daily-worldle.js',
     'anthems.js',
     'supabase-client.js',
+    'analytics.js',
     'google-signin.js',
     'audio-engine.js',
     'haptics.js',
@@ -228,6 +229,8 @@ test('classic engines retain their order and the activity controller loads last'
     'background-music.js',
     'asset-fallbacks.js',
     'shape-geometry.js',
+    'ad-breaks.js',
+    'country-names.js',
     'app.js',
     'assets/globe-data.js',
     'interactive-globe.js',
@@ -238,6 +241,7 @@ test('classic engines retain their order and the activity controller loads last'
     'challenge-previews.js',
     'mobile-experience.js',
     'privacy-dialog.js',
+    'leaderboard.js',
     'activities.js'
   ]);
 

@@ -28,3 +28,7 @@ tests/manual/visual-qa-artifacts/
 data/KIRO_PROMPT.txt
 data/salary-2026-gross-audit.csv
 scripts/fun_facts_audit.txt
+
+# Separate portal distribution artifacts.
+portal-build/
+portal-submission/

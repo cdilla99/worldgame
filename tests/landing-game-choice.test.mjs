@@ -69,5 +69,8 @@ test('local stats reset removes only the device record', () => {
   vm.runInContext(source, context);
 
   assert.equal(context.window.GeoWarsDB.resetLocalStats(), true);
-  assert.deepEqual(calls, [['removeItem', 'geowars-stats'], ['removeItem', 'geowars-session-queue']]);
+  assert.deepEqual(calls, [
+    ['removeItem', 'geowars-stats'], ['removeItem', 'geowars-session-queue'],
+    ['removeItem', 'geowars-ranked-history'], ['removeItem', 'geowars-ranked-queue']
+  ]);
 });

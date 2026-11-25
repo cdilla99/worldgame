@@ -159,3 +159,20 @@ test('consecutive day wins increment streak; loss resets current streak', () => 
 });
 
 test.after(() => clock.restore());
+
+test('share data contains only a completed result, with one public Daily Challenge link', () => {
+  const incomplete = { guesses: [], completed: false };
+  assert.equal(worldle.generateShareData(incomplete), null);
+  assert.equal(worldle.generateShareEmojiGrid(incomplete), '');
+  for (const won of [true, false]) {
+    const game = { completed: true, won, dayNumber: 300, target: { name: 'Canada' }, guesses: [
+      { name: 'France', correct: false, proximityPercent: 30, arrow: '\u2190' },
+      { name: 'Canada', correct: won, proximityPercent: won ? 100 : 10 }
+    ] };
+    const data = worldle.generateShareData(game);
+    assert.equal(data.url, 'https://earthlinggame.netlify.app/#daily');
+    assert.ok(data.text.includes(won ? '2/6' : 'X/6'));
+    assert.doesNotMatch(data.text, /Canada|France|https?:/);
+    assert.equal(worldle.generateShareEmojiGrid(game), `${data.text}\n\n${data.url}`);
+  }
+});

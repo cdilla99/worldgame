@@ -73,7 +73,7 @@ test('explorer markup exposes the homepage promise, search, globe controls, and 
   assert.ok(gameScript > -1 && explorerScript > gameScript);
 });
 
-test('More country details has unique ordered content sections with economics final', () => {
+test('More country details has unique ordered content sections with economics first', () => {
   const html = read('index.html');
   const detailsBody = html.match(/<details\s+id="explorer-more-details"[^>]*>([\s\S]*?)<\/details>/)?.[1];
   assert.ok(detailsBody, '#explorer-more-details must exist');
@@ -90,11 +90,11 @@ test('More country details has unique ordered content sections with economics fi
     return `.${className}`;
   });
   assert.deepEqual(directContentOrder, [
+    '#explorer-economics-callout',
     '#explorer-landmark-media',
-    '.explorer-more-facts',
-    '#explorer-economics-callout'
+    '.explorer-more-facts'
   ]);
-  assert.equal(directContentOrder.at(-1), '#explorer-economics-callout', 'no direct content section may follow economics');
+  assert.equal(directContentOrder[0], '#explorer-economics-callout', 'economics precedes photos and additional facts');
   assert.ok(detailsBody.includes('id="explorer-landmark-media"'), 'landmark photos belong inside the optional details disclosure');
 });
 

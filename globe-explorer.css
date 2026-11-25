@@ -454,6 +454,44 @@
   position: relative;
 }
 
+.explorer-place-filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 4px;
+  border: 1px solid var(--color-border, #3b4e43);
+  border-radius: 12px;
+  background: var(--color-surface, #182620);
+}
+
+.explorer-place-filters button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 7px 5px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--color-muted, #b3c0b6);
+  font: inherit;
+  font-size: clamp(0.7rem, 2.6vw, 0.8rem);
+  font-weight: 650;
+  line-height: 1.25;
+  white-space: normal;
+  cursor: pointer;
+}
+
+.explorer-place-filters button[aria-pressed="true"] {
+  border-color: var(--color-border, #3b4e43);
+  background: var(--color-surface-raised, #21332a);
+  color: var(--color-text, #f1eee5);
+}
+
+.explorer-place-filters button:focus-visible {
+  outline: 2px solid var(--color-focus, #f4c542);
+  outline-offset: 2px;
+}
+
 .explorer-search-icon {
   position: absolute;
   top: 50%;
@@ -596,8 +634,51 @@
   max-width: none;
   cursor: grab;
   outline-offset: -8px;
-  touch-action: none;
+  touch-action: pan-y;
 }
+
+.explorer-screen.is-hunt-active .explorer-globe-canvas { touch-action: none; }
+
+.explorer-details-action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: min(100%, 320px);
+  min-height: 44px;
+  margin: 10px auto 0;
+  padding: 10px 16px;
+  border: 1px solid var(--color-primary, #f28c28);
+  border-radius: 10px;
+  background: var(--color-surface-raised, #21332a);
+  color: var(--color-text, #f1eee5);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.explorer-details-action:disabled { opacity: 0.5; cursor: default; }
+.explorer-details-action:focus-visible { outline: 2px solid var(--color-focus, #f4c542); outline-offset: 3px; }
+.explorer-screen.is-hunt-active .explorer-details-action { display: none; }
+
+.explorer-back-to-globe { display: none; }
+.atlas-globe-workspace .explorer-more-details[open] + .explorer-back-to-globe {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--color-border, #3b4e43);
+  border-radius: 10px;
+  background: var(--color-surface-raised, #21332a);
+  color: var(--color-text, #f1eee5);
+  font: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+.explorer-back-to-globe:focus-visible { outline: 2px solid var(--color-focus, #f4c542); outline-offset: 3px; }
 
 .explorer-globe-frame.is-dragging .explorer-globe-canvas {
   cursor: grabbing;
@@ -1151,6 +1232,7 @@
 }
 
 .explorer-more-details {
+  scroll-margin-top: 96px;
   margin-top: 14px;
   border-top: 1px solid rgba(119, 150, 184, 0.26);
   border-bottom: 1px solid rgba(119, 150, 184, 0.26);
@@ -1160,10 +1242,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 44px;
-  color: #b8c9da;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border, #3b4e43);
+  border-radius: 10px;
+  background: var(--color-surface-raised, #21332a);
+  color: var(--color-text, #f1eee5);
   cursor: pointer;
-  font-size: 0.72rem;
+  font-size: 0.875rem;
   font-weight: 800;
   list-style: none;
 }
@@ -1182,6 +1268,8 @@
   content: '−';
 }
 
+.is-country-sheet .country-sheet-toggle + .explorer-more-details { margin-top: 0; }
+
 .explorer-more-facts {
   display: grid;
   gap: 14px;
@@ -1190,9 +1278,9 @@
 
 .explorer-economics-callout {
   display: grid;
-  gap: 10px;
-  margin: 0 0 16px;
-  padding: 12px;
+  gap: 14px;
+  margin: 12px 0 20px;
+  padding: 16px;
   border: 1px solid rgba(99, 230, 173, 0.34);
   border-radius: 12px;
   background: linear-gradient(135deg, rgba(20, 78, 77, 0.42), rgba(7, 24, 41, 0.72));
@@ -1212,51 +1300,54 @@
 
 .explorer-economics-heading p {
   color: #dffbed;
-  font-size: 0.72rem;
-  font-weight: 850;
-  letter-spacing: 0.035em;
+  font-size: 1rem;
+  font-weight: 700;
 }
 
 .explorer-economics-heading small {
-  color: #7fa69b;
-  font-size: 0.52rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  color: #a3c6b9;
+  font-size: 0.75rem;
+  font-weight: 550;
 }
 
 .explorer-economics-values {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin: 0;
 }
 
 .explorer-economics-values > div {
+  flex: 1 1 140px;
   min-width: 0;
-  padding: 9px 7px;
+  padding: 14px 12px;
   border-radius: 8px;
   background: rgba(3, 16, 28, 0.52);
-  text-align: center;
+  text-align: left;
 }
 
+.explorer-economics-values > div:first-child { flex-basis: 100%; }
+
 .explorer-economics-values dt {
-  min-height: 2.4em;
-  color: #82a99e;
-  font-size: 0.52rem;
-  font-weight: 800;
-  line-height: 1.2;
-  text-transform: uppercase;
+  color: #a3c6b9;
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.4;
 }
 
 .explorer-economics-values dd {
-  margin: 4px 0 0;
-  overflow-wrap: anywhere;
+  margin: 8px 0 0;
+  overflow-wrap: break-word;
   color: #f0fff7;
-  font-size: 0.72rem;
-  font-weight: 850;
-  line-height: 1.25;
+  font-size: 1.5rem;
+  font-weight: 750;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
 }
+
+.explorer-economics-values > div:first-child dd { font-size: clamp(1.75rem, 4vw, 2.25rem); }
+.explorer-economics-values dd.is-economic-note { font-size: 1rem; font-weight: 600; letter-spacing: normal; line-height: 1.4; }
 
 .explorer-landmark-media {
   display: grid;

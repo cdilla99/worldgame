@@ -22,7 +22,8 @@
 ## Validation
 - Install reproducibly with `npm ci`.
 - Run `npm run typecheck`, `npm test`, and `npm run build` after source changes.
-- Run `npm run test:e2e` for browser-facing flows.
+- Run end-to-end/browser tests only when the user explicitly requests or approves them. Do not push changes that trigger browser-test CI without that approval.
+- Keep tool output and progress updates concise to minimize token usage.
 - Keep generated `dist`, reports, screenshots, and dependencies out of Git.
 
 ## Change discipline

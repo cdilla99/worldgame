@@ -47,6 +47,7 @@
   }
 
   async function initialize() {
+    if (window.EarthlingDistribution?.portal) return;
     var returnQuery = String(window.location?.search || '');
     var googleReturn = returnQuery.includes('player_auth=google');
     if (!window.supabase) {
@@ -65,6 +66,10 @@
       ready = true;
       supabase.auth.onAuthStateChange(function (_event, session) {
         setCurrentUser(session && session.user ? session.user : null);
+        // Notify after the auth callback releases its lock; UI readers may use RPCs.
+        if (typeof window.dispatchEvent === 'function' && typeof window.setTimeout === 'function') {
+          window.setTimeout(function () { window.dispatchEvent(new Event('geowars:auth-changed')); }, 0);
+        }
       });
 
       var pendingGoogle = null;
@@ -169,6 +174,7 @@
    * Returns the display-ready identity used by the landing UI.
    */
   async function getIdentity() {
+    await init();
     var claimed = isClaimed();
     var localProfile = profiles() && profiles().active();
     var profileName = claimed ? await getProfileName() : null;
@@ -574,13 +580,67 @@
     try {
       localStorage.removeItem(localKey('geowars-stats'));
       localStorage.removeItem(localKey('geowars-session-queue'));
+      localStorage.removeItem(localKey('geowars-ranked-history'));
+      localStorage.removeItem(localKey('geowars-ranked-queue'));
       return true;
     } catch (e) {
       return false;
     }
   }
 
+  async function leaderboardRequest(method, args, privateRequest) {
+    await init();
+    if (!supabase || !ready) return { error: 'Connect to the internet to load the leaderboard.' };
+    if (privateRequest && !isClaimed()) return { error: 'Sign in to join the leaderboard.' };
+    var owner = currentUser?.id;
+    var selected = profiles()?.active()?.id;
+    try {
+      var result = await supabase.rpc(method, args || {});
+      if (owner !== currentUser?.id || selected !== profiles()?.active()?.id) return { error: 'Player changed. Reopen the leaderboard.' };
+      return result.error ? { error: result.error.message } : { data: result.data };
+    } catch (_) { return { error: "Couldn't load the leaderboard." }; }
+  }
+
+  // The owner RPC authorizes each read in Postgres; browser checks grant no access.
+  async function analyticsRequest(method, args) {
+    if (!['analytics_owner_access', 'get_owner_analytics'].includes(method)) return { error: 'Unknown analytics operation.' };
+    try {
+      await init();
+      if (!supabase) return { error: 'Analytics service unavailable.' };
+      var result = await supabase.rpc(method, args || {});
+      return result.error ? { error: result.error.message } : { data: result.data };
+    } catch (_) { return { error: 'Analytics service unavailable. Please retry.' }; }
+  }
+
+  // Use the same public project key for everyone: never send the player's JWT,
+  // cookies, profile, URL or referrer with anonymous aggregate increments.
+  async function countUsage(metric) {
+    if (!['page_load', 'game_start', 'game_complete'].includes(metric)) return;
+    try {
+      await fetch(SUPABASE_URL + '/rest/v1/rpc/record_usage_total', {
+        method: 'POST', credentials: 'omit', referrerPolicy: 'no-referrer', keepalive: true,
+        headers: { apikey: SUPABASE_ANON_KEY, Authorization: 'Bearer ' + SUPABASE_ANON_KEY, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ metric: metric })
+      });
+    } catch (_) { /* Counting must never interrupt gameplay. No retry queue. */ }
+  }
+
+  async function ownerSignOut() {
+    await init();
+    if (!supabase) return { error: 'Sign-in service unavailable.' };
+    try {
+      var result = await supabase.auth.signOut({ scope: 'local' });
+      if (result.error) return { error: result.error.message };
+      setCurrentUser(null);
+      return { success: true };
+    } catch (_) { return { error: 'Could not sign out. Please retry.' }; }
+  }
+
   window.GeoWarsDB = {
+    countUsage: countUsage,
+    analyticsRequest: analyticsRequest,
+    ownerSignOut: ownerSignOut,
+    leaderboardRequest: leaderboardRequest,
     init: init,
     getPlayer: getPlayer,
     getStats: getStats,

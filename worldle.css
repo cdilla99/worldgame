@@ -539,6 +539,7 @@
   width: min(100%, 480px);
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
+  scroll-padding-block: 16px;
   padding: clamp(24px, 4vw, 36px);
   border: 1px solid rgba(120, 184, 255, 0.55);
   border-radius: 22px;
@@ -693,6 +694,25 @@
   display: none;
 }
 
+.worldle-share-status { margin: 0; color: var(--color-text); font-size: .875rem; overflow-wrap: anywhere; }
+.worldle-share-status:empty { display: none; }
+.worldle-share-fallback { display: grid; gap: 8px; min-width: 0; }
+.worldle-share-fallback textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  resize: vertical;
+  padding: 12px;
+  border: 1px solid var(--color-muted);
+  border-radius: 8px;
+  background: var(--color-surface, #121c20);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.worldle-share-btn:disabled { opacity: .65; cursor: wait; transform: none; }
+
 @media (max-width: 850px) {
   .worldle-screen {
     max-width: 680px;
@@ -795,3 +815,8 @@
   .worldle-closest-track span { transition: none; }
   .worldle-guess-row { animation: none; }
 }
+
+.worldle-completed { display: grid; gap: 12px; min-width: 0; }
+.worldle-completed h3, .worldle-completed p { margin: 0; overflow-wrap: anywhere; }
+.worldle-completed h3 { font-size: 1.25rem; }
+.worldle-completed .worldle-share-btn { white-space: normal; padding: 12px; }

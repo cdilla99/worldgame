@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="referrer" content="no-referrer">
+  <title>Owner dashboard · EARTHLING</title>
+  <link rel="icon" href="/assets/earthling-icon.svg?v=20261124-atlas1" type="image/svg+xml">
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/retro-theme.css">
+  <link rel="stylesheet" href="/owner.css">
+  <link rel="stylesheet" href="/color-separation.css?v=20261120-surfaces1">
+</head>
+<body class="activity-navigation owner-page">
+  <main>
+    <header class="owner-header">
+      <a href="/" class="brand" aria-label="EARTHLING home">
+        <span class="earthling-brand"><svg class="earthling-globe-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg?v=20261124-atlas1#icon-earthling"/></svg><span>earthling</span></span>
+      </a>
+      <span class="badge">Owner dashboard</span>
+    </header>
+    <h1>Game activity</h1>
+    <p id="owner-status" role="status" aria-live="polite">Checking access…</p>
+    <section id="owner-login" hidden aria-labelledby="login-title">
+      <h2 id="login-title">Sign in</h2>
+      <p>Continue with your authorized Google account.</p>
+      <div id="owner-google-button" aria-label="Google sign-in"></div>
+      <button id="owner-google-retry" type="button">Retry Google sign-in</button>
+    </section>
+    <section id="owner-report" hidden aria-label="Activity report">
+      <div class="report-controls"><label for="owner-period">Period · UTC</label><select id="owner-period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="owner-refresh" type="button">Refresh</button></div>
+      <div id="owner-cards" class="cards"></div>
+      <p class="note">Totals count actions, not unique people. Reloads and repeat games count again. Usage counts start with this release; signups use existing account records.</p>
+    </section>
+    <button id="owner-signout" type="button" hidden>Sign out</button>
+  </main>
+  <script src="/player-profiles.js"></script>
+  <script src="/supabase-client.js"></script>
+  <script src="/google-signin.js"></script>
+  <script src="/owner.js"></script>
+</body>
+</html>
