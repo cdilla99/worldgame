@@ -481,3 +481,8 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
   body.activity-navigation[data-activity='home'] #atlas-challenge-panel .atlas-challenge-card { --launcher-art-size: clamp(112px, 36vw, 144px); gap: 10px 8px; padding: 12px; }
   body.activity-navigation[data-activity='home'] #atlas-challenge-panel .atlas-challenge-card h3 { font-size: 18px; }
 }
+
+/* Account actions stay usable in short phone viewports. */
+body.activity-navigation #account-logout-slot .player-context-action,
+body.activity-navigation .atlas-utility-panel > .leaderboard-open { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 12px 4px; border: 0; background: transparent; color: var(--color-text); text-align: left; font: inherit; }
+#account-logout-slot { border-top: 1px solid var(--color-border); }

@@ -30,12 +30,12 @@ function harness() {
 const options = {mode:'hunt',level:'cadet',region:'all'};
 const result = {score:3,correct:3,total:5,duration:60};
 
-test('guest Country Hunt results persist privately without cloud requests or duplicate history', async () => {
+test('guest Country Hunt results do not persist best scores or contact the cloud', async () => {
   const h = harness(); const run = h.api.beginRun(options);
   await h.api.finishRun(run,result); await h.api.finishRun(run,result);
-  assert.equal(h.api.personalBest(options),3);
+  assert.equal(h.api.personalBest(options),null);
   assert.equal(h.starts.length,0); assert.equal(h.finishes.length,0);
-  assert.equal(JSON.parse(h.data.get('geowars-ranked-history')).length,1);
+  assert.equal(h.data.get('geowars-ranked-history'),undefined);
 });
 
 test('run settings and owner are captured at start and never transferred to another player', async () => {

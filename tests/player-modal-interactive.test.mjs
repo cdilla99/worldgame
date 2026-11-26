@@ -31,7 +31,7 @@ assert.ok(awaitIndex === -1 || openIndex < awaitIndex, 'inert cleared before awa
 
 // The listener really is registered before the wrapper reassignment; if that
 // ever changes, this test should be revisited rather than silently passing.
-const listener = source.indexOf("$choosePlayerButton.addEventListener('click', openPlayerModal)");
+const listener = source.indexOf("$choosePlayerButton.addEventListener('click', async event =>");
 const wrapper = source.indexOf('openPlayerModal = async function');
 assert.ok(listener >= 0 && wrapper >= 0 && listener < wrapper, 'listener precedes wrapper');
 

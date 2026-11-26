@@ -242,6 +242,7 @@ test('classic engines retain their order and the activity controller loads last'
     'mobile-experience.js',
     'privacy-dialog.js',
     'leaderboard.js',
+    'player-settings.js',
     'activities.js'
   ]);
 

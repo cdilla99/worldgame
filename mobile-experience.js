@@ -20,6 +20,7 @@
     const difficulty = settings?.querySelector('fieldset');
     const settingsTitle = settings?.querySelector('.game-setup-title');
     const playerMenu = document.getElementById('atlas-utility-menu');
+    const appSettings = document.getElementById('app-settings');
     const playerButton = playerMenu?.querySelector('summary');
     const playerPanel = document.getElementById('atlas-utility-panel');
     const playerBackdrop = document.getElementById('player-menu-backdrop');
@@ -225,6 +226,7 @@
         if (brand) { brand.hidden = !document.getElementById('game')?.classList.contains('hidden'); brand.classList.toggle('is-standalone-brand', false); }
         if (nav && nav.parentElement !== document.body) document.body.append(nav);
         if (playerMenu && playerMenu.parentElement !== document.body) document.body.append(playerMenu);
+        if (appSettings && appSettings.parentElement !== document.body) document.body.append(appSettings);
         const activeTab = activity === 'daily' ? 'btn-open-worldle'
           : ['hunt-explore', 'shapes-explore'].includes(activity) ? 'btn-mode-explore' : 'btn-mode-challenge';
         nav?.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.id === activeTab)));
@@ -238,6 +240,7 @@
         }
         if (nav && nav.parentElement !== header) header.insertBefore(nav, document.getElementById('btn-header-google'));
         if (playerMenu && playerMenu.parentElement !== header) header.append(playerMenu);
+        if (appSettings && appSettings.parentElement !== header) header.append(appSettings);
       }
       sync();
       syncKeyboard();

@@ -1,0 +1,76 @@
+/* A compact gear exposes preferences independently of player identity. */
+/* Share the player's existing grid cell; the gear adds no header row. */
+body.activity-navigation .atlas-header > .app-settings { position: relative; grid-column: 4; grid-row: 1; justify-self: end; align-self: center; z-index: 92; }
+body.activity-navigation .atlas-header > #atlas-utility-menu { padding-right: 48px; }
+.app-settings > summary { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; cursor: pointer; list-style: none; color: var(--color-muted); border-radius: 50%; }
+.app-settings > summary::-webkit-details-marker { display: none; }
+.app-settings > summary svg { width: 18px; height: 18px; }
+.app-settings > summary:hover, .app-settings[open] > summary { color: var(--color-text); background: var(--color-surface-raised); }
+.settings-panel { position: absolute; top: 52px; right: 0; width: min(320px, calc(100vw - 24px)); max-height: calc(100dvh - 100px); overflow-y: auto; padding: 16px; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); box-shadow: 0 12px 36px #0005; }
+.settings-heading { display: flex; align-items: center; justify-content: space-between; }
+.settings-heading button { width: 44px; height: 44px; background: transparent; color: var(--color-text); border: 1px solid var(--color-border); border-radius: 12px; font-size: 24px; }
+.settings-panel h3 { margin: 12px 0 4px; font: 600 .875rem/1.4 var(--font-body); color: var(--color-muted); }
+.settings-panel .atlas-preference-controls { display: grid; }
+.settings-panel .atlas-preference-controls button { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; padding: 8px 4px; background: transparent; border: 0; color: var(--color-text); text-align: left; }
+.settings-panel .player-switch { display: block; position: relative; flex: none; width: 36px; height: 22px; margin-left: auto; border: 1px solid var(--color-border); border-radius: 99px; background: var(--color-page); }
+.settings-panel .explorer-place-options { border-top: 1px solid var(--color-border); padding-top: 8px; }
+body.activity-navigation .settings-panel #explorer-place-options .explorer-place-filters { display: grid; grid-template-columns: 1fr; gap: 4px; }
+body.activity-navigation .settings-panel #explorer-place-options .explorer-place-filters button { text-align: left; padding: 10px; }
+#player-icon-picker > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; }
+#current-player-icon { margin-left: auto; font-size: 24px; }
+#player-icon-options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; max-height: 230px; overflow-y: auto; padding: 4px; }
+#player-icon-options button { min-width: 0; min-height: 44px; padding: 4px; border: 2px solid transparent; border-radius: 10px; background: transparent; font-size: 25px; }
+#player-icon-options button[aria-pressed='true'] { border-color: var(--color-focus); background: var(--color-surface-raised); }
+#player-icon-status { font-size: .8rem; color: var(--color-muted); }
+.player-chosen-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 22px; line-height: 1; }
+.player-avatar[hidden] { display: none !important; }
+.leaderboard-player-icon { font-size: 23px; line-height: 1.3; margin-right: 6px; }
+.app-settings :is(summary,button):focus-visible, #player-icon-picker :is(summary,button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+@media (max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  body.activity-navigation .settings-panel { position: fixed; top: max(58px, calc(58px + env(safe-area-inset-top))); right: 12px; max-height: calc(100dvh - 76px); }
+  body.activity-navigation.country-details-expanded > .app-settings, body.activity-navigation.mobile-sprint > .app-settings { display: none; }
+  body.activity-navigation.mobile-globe .settings-panel #explorer-place-options { padding: 8px 0 0; }
+}
+
+.settings-panel [aria-checked='true'] .player-switch { background: var(--color-success); }
+.settings-panel .atlas-preference-controls button.hidden { display: none; }
+body.activity-navigation .atlas-header:has(.app-settings[open]) { z-index: 92; }
+
+.app-settings > summary::marker { content: ''; }
+#player-icon-picker[hidden], #atlas-stats-slot[hidden], .player-chosen-icon[hidden] { display: none !important; }
+@media (max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  body.activity-navigation > .app-settings { position: fixed; top: max(6px, env(safe-area-inset-top)); right: calc(60px + env(safe-area-inset-right, 0px)); z-index: 92; }
+}
+
+body.activity-navigation .settings-panel #explorer-place-options { margin: 0 0 8px; width: 100%; }
+body.activity-navigation .settings-panel #explorer-place-options .explorer-place-filters button { min-height: 44px; }
+
+/* Desktop: keep settings immediately before the player control. */
+@media (min-width: 768px) {
+  body.activity-navigation .atlas-header > .app-settings { justify-self: start; margin-left: 12px; }
+  body.activity-navigation .atlas-header > #atlas-utility-menu { padding-left: 48px; padding-right: 0; }
+}
+
+/* Desktop popover: isolate settings rows from the globe toolbar styles.
+   Phone settings live directly under body and retain their existing layout. */
+@media (min-width: 768px) {
+  .atlas-header > #app-settings .settings-panel { padding: 16px; border-radius: 14px; }
+  .atlas-header > #app-settings .settings-heading { margin-bottom: 16px; }
+  .atlas-header > #app-settings .settings-heading strong { font: 600 1rem/1.5 var(--font-body); }
+  .atlas-header > #app-settings .settings-heading button { width: 32px; height: 32px; min-height: 32px; padding: 0; border: 0; border-radius: 8px; font-size: 22px; }
+  .atlas-header > #app-settings .settings-heading button:hover { background: var(--color-surface-raised); }
+  .atlas-header > #app-settings .settings-panel h3 { margin: 0 0 8px; color: var(--color-muted); font: 600 .8125rem/1.4 var(--font-body); }
+  .atlas-header > #app-settings .atlas-preference-controls { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .atlas-header > #app-settings .atlas-preference-controls button { display: flex; justify-content: flex-start; gap: 12px; min-width: 0; width: 100%; min-height: 48px; padding: 8px 0; border-radius: 6px; color: var(--color-text); font: 500 .875rem/1.4 var(--font-body); letter-spacing: normal; text-transform: none; white-space: nowrap; }
+  .atlas-header > #app-settings .atlas-preference-controls button.hidden { display: none; }
+  .atlas-header > #app-settings .atlas-preference-controls button > span { display: inline; }
+  .atlas-header > #app-settings .atlas-preference-controls .icon { flex: none; width: 18px; height: 18px; color: var(--color-muted); }
+  .atlas-header > #app-settings .atlas-preference-controls .player-switch { display: block; margin-left: auto; }
+  .atlas-header > #app-settings .settings-panel #explorer-place-options { margin: 16px 0 0; padding: 16px 0 0; }
+  .atlas-header > #app-settings #explorer-place-options .explorer-place-filters { gap: 4px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
+  .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; padding: 10px 12px; border: 0; border-radius: 8px; color: var(--color-text); font: 500 .875rem/1.4 var(--font-body); }
+  .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button::after { content: ''; flex: none; width: 16px; text-align: center; }
+  .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button[aria-pressed='true'] { background: var(--color-surface-raised); }
+  .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button[aria-pressed='true']::after { content: '\2713'; color: var(--color-focus); font-weight: 700; }
+  .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button:hover { background: var(--color-surface-raised); }
+}

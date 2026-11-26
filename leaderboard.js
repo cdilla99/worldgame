@@ -26,7 +26,7 @@
     if (!modes.includes(options.mode)) return null;
     const run = {
       id: root.crypto.randomUUID(), owner: profileId(), mode: options.mode,
-      level: options.level || 'adaptive', region: options.region || 'all', finished: false
+      level: options.level || 'adaptive', region: options.region || 'all', finished: false, trackScores: Boolean(root.GeoWarsDB?.isClaimed?.())
     };
     run.ticket = Promise.resolve(root.GeoWarsDB?.init?.()).then(async () => {
       if (personal || profileId() !== run.owner || !root.GeoWarsDB?.isClaimed?.()) return false;
@@ -63,6 +63,7 @@
     finally { flushing.delete(owner); }
   }
   async function finishRun(run, result) {
+    if (!run?.trackScores) return;
     if (!run || run.finished) return;
     run.finished = true;
     const saved = { id: run.id, mode: run.mode, level: run.level, region: run.region,
@@ -83,6 +84,7 @@
     } catch (_) { /* Main game progress uses its existing independent save path. */ }
   }
   function personalBest(settings) {
+    if (!root.GeoWarsDB?.isClaimed?.()) return null;
     const eligible = read('geowars-ranked-history').filter(item => item.duration === 60
       && item.mode === settings.mode && item.level === settings.level && item.region === settings.region);
     return eligible.length ? Math.max(...eligible.map(item => item.score)) : null;
@@ -203,7 +205,12 @@
       const player = document.createElement('td');
       const name = document.createElement('strong'); name.textContent = row.nickname;
       const identity = document.createElement('div'); identity.className = 'leaderboard-player-name';
-      identity.appendChild(name);
+      const avatar = document.createElement('span');
+      avatar.className = 'leaderboard-player-icon';
+      avatar.setAttribute('aria-hidden', 'true');
+      const chosenIcon = row.is_you ? root.GeoWarsProfiles?.active()?.avatar : row.avatar;
+      avatar.textContent = root.GeoWarsProfiles?.avatars.includes(chosenIcon) ? chosenIcon : '\u{1f30d}';
+      identity.append(avatar, name);
       if (row.is_you) {
         const badge = document.createElement('span'); badge.className = 'leaderboard-you'; badge.textContent = 'You';
         identity.appendChild(badge);

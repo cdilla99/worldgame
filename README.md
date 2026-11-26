@@ -7,7 +7,7 @@ EARTHLING is a browser-based world geography game with two connected experiences
 
 The app uses Vite with a vanilla JavaScript/TypeScript runtime. Existing gameplay remains in ordered classic scripts while typed data accessors are bundled as modules.
 
-On phones (below 768px, plus short touch landscape screens), the app opens directly on the live globe. Fixed Explore, Play and Daily tabs lead to exploration, the activity launcher, and the daily puzzle. Play shows remembered difficulty and region settings before starting. Explore and Country Hunt use a viewport-locked globe with two-axis drag and pinch zoom. Place details appear in a peek sheet with capital and one available economy fact; drag or tap the handle to expand, swipe down from peek or use the close button to dismiss. Full details scroll inside the sheet. The combined player/preferences icon remains in the top-right corner outside timed runs. Timed runs hide navigation and require confirmation before exiting. Shape Quiz and Daily Puzzle adapt to the visual viewport while typing, with up to three suggestions above the input. Suggestions submit immediately on phones. Both games accept explicit country aliases and accent/punctuation variations through `country-names.js`, retaining the existing scoring multipliers and difficulty choice counts. Daily sharing prefers the native Share Sheet and falls back to copying. The standalone manifest includes PNG icons for Home Screen installation; offline gameplay caching is not provided by a service worker.
+On phones (below 768px, plus short touch landscape screens), the app opens directly on the live globe. Fixed Explore, Play and Daily tabs lead to exploration, the activity launcher, and the daily puzzle. Play shows remembered difficulty and region settings before starting. Explore and Country Hunt use a viewport-locked globe with two-axis drag and pinch zoom. Place details appear in a peek sheet with capital and one available economy fact; drag or tap the handle to expand, swipe down from peek or use the close button to dismiss. Full details scroll inside the sheet. Player and Settings controls remain in the top-right corner outside timed runs. Timed runs hide navigation and require confirmation before exiting. Shape Quiz and Daily Puzzle adapt to the visual viewport while typing, with up to three suggestions above the input. Suggestions submit immediately on phones. Both games accept explicit country aliases and accent/punctuation variations through `country-names.js`, retaining the existing scoring multipliers and difficulty choice counts. Daily sharing prefers the native Share Sheet and falls back to copying. The landing page does not advertise installation; offline gameplay caching is not provided by a service worker.
 
 Practice displays progress above the shape, counts revealed answers as exploration, and ends on a discovery summary. Country framing uses the bundled geometry across the Atlas, Daily Puzzle and quiz, with regression checks covering all 197 countries. See [RELEASE.md](RELEASE.md) for deployment preparation and the remaining physical-phone checks.
 
@@ -25,12 +25,12 @@ Navigation uses the same Explore / Play / Daily destinations on desktop and phon
 - Practice mode: untimed learning loop.
 - Difficulty and region filters.
 - Multiple answer paths (typed answer, options), with hint controls.
-- Session results and local best-stat tracking.
+- Session results for everyone; saved best scores for signed-in players.
 
 ### 2) World Explorer
 
 - Interactive globe with drag, zoom, keyboard support, and search.
-- Countries / Territories & regions / All places filters live under Player/settings → Globe places and apply to search and globe selection. All places is the default on every screen size. Other land stays visible for context; Country Hunt always uses the country pool. Shapes uses the same soft chevrons as the globe, positioned beside its artwork for previous/next browsing.
+- Countries / Territories & regions / All places filters live in the Settings gear under Globe search & selection and apply to search and globe selection. All places is the default on every screen size. Other land stays visible for context; Country Hunt always uses the country pool. Shapes uses the same soft chevrons as the globe, positioned beside its artwork for previous/next browsing.
 - Drag in either direction to rotate; pinch to zoom on touchscreens. The mobile globe owns touch gestures while the expanded detail sheet scrolls internally. Desktop zoom also supports the mouse wheel, zoom buttons and Ctrl/Cmd + scroll.
 - Mobile Explore has a Globe / Shapes view switch and expandable search across all places; timed games stay under Play. Search has a magnifying-glass icon. Compact zoom and reset icons sit at the lower left, clear of the country card; subtle side arrows rotate the globe while browsing. Country peeks show a bold capital, then Coke (330 ml, USD) on its own row, with a quiet See more / See less action. Missing prices remain Data unavailable; Big Mac stays in the full Economy section. Territory peeks omit economics. Expanded mobile details hide the account control and group the small Zoom to place action beside See less. Population counts omit the word people; one-to-four-person icons indicate under 1 million, 1–10 million, 10–100 million, and 100 million or more. Original date/context remains in the count's title. Desktop retains its place-detail controls. See the [Mobbin review and human test script](docs/mobbin-explorer-review.md) for the earlier review.
 - Country and territory detail panel (flag, capital, population, languages, currency, facts).
@@ -54,9 +54,9 @@ Raw game sessions and account details stay private. Explorer describes countries
 territories, and regions; the 197-country count applies to country quizzes and
 learning progress.
 
-- Guest play works offline with device-local stats.
+- Guests can play offline and see round results. Saved best scores and icon customization require sign-in.
 - Optional Supabase-backed profile flow is available through magic links.
-- Guest device stats can be reset from the landing experience without mutating claimed profile totals.
+- Existing device profiles and their cached progress are preserved; guest rounds no longer create saved best scores.
 
 ## Run locally
 
@@ -136,3 +136,7 @@ migrations against a local database and does not apply them to production.
 - Preserve compatibility-facade behavior unless intentionally refactoring both runtime and tests.
 - Keep Explorer and Shape Challenge UX parity across desktop and mobile.
 - Prefer small, validated changes and run the test suite before merging.
+
+- Player icons: 64 curated choices in the signed-in player menu. Apply `supabase/migrations/20261126000000_player_icons.sql` for cross-device icon sync and public leaderboard icons. Before that migration, choices stay on the device; the UI reports unavailable cloud sync.
+
+- Guests can play and see round results. Icon customization and best-score UI require sign-in; guest rounds do not create best-score history or session uploads. The gear sits beside the player control within the existing header layout.

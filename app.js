@@ -861,6 +861,7 @@ function showExplorerFirstLanding() {
 function composeExplorerHomepage() {
   const playerDestination = $atlasPlayerSlot || $explorerUtilityActions;
   if (playerDestination && $playerContext) playerDestination.append($playerContext);
+  document.getElementById('account-logout-slot')?.append($choosePlayerButton);
 
   // The quiz setup (mode / difficulty / region + Start) belongs with the quiz
   // launcher, not the settings menu. In the Shapes view it lives in the
@@ -1403,6 +1404,7 @@ if ($statsResetDialog) {
 
 let quizLeaderboardRun = null;
 function saveStats() {
+  if (!window.GeoWarsDB?.isClaimed?.()) return;
   void window.GeoWarsLeaderboard?.finishRun(quizLeaderboardRun, {
     score: state.score, correct: state.correct, total: state.total, duration: 60 - state.timeLeft
   });
@@ -2401,7 +2403,7 @@ async function renderPlayerContext(identityOverride) {
   }
 
   if (renderVersion !== playerContextRenderVersion) return;
-  $playerContextName.textContent = (identity.local ? (identity.avatar || '🌍') + ' ' : '') + (identity.displayName || 'Guest');
+  $playerContextName.textContent = ((identity.avatar || '🌍') + ' ') + (identity.displayName || 'Guest');
   const headerGoogle = document.getElementById('btn-header-google');
   const headerGoogleLabel = document.getElementById('header-google-label');
   if (headerGoogle && headerGoogleLabel) {
@@ -2412,6 +2414,7 @@ async function renderPlayerContext(identityOverride) {
   }
   const playerMenuButton = document.querySelector('#atlas-utility-menu > summary');
   const playerMenu = document.getElementById('atlas-utility-menu');
+  if ($atlasStatsSlot) $atlasStatsSlot.hidden = !identity.claimed;
   if (playerMenu) playerMenu.dataset.signedIn = String(Boolean(identity.claimed));
   const guestLabel = playerMenuButton?.querySelector('.player-menu-guest');
   if (guestLabel) guestLabel.hidden = Boolean(identity.claimed) || window.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches;
@@ -2436,8 +2439,8 @@ async function renderPlayerContext(identityOverride) {
     $playerContextDetail.textContent = 'Saved on this device.';
   }
 
-  $choosePlayerButton.textContent = identity.claimed || identity.local ? 'Switch player' : 'Sign in';
-  $choosePlayerButton.dataset.intent = identity.claimed || identity.local ? 'switch-player' : 'sign-in';
+  $choosePlayerButton.textContent = identity.claimed || identity.local ? 'Log out' : 'Sign in';
+  $choosePlayerButton.dataset.intent = identity.claimed || identity.local ? 'log-out' : 'sign-in';
   $choosePlayerButton.hidden = false;
   $choosePlayerButton.disabled = false;
   $choosePlayerButton.setAttribute('aria-label', $choosePlayerButton.textContent);
@@ -2720,7 +2723,18 @@ if ($dismissSaveButton) {
   });
 }
 
-if ($choosePlayerButton) $choosePlayerButton.addEventListener('click', openPlayerModal);
+if ($choosePlayerButton) $choosePlayerButton.addEventListener('click', async event => {
+  if ($choosePlayerButton.dataset.intent !== 'log-out') return openPlayerModal(event);
+  $choosePlayerButton.disabled = true;
+  try {
+    const result = await window.GeoWarsDB.switchLocalPlayer('guest');
+    if (result?.error) throw new Error(result.error);
+    location.reload();
+  } catch (error) {
+    $playerContextDetail.textContent = error.message || 'Could not log out. Please retry.';
+    $choosePlayerButton.disabled = false;
+  }
+});
 const $closePlayerModalButton = document.getElementById('btn-close-player-modal');
 const $cancelPlayerModalButton = document.getElementById('btn-cancel-player-modal');
 if ($closePlayerModalButton) $closePlayerModalButton.addEventListener('click', closePlayerModal);

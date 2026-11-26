@@ -226,3 +226,28 @@ test('frequent progress updates are batched and queued records are retained unti
   assert.equal(c.attempted(), 31);
   assert.equal(JSON.parse(c.localStorage.getItem(c.profiles.storageKey('geowars-session-queue'))).length, 0);
 });
+
+test('curated icons remain unique and persist separately for each player', () => {
+  const c = client();
+  assert.equal(c.profiles.icons.length, 64);
+  assert.equal(new Set(c.profiles.avatars).size, 64);
+  for (const [icon, label] of c.profiles.icons) {
+    assert.ok(icon && !icon.includes('?'));
+    assert.ok(label.length > 0);
+  }
+  const first = c.profiles.create('First', c.profiles.avatars[12], false);
+  const second = c.profiles.create('Second', c.profiles.avatars[21], false);
+  c.profiles.update(second.id, { avatar: c.profiles.avatars[30] });
+  c.profiles.select(first.id);
+  assert.equal(c.profiles.active().avatar, c.profiles.avatars[12]);
+  c.profiles.select(second.id);
+  assert.equal(c.profiles.active().avatar, c.profiles.avatars[30]);
+});
+
+test('guest game results do not create persistent scores or an upload queue', async () => {
+  const c = client();
+  await c.db.saveGameSession({ mode: 'practice', score: 100, correct: 2, total: 2, bestStreak: 2 });
+  assert.equal(c.localStorage.getItem('geowars-stats'), null);
+  assert.equal(c.localStorage.getItem('geowars-session-queue'), null);
+  assert.equal(c.uploads.size, 0);
+});

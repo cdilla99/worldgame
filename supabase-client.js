@@ -189,7 +189,7 @@
       claimed: claimed,
       isGuest: !claimed && !localProfile,
       local: !!localProfile,
-      avatar: localProfile ? localProfile.avatar : '🌍',
+      avatar: localProfile ? localProfile.avatar : '\u{1f30d}',
       syncError: syncError,
       signInError: signInError,
       displayName: displayName,
@@ -227,6 +227,7 @@
    * Save a completed game session to Supabase and localStorage backup.
    */
   async function saveGameSession(sessionData) {
+    if (!profiles()?.active()) return { saved: false };
     // A stable ID makes retrying a failed response safe: the server cannot count
     // the same completed game twice.
     try {
