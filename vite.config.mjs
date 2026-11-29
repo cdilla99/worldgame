@@ -74,7 +74,7 @@ function preserveClassicRuntime() {
       await Promise.all(entries
         .filter(entry => entry.isFile() && entry.name.endsWith('.js') && entry.name !== 'vite.config.js')
         .map(entry => copyFile(resolve(rootDir, entry.name), resolve(outDir, entry.name))));
-      await Promise.all(['assets', 'sounds'].map(directory =>
+      await Promise.all(['assets', 'sounds', '.well-known'].map(directory =>
         cp(resolve(rootDir, directory), resolve(outDir, directory), { recursive: true })
       ));
       await mkdir(resolve(outDir, 'data'), { recursive: true });

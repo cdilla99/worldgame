@@ -32,3 +32,13 @@ scripts/fun_facts_audit.txt
 # Separate portal distribution artifacts.
 portal-build/
 portal-submission/
+
+# Android toolchains, test signing material and generated artifacts.
+.android-local/
+android/.gradle/
+android/local.properties
+android/app/build/
+android/build/
+android-release/
+*.keystore
+*.jks

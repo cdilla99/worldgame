@@ -32,11 +32,36 @@
   });
   const EMPTY_LANDMARK_CANDIDATES = Object.freeze([]);
   let currencyCodesByName;
-  function currencyLabel(value) {
-    if (!value || !root.Intl?.NumberFormat) return value;
+  const currencyIconsByCode = Object.freeze({
+    USD: 'dollar', CAD: 'dollar', MXN: 'dollar', AUD: 'dollar', NZD: 'dollar',
+    SGD: 'dollar', BND: 'dollar', TWD: 'dollar', HKD: 'dollar', JMD: 'dollar',
+    BBD: 'dollar', BSD: 'dollar', BZD: 'dollar', GYD: 'dollar', SRD: 'dollar',
+    TTD: 'dollar', FJD: 'dollar', SBD: 'dollar', LRD: 'dollar', NAD: 'dollar', XCD: 'dollar',
+    EUR: 'euro', GBP: 'pound', EGP: 'pound', JPY: 'yen', CNY: 'yen',
+    INR: 'rupee', NPR: 'rupee-nepalese', PHP: 'peso', KRW: 'won', KPW: 'won',
+    RUB: 'ruble', BRL: 'real', TRY: 'lira', THB: 'baht', VND: 'dong', NGN: 'naira',
+    PYG: 'guarani', PLN: 'zloty', UAH: 'hryvnia', ILS: 'shekel', KZT: 'tenge',
+    MNT: 'tugrik', BDT: 'taka', AMD: 'dram', GEL: 'lari', AZN: 'manat', LAK: 'kip',
+    MVR: 'rufiyaa', IRR: 'iranian-rial', GTQ: 'quetzal', HUF: 'forint',
+    CZK: 'krone-czech', DKK: 'krone-danish', SEK: 'krone-swedish',
+    CHF: 'frank', TOP: 'paanga', KGS: 'som', AFN: 'afghani'
+  });
+  function currencyDetails(value) {
+    const fallback = { label: value, items: [] };
+    if (!value || !root.Intl?.NumberFormat) return fallback;
     try {
       if (!currencyCodesByName) {
-        currencyCodesByName = new Map([['pound sterling', 'GBP'], ['taiwan dollar', 'TWD']]);
+        currencyCodesByName = new Map(Object.entries({
+          'pound sterling': 'GBP', 'taiwan dollar': 'TWD', 'mexican peso': 'MXN', 'renminbi (yuan)': 'CNY',
+          'boliviano': 'BOB', 'paraguayan guaraní': 'PYG', 'balboa and us dollar': 'PAB/USD',
+          'polish złoty': 'PLN', 'uae dirham': 'AED', 'taka': 'BDT', 'dram': 'AMD',
+          'lari': 'GEL', 'manat': 'AZN', 'ngultrum': 'BTN', 'rufiyaa': 'MVR',
+          'kip': 'LAK', 'kyat': 'MMK', 'tögrög': 'MNT', 'uzbekistani soʻm': 'UZS',
+          'kyrgyzstani som': 'KGS', 'pula': 'BWP', 'ariary': 'MGA', 'leone': 'SLE',
+          'convertible mark': 'BAM', 'trinidad and tobago dollar': 'TTD',
+          'guyanese dollar': 'GYD', 'nicaraguan cordoba': 'NIO',
+          'sao tome and principe dobra': 'STN', "tongan pa'anga": 'TOP', 'israeli shekel': 'ILS'
+        }));
         const codes = root.Intl.supportedValuesOf?.('currency') || ['EUR','USD','GBP','CAD','AUD','NZD','JPY','CNY','INR','BRL','RUB','KRW','TWD','CHF','SEK','NOK','DKK','PLN','TRY'];
         const names = root.Intl.DisplayNames ? new root.Intl.DisplayNames(['en'], {type:'currency'}) : null;
         for (const code of codes) {
@@ -46,13 +71,57 @@
         currencyCodesByName.set('us dollar', 'USD');
       }
       const code = currencyCodesByName.get(value.toLowerCase());
-      if (!code) return value;
-      const symbol = new root.Intl.NumberFormat('en', {style:'currency',currency:code,currencyDisplay:'narrowSymbol'})
-        .formatToParts(0).find(part => part.type === 'currency')?.value;
-      const label = root.EarthlingI18n && root.EarthlingI18n.language !== 'en' && root.Intl.DisplayNames
-        ? new root.Intl.DisplayNames([root.EarthlingI18n.locale], { type: 'currency' }).of(code) : value;
-      return symbol && symbol !== code ? `${symbol} ${label}` : label;
-    } catch (_) { return value; }
+      if (!code) return fallback;
+      const locale = root.EarthlingI18n?.locale || 'en';
+      const items = code.split('/').map(currencyCode => ({
+        code: currencyCode,
+        symbol: new root.Intl.NumberFormat(locale, { style: 'currency', currency: currencyCode, currencyDisplay: 'narrowSymbol' })
+          .formatToParts(0).find(part => part.type === 'currency')?.value || currencyCode,
+        icon: currencyIconsByCode[currencyCode] || null
+      }));
+      const label = !locale.startsWith('en') && root.Intl.DisplayNames
+        ? code.split('/').map(currencyCode => new root.Intl.DisplayNames([locale], { type: 'currency' }).of(currencyCode)).join(' / ')
+        : value;
+      return { label, items };
+    } catch (_) { return fallback; }
+  }
+  function currencyLabel(value) {
+    const details = currencyDetails(value);
+    const symbols = details.items.filter(item => item.symbol !== item.code).map(item => item.symbol).join(' / ');
+    return symbols ? `${symbols} ${details.label}` : details.label;
+  }
+  function renderCurrency(element, value) {
+    if (!element) return;
+    const details = currencyDetails(value);
+    // Keep a readable fallback even when there is no mapped currency or SVG.
+    element.textContent = currencyLabel(value) || 'Data unavailable';
+    element.classList.add('explorer-currency');
+    element.setAttribute('aria-label', details.label || 'Data unavailable');
+    if (!details.items.length) return;
+    element.replaceChildren();
+    details.items.forEach((item, index) => {
+      if (index) element.append(document.createTextNode(' / '));
+      if (item.icon) {
+        const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        icon.setAttribute('class', 'currency-symbol-icon');
+        icon.setAttribute('viewBox', '0 0 24 24');
+        icon.setAttribute('width', '18'); icon.setAttribute('height', '18');
+        icon.setAttribute('fill', 'none'); icon.setAttribute('stroke', 'currentColor');
+        icon.setAttribute('stroke-width', '1.8'); icon.setAttribute('stroke-linecap', 'round');
+        icon.setAttribute('stroke-linejoin', 'round');
+        icon.setAttribute('aria-hidden', 'true'); icon.setAttribute('focusable', 'false');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `assets/currency-icons.svg?v=20261129-1#currency-${item.icon}`);
+        icon.append(use); element.append(icon);
+      } else {
+        const symbol = document.createElement('span');
+        symbol.className = 'currency-symbol-text'; symbol.setAttribute('aria-hidden', 'true');
+        symbol.textContent = item.symbol; element.append(symbol);
+      }
+    });
+    const name = document.createElement('span');
+    name.className = 'currency-name'; name.textContent = details.label;
+    element.append(name);
   }
   const clamp = (value, minimum, maximum) =>
     Math.min(maximum, Math.max(minimum, value));
@@ -1548,8 +1617,7 @@
       setDetailValue(capital, country.capital);
       renderPopulation(country.population_hint);
       setDetailValue(languages, country.main_languages?.join(', '));
-      setDetailValue(currency, currencyLabel(country.currency));
-      if (currency) currency.setAttribute('aria-label', country.currency || 'Data unavailable');
+      renderCurrency(currency, country.currency);
       const areaText = country.area_hint || country.detail_notes?.area;
       setDetailValue(area, areaText ? areaText.replace(/square kilo(?:meters|metres)/gi, 'km²') : areaText);
       if (area) area.setAttribute('aria-label', area.textContent.replace(/km²/g, 'square kilometres'));

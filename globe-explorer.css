@@ -2565,3 +2565,7 @@ body.mobile-exploring .is-country-sheet #explorer-country-card:has(> #explorer-s
 #explorer-country-flag[hidden] { display: none; }
 .explorer-country-identity:has(#explorer-country-flag[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .explorer-country-facts > div[hidden], .explorer-more-facts > div[hidden] { display: none; }
+#explorer-country-currency.explorer-currency { display: flex; align-items: flex-start; gap: 6px; }
+.explorer-currency .currency-symbol-icon { flex: 0 0 18px; width: 18px; height: 18px; margin-top: 1px; }
+.explorer-currency .currency-symbol-text { flex: none; white-space: nowrap; }
+.explorer-currency .currency-name { min-width: 0; overflow-wrap: anywhere; }

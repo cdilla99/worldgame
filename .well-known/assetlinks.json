@@ -1,0 +1,14 @@
+[
+    {
+        "target":  {
+                       "sha256_cert_fingerprints":  [
+                                                        "7E:F1:2B:64:63:78:D8:98:6D:1F:48:0B:09:A8:66:A0:AF:C5:A3:9F:E4:F1:05:F4:B1:72:7E:9D:0A:03:25:21"
+                                                    ],
+                       "namespace":  "android_app",
+                       "package_name":  "com.earthlinggame.preview"
+                   },
+        "relation":  [
+                         "delegate_permission/common.handle_all_urls"
+                     ]
+    }
+]

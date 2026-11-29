@@ -1,0 +1,11 @@
+{
+  "name": "earthling-android-build-tools",
+  "private": true,
+  "description": "Pinned tooling for the Earthling Android test wrapper",
+  "scripts": {
+    "prepare:project": "node prepare.cjs"
+  },
+  "dependencies": {
+    "@bubblewrap/cli": "1.28.0"
+  }
+}
