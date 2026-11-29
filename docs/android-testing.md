@@ -23,12 +23,20 @@ projects, toolchains, Gradle caches and signing material stay in the ignored
 `.android-local` directory. APK, AAB, public Digital Asset Links declaration and
 a SHA-256 build receipt are written to ignored `android-release`.
 
-The package is `com.earthlinggame.preview`, version `0.1.0-preview`. It has a
+The package is `com.earthlinggame.preview`, version `0.1.1-preview`. It has a
 separate local test key, with a random password and restricted Windows file
 permissions. Back up that key and password securely to update existing preview
 installations. Never commit them or use this key as a production release key.
+The generator declares the disabled `ManageDataLauncherActivity` even with the
+site-settings shortcut off. Browser Helper toggles that component during startup;
+omitting it caused the initial preview to crash before opening the browser.
 The build verifies APK signatures and 16 KB ZIP alignment. It does not run a
 device or browser test.
+
+Preview 0.1.1 was installed as an update and cold-launched on a connected Pixel 9
+running Android 17 on 2026-11-29. The browser-helper log confirmed a Trusted Web
+Activity launch through Chrome, with no new app crash-buffer entries. This
+checks startup only; the gameplay and account checklist below remains separate.
 
 ## Domain verification
 
@@ -42,13 +50,13 @@ and signing-certificate entries; the preview fingerprint does not cover them.
 
 ## Install and test
 
-Copy `android-release/earthling-preview-0.1.0.apk` to an Android phone and open
+Copy `android-release/earthling-preview-0.1.1.apk` to an Android phone and open
 it, allowing installation from the chosen file source when Android asks.
 Alternatively connect a phone with USB debugging enabled and run:
 
 ```powershell
 ./.android-local/sdk/platform-tools/adb.exe devices
-./.android-local/sdk/platform-tools/adb.exe install -r ./android-release/earthling-preview-0.1.0.apk
+./.android-local/sdk/platform-tools/adb.exe install -r ./android-release/earthling-preview-0.1.1.apk
 ```
 
 On a real phone check launch without browser chrome, Google sign-in and logout,

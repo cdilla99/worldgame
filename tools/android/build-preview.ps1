@@ -6,6 +6,8 @@ Set-Location -LiteralPath $repoRoot
 $localRoot = Join-Path $repoRoot '.android-local'
 $projectRoot = Join-Path $localRoot 'project'
 $outputRoot = Join-Path $repoRoot 'android-release'
+$previewConfig = Get-Content (Join-Path $PSScriptRoot 'twa-preview.json') -Raw | ConvertFrom-Json
+$artifactVersion = $previewConfig.appVersion -replace '-preview$', ''
 $jdkRoot = Get-ChildItem (Join-Path $localRoot 'jdk') -Directory | Select-Object -First 1
 if (!$jdkRoot) { throw 'Install JDK 21 under .android-local/jdk first.' }
 $env:JAVA_HOME = $jdkRoot.FullName
@@ -42,8 +44,8 @@ try {
         if ($LASTEXITCODE -ne 0) { throw 'Gradle build failed.' }
     } finally { Pop-Location }
     New-Item -ItemType Directory -Force $outputRoot | Out-Null
-    $apkFile = Join-Path $outputRoot 'earthling-preview-0.1.0.apk'
-    $bundleFile = Join-Path $outputRoot 'earthling-preview-0.1.0.aab'
+    $apkFile = Join-Path $outputRoot "earthling-preview-$artifactVersion.apk"
+    $bundleFile = Join-Path $outputRoot "earthling-preview-$artifactVersion.aab"
     $buildTools = Join-Path $env:ANDROID_HOME 'build-tools/36.0.0'
     $alignedFile = Join-Path $localRoot 'preview-aligned.apk'
     & "$buildTools/zipalign.exe" -f -P 16 4 "$projectRoot/app/build/outputs/apk/release/app-release-unsigned.apk" $alignedFile
@@ -56,6 +58,11 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'APK signature verification failed.' }
     & "$buildTools/zipalign.exe" -c -P 16 4 $apkFile
     if ($LASTEXITCODE -ne 0) { throw 'APK alignment verification failed.' }
+    $packagedManifest = & "$buildTools/aapt.exe" dump xmltree $apkFile AndroidManifest.xml
+    if ($LASTEXITCODE -ne 0) { throw 'Could not inspect the packaged Android manifest.' }
+    if (!($packagedManifest -match 'com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity')) {
+        throw 'Required browser settings component is missing from the APK; startup would crash.'
+    }
     $certificateFile = Join-Path $localRoot 'preview-cert.der'
     & "$env:JAVA_HOME/bin/keytool.exe" -exportcert -keystore $keyFile -alias earthling-preview -storepass:env EARTHLING_PREVIEW_KEY_PASSWORD -file $certificateFile
     if ($LASTEXITCODE -ne 0) { throw 'Certificate export failed.' }
@@ -64,7 +71,7 @@ try {
     $assetLinks = @(@{ relation = @('delegate_permission/common.handle_all_urls'); target = @{ namespace = 'android_app'; package_name = 'com.earthlinggame.preview'; sha256_cert_fingerprints = @($fingerprint) } })
     [IO.File]::WriteAllText((Join-Path $outputRoot 'assetlinks.json'), (ConvertTo-Json -InputObject $assetLinks -Depth 5))
     $sourceHead = git rev-parse HEAD
-    $receipt = @{ packageId = 'com.earthlinggame.preview'; version = '0.1.0-preview'; website = 'https://earthlinggame.com/'; sourceHead = $sourceHead; sourceHasLocalChanges = [bool](git status --porcelain); builtAt = [DateTime]::UtcNow.ToString('o'); certificateSha256 = $fingerprint; deviceTesting = 'pending'; artifacts = @(Get-FileHash $apkFile, $bundleFile -Algorithm SHA256 | Select-Object @{N='file';E={Split-Path $_.Path -Leaf}}, Hash) }
+    $receipt = @{ packageId = $previewConfig.packageId; version = $previewConfig.appVersion; website = "https://$($previewConfig.host)$($previewConfig.startUrl)"; sourceHead = $sourceHead; sourceHasLocalChanges = [bool](git status --porcelain); builtAt = [DateTime]::UtcNow.ToString('o'); certificateSha256 = $fingerprint; deviceTesting = 'pending'; artifacts = @(Get-FileHash $apkFile, $bundleFile -Algorithm SHA256 | Select-Object @{N='file';E={Split-Path $_.Path -Leaf}}, Hash) }
     [IO.File]::WriteAllText((Join-Path $outputRoot 'build-receipt.json'), ($receipt | ConvertTo-Json -Depth 5))
     Write-Host "Verified preview APK: $apkFile"
 } finally { Remove-Item Env:EARTHLING_PREVIEW_KEY_PASSWORD -ErrorAction SilentlyContinue }

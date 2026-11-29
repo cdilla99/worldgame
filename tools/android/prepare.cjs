@@ -12,6 +12,18 @@ async function main() {
   if (error) throw new Error(error);
   await fs.mkdir(project, { recursive: true });
   await new TwaGenerator().createTwaProject(project, manifest, new ConsoleLog('earthling'));
+  // Browser Helper toggles this component during every launch, even when the
+  // site-settings shortcut is off. Bubblewrap omits it in that configuration;
+  // Android then throws "Component class ... does not exist" before opening Chrome.
+  // Declare it disabled so the shortcut stays off and the component can be toggled.
+  const androidManifestFile = path.join(project, 'app/src/main/AndroidManifest.xml');
+  const androidManifest = await fs.readFile(androidManifestFile, 'utf8');
+  const manageDataActivity = 'com.google.androidbrowserhelper.trusted.ManageDataLauncherActivity';
+  if (!androidManifest.includes(`<activity android:name="${manageDataActivity}"`)) {
+    if (!androidManifest.includes('</application>')) throw new Error('Missing Android application element');
+    await fs.writeFile(androidManifestFile, androidManifest.replace('</application>',
+      `    <activity android:name="${manageDataActivity}" android:enabled="false" android:exported="false" android:excludeFromRecents="true" />\n    </application>`));
+  }
   await manifest.saveToFile(path.join(project, 'twa-manifest.json'));
   // Maven Central replaces the retired JCenter repository in the upstream template.
   const gradleFile = path.join(project, 'build.gradle');
