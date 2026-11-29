@@ -10,7 +10,7 @@ const economicsApi = Object.freeze({ getCountryEconomics, hasCountryEconomics })
 
 function formatUsd(value: number | null, fractionDigits: number): string {
   if (value === null || !Number.isFinite(value)) return DATA_UNAVAILABLE;
-  return value.toLocaleString("en-US", {
+  return value.toLocaleString((window as any).EarthlingI18n?.locale || 'en-US', {
     style: "currency",
     currency: "USD",
     currencyDisplay: "narrowSymbol",

@@ -380,7 +380,7 @@
         item.querySelector('.worldle-autocomplete-name').textContent = c.name;
         renderFlag(item.querySelector('.worldle-autocomplete-flag'), c);
         item.addEventListener('click', () => {
-          input.value = c.name;
+          input.value = root.EarthlingI18n?.countryName(c.name) || c.name;
           dismissSuggestions();
           submitCurrentGuess();
         });
@@ -465,7 +465,7 @@
       if (e.key === 'Enter') {
         e.preventDefault();
         if (!suggestionsList.classList.contains('hidden') && activeSuggestionIdx >= 0 && filteredCards[activeSuggestionIdx]) {
-          input.value = filteredCards[activeSuggestionIdx].name;
+          input.value = root.EarthlingI18n?.countryName(filteredCards[activeSuggestionIdx].name) || filteredCards[activeSuggestionIdx].name;
           dismissSuggestions();
           submitCurrentGuess();
         } else {

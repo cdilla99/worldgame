@@ -604,7 +604,7 @@
 
   // The owner RPC authorizes each read in Postgres; browser checks grant no access.
   async function analyticsRequest(method, args) {
-    if (!['analytics_owner_access', 'get_owner_analytics'].includes(method)) return { error: 'Unknown analytics operation.' };
+    if (!['analytics_owner_access', 'get_owner_analytics', 'get_owner_gameplay', 'get_owner_players'].includes(method)) return { error: 'Unknown analytics operation.' };
     try {
       await init();
       if (!supabase) return { error: 'Analytics service unavailable.' };

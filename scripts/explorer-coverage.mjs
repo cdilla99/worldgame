@@ -11,6 +11,8 @@ export function countryCode(card) {
 }
 
 export function assertPlaceCoverage(countryCards, territoryCards, featureCodes = ['AQ']) {
+  // Geographic points such as the North Pole do not have ISO area codes.
+  featureCodes = featureCodes.filter(code => code != null);
   const expected = new Set([...coveragePolicy.isoAlpha2.split(' '), ...coveragePolicy.additionalCountryCodes]);
   const actual = new Set([...countryCards.map(countryCode), ...territoryCards.map(card => card.iso2), ...featureCodes]);
   const missing = [...expected].filter(code => !actual.has(code));
@@ -59,6 +61,10 @@ export function assertGeometryCoverage(cards, geometry) {
       throw new Error(`Missing or invalid Explorer geometry: ${card.name}`);
     }
     if (record.m) {
+      if (card.kind === 'pole' && code === null && record.c === null
+          && card.geometryNote && card.geometryPoint
+          && record.x === card.geometryPoint[0] && record.y === card.geometryPoint[1]
+          && Math.abs(record.y) === 90 && record.s === 1 && record.f === 1 && record.p?.length === 0) continue;
       if (!coveragePolicy.markerOnly[code] || !card.geometryNote || !card.geometryPoint ||
           record.x !== card.geometryPoint[0] || record.y !== card.geometryPoint[1] ||
           record.s !== 1 || record.t !== 1 || record.p.length) {

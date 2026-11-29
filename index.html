@@ -27,7 +27,7 @@
 
   <link rel="stylesheet" href="styles.css?v=20261108-flagcover1" />
   <link rel="stylesheet" href="ux-polish.css?v=20261115-startup1" />
-  <link rel="stylesheet" href="globe-explorer.css?v=20261117-mobbin-review1" />
+  <link rel="stylesheet" href="globe-explorer.css?v=20261129-north-pole-layout1" />
   <link rel="stylesheet" href="atlas.css?v=20261108-playerclose1" />
   <link rel="stylesheet" href="design-review.css?v=20261107-mode-nav2" />
   <link rel="stylesheet" href="worldle.css?v=20261108-layout2" />
@@ -40,7 +40,7 @@
   <link rel="stylesheet" href="screen-polish.css?v=20261120-screens1" />
   <link rel="stylesheet" href="/color-separation.css?v=20261124-rankings-layout1">
   <link rel="stylesheet" href="mobile-native.css?v=20261126-account-controls2">
-  <link rel="stylesheet" href="player-settings.css?v=20261126-globe-filter-label7">
+  <link rel="stylesheet" href="player-settings.css?v=20261128-language-label4">
 </head>
 <body class="is-explorer-active">
   <script>if (new URLSearchParams(location.search).get('design') === 'atlas') document.body.classList.add('design-review');</script>
@@ -360,6 +360,13 @@
 
           </div>
         </details>
+        <div id="header-language" class="header-language">
+          <label class="sr-only" for="app-language">Language</label>
+          <span id="language-current" aria-hidden="true" translate="no">English</span>
+          <select id="app-language" aria-label="Change language" aria-describedby="language-note" translate="no"><option value="en" lang="en">English</option><option value="fr" lang="fr-CA">Français</option><option value="es" lang="es">Español</option></select>
+          <small id="language-note" class="sr-only">Changing language returns you home.</small>
+          <span id="language-status" role="status"></span>
+        </div>
         <details id="app-settings" class="app-settings"><summary aria-label="Settings" title="Settings"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m10 3-.7 3-2 .9-2.8-.8-2 3.5 2.1 2.2v2.4l-2.1 2.2 2 3.5 2.8-.8 2 .9.7 3h4l.7-3 2-.9 2.8.8 2-3.5-2.1-2.2v-2.4l2.1-2.2-2-3.5-2.8.8-2-.9L14 3Z"/><circle cx="12" cy="12" r="3"/></svg></summary><div class="settings-panel" aria-labelledby="settings-title"><div class="settings-heading"><strong id="settings-title">Settings</strong><button id="settings-close" type="button" aria-label="Close settings">&#215;</button></div><h3>Audio</h3>            <div class="atlas-preference-controls" aria-label="Preferences">
 
               <button id="btn-sound-effects" type="button" role="switch" aria-label="Sound effects" aria-checked="true">
@@ -375,6 +382,7 @@
                 <span>Haptics off</span>
               </button>
             </div>
+
             <section id="explorer-place-options" class="explorer-place-options"><h3>Globe search &amp; selection</h3>
             <div class="explorer-place-filters" role="group" aria-label="Globe search and selection">
               <button type="button" data-explorer-place-filter="countries" aria-pressed="false">Countries</button>
@@ -632,6 +640,21 @@
                 <span>Zoom to country</span>
               </button>
             </header>
+            <section id="explorer-santa-visit" class="explorer-santa-visit" aria-labelledby="explorer-santa-title" hidden>
+              <header><h3 id="explorer-santa-title">Santa's workshop</h3><span>Christmas-story estimates</span></header>
+              <figure class="explorer-santa-photo">
+                <img src="assets/santa-wikimedia.jpg" alt="Santa Claus waving beside a toy house and Christmas decorations" width="1280" height="960" loading="lazy" decoding="async">
+                <figcaption><a href="https://en.wikipedia.org/wiki/Santa_Claus" target="_blank" rel="noopener noreferrer">Santa Claus · Wikipedia</a><small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Santa_Claus_for_Christmas.jpg" target="_blank" rel="noopener noreferrer">Jon Sullivan / Wikimedia Commons</a> · Public domain</small></figcaption>
+              </figure>
+              <dl class="explorer-workshop-values">
+                <div><dt>Estimated elf crew</dt><dd id="explorer-workshop-elves"></dd></div>
+                <div><dt>Annual salary · USD</dt><dd id="explorer-workshop-salary"></dd></div>
+                <div><dt>Big Mac</dt><dd id="explorer-workshop-big-mac"></dd></div>
+                <div><dt>Coca-Cola · 330 ml</dt><dd id="explorer-workshop-coke"></dd></div>
+              </dl>
+              <h4>Workshop facts</h4>
+              <ul id="explorer-workshop-facts" class="explorer-workshop-facts"></ul>
+            </section>
             <dl class="explorer-country-facts">
               <div><dt>Capital</dt><dd id="explorer-country-capital"></dd></div>
               <div class="explorer-population-fact"><dt>Population</dt><svg id="explorer-population-icon" class="population-size-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><use href="assets/geowars-icons.svg#icon-population-1"/></svg><dd id="explorer-country-population"></dd></div>
@@ -1238,7 +1261,12 @@
 
   <script src="data/countries.js?v=20260831-cy-ps197"></script>
   <script src="data/territories.js?v=20261124-territory-details1"></script>
-  <script src="data/geographic-features.js?v=20261115-antarctica1"></script>
+  <script src="data/geographic-features.js?v=20261128-north-pole3"></script>
+  <script src="french.js?v=20261128-fr1"></script>
+  <script src="spanish.js?v=20261128-es1"></script>
+  <script src="country-text-fr.js?v=20261128-facts1"></script>
+  <script src="country-text-es.js?v=20261128-facts1"></script>
+  <script src="i18n.js?v=20261128-language-label3"></script>
   <script src="difficulty-ladder.js?v=20261115-auto1"></script>
   <script src="ladder-progress.js?v=20260803-ladder1"></script>
   <script src="player-profiles.js?v=20261117-rankings1"></script>
@@ -1257,18 +1285,18 @@
   <script src="asset-fallbacks.js?v=20261124-peru-emblem1"></script>
   <script src="shape-geometry.js?v=20261114-compact-outlines3"></script>
   <script src="ad-breaks.js"></script>
-  <script src="country-names.js?v=20261123-aliases1"></script>
-  <script src="app.js?v=20261123-controls2"></script>
+  <script src="country-names.js?v=20261128-fr1"></script>
+  <script src="app.js?v=20261128-fr2"></script>
   <script src="assets/globe-data.js?v=20260729-natural-earth"></script>
   <script src="interactive-globe.js?v=20261014-worldle-nav1"></script>
   <script src="geography.js?v=20260730-guidance1"></script>
-  <script src="globe-explorer.js?v=20261124-desktop-details1"></script>
+  <script src="globe-explorer.js?v=20261128-fr1"></script>
   <script src="atlas.js?v=20261108-approx1"></script>
-  <script src="worldle.js?v=20261120-completed-return1"></script>
+  <script src="worldle.js?v=20261128-fr1"></script>
   <script src="challenge-previews.js?v=20261114-preview-cadence1"></script>
-  <script src="mobile-experience.js?v=20261124-desktop-details1"></script>
+  <script src="mobile-experience.js?v=20261128-language2"></script>
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
-  <script src="leaderboard.js?v=20261124-open-compat1"></script>
+  <script src="leaderboard.js?v=20261128-fr1"></script>
   <script src="player-settings.js"></script>
   <script src="activities.js?v=20261124-desktop-hunt1"></script>
 </body>

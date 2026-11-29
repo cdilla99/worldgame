@@ -74,3 +74,21 @@ body.activity-navigation .settings-panel #explorer-place-options .explorer-place
   .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button[aria-pressed='true']::after { content: '\2713'; color: var(--color-focus); font-weight: 700; }
   .atlas-header > #app-settings #explorer-place-options .explorer-place-filters button:hover { background: var(--color-surface-raised); }
 }
+
+/* Language remains visible independently of the Settings popover. */
+.header-language { position: relative; z-index: 93; width: 44px; height: 44px; display: grid; place-items: center; color: var(--color-muted); font: 400 .75rem/1 var(--font-body); }
+#language-current { white-space: nowrap; }
+#language-current::after { content: '▾'; margin-left: 3px; font-size: .5625rem; }
+.header-language select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font: inherit; }
+.header-language:has(select:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; border-radius: 8px; }
+.header-language:hover { color: var(--color-text); background: var(--color-surface-raised); border-radius: 8px; }
+#language-status:empty { display: none; }
+#language-status:not(:empty) { position: absolute; top: 48px; right: 0; width: 220px; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); font-size: .8125rem; line-height: 1.4; }
+@media (min-width: 768px) {
+  body.activity-navigation .atlas-header > .header-language { grid-column: 4; grid-row: 1; justify-self: start; align-self: center; margin-left: 56px; }
+  body.activity-navigation .atlas-header > #atlas-utility-menu { padding-left: 100px; }
+}
+@media (max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  body.activity-navigation > .header-language { position: fixed; top: max(6px, env(safe-area-inset-top)); right: calc(104px + env(safe-area-inset-right, 0px)); }
+  body.activity-navigation:is(.country-details-expanded,.mobile-sprint,.is-phone-keyboard) > .header-language { display: none; }
+}

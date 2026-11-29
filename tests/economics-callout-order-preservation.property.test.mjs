@@ -166,11 +166,14 @@ function detailsOrderSnapshot() {
 }
 
 function markupSnapshot() {
+  // Scope this contract to real country economics; the Christmas workshop has
+  // its own clearly labeled fictional Big Mac/cola values elsewhere in the card.
+  const callout = html.match(/<section\s+id="explorer-economics-callout"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
   return {
     calloutCount: (html.match(/id="explorer-economics-callout"/g) ?? []).length,
-    heading: html.match(/id="explorer-economics-title">([^<]+)</)?.[1],
-    source: html.match(/<small>(2026 · USD)<\/small>/)?.[1],
-    labels: [...html.matchAll(/<dt>(Avg annual gross salary|Big Mac|Cola · 330 ml)<\/dt>/g)].map(match => match[1]),
+    heading: callout.match(/id="explorer-economics-title">([^<]+)</)?.[1],
+    source: callout.match(/<small>(2026 · USD)<\/small>/)?.[1],
+    labels: [...callout.matchAll(/<dt>(Avg annual gross salary|Big Mac|Cola · 330 ml)<\/dt>/g)].map(match => match[1]),
     siblingOrder: detailsOrderSnapshot()
   };
 }

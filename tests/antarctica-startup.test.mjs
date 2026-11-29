@@ -24,6 +24,24 @@ test('Antarctica has separate polar geometry and never enters the 197-country da
   }
 });
 
+test('North Pole is an exact Explorer point with Santa aliases and no invented country or land area', () => {
+  const context = { window: {} };
+  vm.createContext(context);
+  vm.runInContext(readFileSync('data/geographic-features.js', 'utf8'), context);
+  vm.runInContext(readFileSync('assets/globe-features.js', 'utf8'), context);
+  vm.runInContext(readFileSync('data/countries.js', 'utf8') + ';globalThis.testCountries=countryCards;', context);
+  const pole = context.window.GeoWarsExplorerFeatures.find(place => place.id === 2002);
+  const geometry = context.window.GeoWarsGlobeFeatures.find(place => place.i === pole.id);
+  assert.equal(pole.kind, 'pole'); assert.equal(pole.name, 'North Pole');
+  assert.equal(pole.flag, null); assert.equal(pole.capital, null); assert.equal(pole.area_hint, null);
+  assert.ok(pole.aliases.includes('Santa'));
+  assert.match(pole.status, /Christmas stories/);
+  assert.equal(geometry.y, 90); assert.equal(geometry.x, 0); assert.equal(geometry.c, null);
+  assert.equal(geometry.m, 1); assert.equal(geometry.p.length, 0);
+  assert.equal(context.testCountries.length, 197);
+  assert.ok(!context.testCountries.some(country => country.id === pole.id));
+});
+
 test('background music creates no audio or network work until start is requested', async () => {
   let created = 0;
   let loaded = 0;

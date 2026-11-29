@@ -16,6 +16,25 @@ function preserveClassicRuntime() {
     configureServer(server) {
       server.middlewares.use(async (request, response, next) => {
         const pathname = request.url?.split('?')[0];
+        // A local review route uses isolated sample data without loading auth.
+        // Neither this route nor its fixture exists in a production build.
+        if (pathname === '/owner-preview.html') {
+          const source = await readFile(resolve(rootDir, 'owner.html'), 'utf8');
+          const preview = source.replace(
+            /<script src="\/(?:player-profiles|supabase-client|google-signin)\.js"><\/script>/g,
+            ''
+          ).replace('  <script src="/owner-report.js', '  <script src="/__owner-preview.js"></script>\n  <script src="/owner-report.js');
+          response.setHeader('Content-Type', 'text/html; charset=utf-8');
+          response.setHeader('Cache-Control', 'no-store');
+          response.end(preview);
+          return;
+        }
+        if (pathname === '/__owner-preview.js') {
+          response.setHeader('Content-Type', 'text/javascript; charset=utf-8');
+          response.setHeader('Cache-Control', 'no-store');
+          response.end(await readFile(resolve(rootDir, 'tests/fixtures/owner-preview.js')));
+          return;
+        }
         // These are ordered classic scripts, not Vite modules. Serving their
         // original source avoids multi-megabyte inline development sourcemaps.
         if (pathname && /^\/(?:[\w-]+\.js|assets\/globe-[\w-]+\.js|data\/(?:countries|territories|geographic-features)\.js)$/.test(pathname)) {

@@ -10,7 +10,7 @@
 (function installGlobeExplorer(root) {
   const geometryUrl = 'assets/globe-countries.js?v=20260831-cy-ps197';
   const territoryGeometryUrl = 'assets/globe-territories.js?v=20261117-coverage1';
-  const featureGeometryUrl = 'assets/globe-features.js?v=20261115-antarctica1';
+  const featureGeometryUrl = 'assets/globe-features.js?v=20261128-north-pole1';
   const MIN_ZOOM = 1;
   const DEFAULT_VIEW = Object.freeze({ longitude: -16, latitude: 12, zoom: MIN_ZOOM });
   // Zoom 9 stopped well short of small island and microstate outlines. At 60 the
@@ -49,7 +49,9 @@
       if (!code) return value;
       const symbol = new root.Intl.NumberFormat('en', {style:'currency',currency:code,currencyDisplay:'narrowSymbol'})
         .formatToParts(0).find(part => part.type === 'currency')?.value;
-      return symbol && symbol !== code ? `${symbol} ${value}` : value;
+      const label = root.EarthlingI18n && root.EarthlingI18n.language !== 'en' && root.Intl.DisplayNames
+        ? new root.Intl.DisplayNames([root.EarthlingI18n.locale], { type: 'currency' }).of(code) : value;
+      return symbol && symbol !== code ? `${symbol} ${label}` : label;
     } catch (_) { return value; }
   }
   const clamp = (value, minimum, maximum) =>
@@ -86,11 +88,14 @@
     const placeFilterLabels = { countries: 'Countries', regions: 'Territories & regions', all: 'All places' };
     const emptyCard = document.getElementById('explorer-empty-card');
     const countryCard = document.getElementById('explorer-country-card');
+    const countryFacts = countryCard?.querySelector('.explorer-country-facts');
     const flag = document.getElementById('explorer-country-flag');
     const name = document.getElementById('explorer-country-name');
     const region = document.getElementById('explorer-country-region');
     const identityKicker = document.getElementById('explorer-country-kicker');
     const territoryStatus = document.getElementById('explorer-country-status');
+    const santaVisit = document.getElementById('explorer-santa-visit');
+    if (santaVisit) santaVisit.hidden = true;
     const capital = document.getElementById('explorer-country-capital');
     const population = document.getElementById('explorer-country-population');
     const languages = document.getElementById('explorer-country-languages');
@@ -185,6 +190,23 @@
     southPoleMarker.setAttribute('aria-hidden', 'true');
     southPoleMarker.hidden = true;
     globeFrame.appendChild(southPoleMarker);
+    const northPoleMarker = document.createElement('button');
+    northPoleMarker.id = 'explorer-north-pole-marker';
+    northPoleMarker.className = 'explorer-north-pole-marker';
+    northPoleMarker.type = 'button';
+    northPoleMarker.hidden = true;
+    northPoleMarker.setAttribute('aria-label', "North Pole, 90 degrees north. Open Santa's workshop");
+    northPoleMarker.setAttribute('aria-controls', 'explorer-country-card');
+    northPoleMarker.setAttribute('aria-expanded', 'false');
+    northPoleMarker.title = "Santa's workshop";
+    const poleSymbol = document.createElement('span');
+    poleSymbol.className = 'explorer-pole-symbol';
+    poleSymbol.setAttribute('aria-hidden', 'true');
+    northPoleMarker.appendChild(poleSymbol);
+    northPoleMarker.addEventListener('click', () => {
+      if (!huntActive && isPlaceAvailable(cardsById.get(2002))) selectCountry(2002, { source: 'pole' });
+    });
+    globeFrame.appendChild(northPoleMarker);
     const pointers = new Map();
     const prefersReducedMotion = root.matchMedia('(prefers-reduced-motion: reduce)');
     let geometryPromise = null;
@@ -283,6 +305,7 @@
         selectedCountryId = null;
         hideLandmarkMedia();
         countryCard.classList.add('hidden');
+        if (santaVisit) santaVisit.hidden = true;
         emptyCard.classList.remove('hidden');
       }
       huntSummary?.classList.add('hidden');
@@ -296,7 +319,7 @@
     }
 
     function focusActionFor(country) {
-      return country.kind === 'continent' ? 'Zoom to continent' : country.kind === 'territory' ? 'Zoom to territory' : 'Zoom to country';
+      return country.kind === 'pole' ? 'Zoom to North Pole' : country.kind === 'continent' ? 'Zoom to continent' : country.kind === 'territory' ? 'Zoom to territory' : 'Zoom to country';
     }
 
     function getCountryName(id) {
@@ -678,6 +701,12 @@
       southPoleMarker.hidden = huntActive || !isPlaceAvailable(cardsById.get(2001)) || !geometryById.has(2001) || !pole.visible || pole.visibility < 0.2;
       southPoleMarker.style.left = `${pole.x}px`;
       southPoleMarker.style.top = `${pole.y}px`;
+      const northPole = project(0, 90);
+      northPoleMarker.hidden = huntActive || !isPlaceAvailable(cardsById.get(2002)) || !geometryById.has(2002)
+        || !northPole.visible || northPole.visibility < 0.2 || northPole.y < 24 || northPole.y > size - 24;
+      northPoleMarker.style.left = `${northPole.x}px`;
+      northPoleMarker.style.top = `${northPole.y}px`;
+      northPoleMarker.setAttribute('aria-expanded', String(selectedCountryId === 2002 && !northPoleMarker.hidden));
       drawSmallCountryMarkers(context, false);
       drawAtmosphere(context);
       context.restore();
@@ -961,6 +990,8 @@
     // small-flag jump so mid-sized countries no longer slam to a deep zoom, and
     // it can ease back OUT when a large country is selected after a small one.
     function fitZoomForCountry(geometry) {
+      // A pole has no land outline to fit; retain the surrounding Arctic context.
+      if (cardsById.get(geometry.i)?.kind === 'pole') return 1.35;
       // The visible hemisphere spans ~90° from center to limb; aim for the
       // country's radius to occupy ~14% of the on-screen radius at zoom 1 so
       // its outline AND several neighboring countries stay in frame — the shape
@@ -987,7 +1018,7 @@
       const geometry = geometryById.get(country.id);
       if (!geometry) return;
       stopAnimation();
-      const targetLatitude = geometry.f ? -90 : clamp(geometry.y, -62, 66);
+      const targetLatitude = geometry.f ? geometry.y : clamp(geometry.y, -62, 66);
       // Frame the country by its actual extent rather than a binary size flag,
       // and allow easing back out (no Math.max ratchet) when switching from a
       // small country to a large one.
@@ -1303,6 +1334,12 @@
       if (!element || !country) return;
       element.replaceChildren();
       if (country.kind === 'continent') { element.textContent = '❄'; return; }
+      if (country.kind === 'pole') {
+        const symbol = document.createElement('span');
+        symbol.className = 'explorer-pole-symbol';
+        element.appendChild(symbol);
+        return;
+      }
       element.classList.remove('is-flag-code');
       if (!root.AssetFallbacks?.prepareImage) {
         renderFlagCodeInto(element, country);
@@ -1447,24 +1484,51 @@
       countryCard.classList.remove('hidden');
       const isTerritory = country.kind === 'territory';
       const isContinent = country.kind === 'continent';
+      const isPole = country.kind === 'pole';
+      const workshop = isPole ? country.workshop : null;
+      if (workshop) countryCard.setAttribute('tabindex', '0');
+      else countryCard.removeAttribute('tabindex');
+      if (countryFacts) countryFacts.hidden = isPole;
+      if (santaVisit) santaVisit.hidden = !workshop;
+      if (workshop) {
+        const workshopValues = {
+          'explorer-workshop-elves': '~' + workshop.estimatedElves.toLocaleString(root.EarthlingI18n?.language !== 'en' ? root.EarthlingI18n?.locale || 'en-US' : 'en-US'),
+          'explorer-workshop-salary': workshop.annualSalaryUsd.toLocaleString(root.EarthlingI18n?.language !== 'en' ? root.EarthlingI18n?.locale || 'en-US' : 'en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }),
+          'explorer-workshop-big-mac': workshop.bigMacPrice,
+          'explorer-workshop-coke': workshop.cocaColaPrice
+        };
+        for (const [id, value] of Object.entries(workshopValues)) {
+          const element = document.getElementById(id);
+          if (element) element.textContent = value;
+        }
+        const workshopFacts = document.getElementById('explorer-workshop-facts');
+        workshopFacts?.replaceChildren();
+        for (const text of workshop.funFacts) {
+          const item = document.createElement('li');
+          item.textContent = text;
+          workshopFacts?.appendChild(item);
+        }
+      }
       const focusLabel = focusCountryButton?.querySelector('span');
       if (focusLabel) focusLabel.textContent = focusActionFor(country);
       [capital, languages, currency, neighbors].forEach(value => {
-        if (value?.parentElement) value.parentElement.hidden = isContinent;
+        if (value?.parentElement) value.parentElement.hidden = isContinent || isPole;
       });
-      if (identityKicker) identityKicker.textContent = isContinent ? 'Continent selected' : isTerritory ? 'Territory selected' : 'Country selected';
+      if (area?.parentElement) area.parentElement.hidden = isPole;
+      if (population?.parentElement) population.parentElement.hidden = isPole;
+      if (identityKicker) identityKicker.textContent = isPole ? 'Geographic point selected' : isContinent ? 'Continent selected' : isTerritory ? 'Territory selected' : 'Country selected';
       if (territoryStatus) {
         const relationship = country.parentName ? ` · Connected to ${country.parentName}` : '';
-        territoryStatus.textContent = isContinent ? `${country.status} ${country.flagNote}` : isTerritory ? `${country.status}${relationship}. ${country.flagNote}${country.geometryNote ? ` ${country.geometryNote}` : ''}` : '';
-        territoryStatus.classList.toggle('hidden', !isTerritory && !isContinent);
+        territoryStatus.textContent = isContinent || isPole ? `${country.status} ${country.flagNote}` : isTerritory ? `${country.status}${relationship}. ${country.flagNote}${country.geometryNote ? ` ${country.geometryNote}` : ''}` : '';
+        territoryStatus.classList.toggle('hidden', !isTerritory && !isContinent && !isPole);
       }
       const detailsSummary = details?.querySelector('summary');
       if (detailsSummary) detailsSummary.textContent = 'See more';
       flag.replaceChildren();
-      flag.hidden = isContinent;
+      flag.hidden = isContinent || isPole;
       flag.classList.remove('is-flag-code');
       flag.setAttribute('aria-label', `${country.name} flag`);
-      if (isContinent) {
+      if (isContinent || isPole) {
         flag.removeAttribute('aria-label');
       } else if (root.AssetFallbacks?.prepareImage) {
         const flagImage = document.createElement('img');
@@ -1496,7 +1560,7 @@
       setDetailValue(landmark, country.landmarks?.[0]);
       setDetailValue(fact, country.fun_facts?.[0] || country.built_in_clue);
       hideLandmarkMedia();
-      pendingLandmarkCountry = options.landmarkMedia === false ? null : country;
+      pendingLandmarkCountry = options.landmarkMedia === false || isPole ? null : country;
       details.open = false;
     }
 
@@ -1898,7 +1962,7 @@
 
       searchMatches = explorerCards
         .filter(country => matchesPlaceFilter(country))
-        .filter(country => [country.name, ...(country.aliases || [])].some(name => name.toLocaleLowerCase('en').includes(query)))
+        .filter(country => [country.name, ...(country.aliases || [])].some(name => root.EarthlingCountryNames?.matches(name, query) ?? name.toLocaleLowerCase('en').includes(query)))
         .sort((first, second) => {
           const firstStarts = first.name.toLocaleLowerCase('en').startsWith(query) ? 0 : 1;
           const secondStarts = second.name.toLocaleLowerCase('en').startsWith(query) ? 0 : 1;
@@ -1920,7 +1984,7 @@
           option.className = 'explorer-search-option';
           option.setAttribute('role', 'option');
           option.setAttribute('aria-selected', 'false');
-          const resultType = country.kind === 'continent' ? 'Continent' : country.kind === 'territory'
+          const resultType = country.kind === 'pole' ? 'Geographic North Pole · Santa' : country.kind === 'continent' ? 'Continent' : country.kind === 'territory'
             ? `Territory · ${country.parentName || country.subregion}`
             : country.continent;
           const flag = document.createElement('span');

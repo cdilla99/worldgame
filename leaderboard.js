@@ -226,7 +226,7 @@
       rows.appendChild(tr);
     }
     function preview() {
-      byId('leaderboard-name-preview').textContent = nickname.value.trim() || 'Your nickname';
+      byId('leaderboard-name-preview').textContent = nickname.value.trim() || (root.EarthlingI18n?.text('Your nickname') || 'Your nickname');
     }
     async function refresh() {
       const version = ++requestVersion;

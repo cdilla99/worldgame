@@ -21,6 +21,7 @@
     const settingsTitle = settings?.querySelector('.game-setup-title');
     const playerMenu = document.getElementById('atlas-utility-menu');
     const appSettings = document.getElementById('app-settings');
+    const languagePicker = document.getElementById('header-language');
     const playerButton = playerMenu?.querySelector('summary');
     const playerPanel = document.getElementById('atlas-utility-panel');
     const playerBackdrop = document.getElementById('player-menu-backdrop');
@@ -227,6 +228,7 @@
         if (nav && nav.parentElement !== document.body) document.body.append(nav);
         if (playerMenu && playerMenu.parentElement !== document.body) document.body.append(playerMenu);
         if (appSettings && appSettings.parentElement !== document.body) document.body.append(appSettings);
+        if (languagePicker && languagePicker.parentElement !== document.body) document.body.append(languagePicker);
         const activeTab = activity === 'daily' ? 'btn-open-worldle'
           : ['hunt-explore', 'shapes-explore'].includes(activity) ? 'btn-mode-explore' : 'btn-mode-challenge';
         nav?.querySelectorAll('button').forEach(button => button.setAttribute('aria-pressed', String(button.id === activeTab)));
@@ -241,6 +243,7 @@
         if (nav && nav.parentElement !== header) header.insertBefore(nav, document.getElementById('btn-header-google'));
         if (playerMenu && playerMenu.parentElement !== header) header.append(playerMenu);
         if (appSettings && appSettings.parentElement !== header) header.append(appSettings);
+        if (languagePicker && languagePicker.parentElement !== header) header.append(languagePicker);
       }
       sync();
       syncKeyboard();
@@ -331,13 +334,18 @@
         toggle?.focus({ preventScroll: true });
       }
     });
-    root.addEventListener('geowars:explorer-country', event => {
+    function handlePlaceSelection() {
       if (phone.matches) closeSearch();
       panel?.classList.remove('is-dismissed');
       expandSheet(false);
       sync();
+      // The workshop is above the ordinary details toggle. Leaving its sheet
+      // collapsed clips both the content and the control needed to reveal it.
+      const santaVisit = document.getElementById('explorer-santa-visit');
+      if (phone.matches && santaVisit && !santaVisit.hidden) expandSheet(true);
       root.requestAnimationFrame(syncPeek);
-    });
+    }
+    root.addEventListener('geowars:explorer-country', handlePlaceSelection);
     phone.addEventListener('change', () => { syncLayout(); syncSurface(); });
     placeDetails?.addEventListener('toggle', () => {
       if (phone.matches && panel?.classList.contains('is-country-sheet') && expanded !== placeDetails.open) expandSheet(placeDetails.open);

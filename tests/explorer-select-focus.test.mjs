@@ -89,7 +89,7 @@ function createCanvasContext() {
   });
 }
 
-function createHarness({ includePlaces = false, geometryReady = false } = {}) {
+function createHarness({ includePlaces = false, geometryReady = false, northPole = false, reducedMotion = false } = {}) {
   const elements = new Map();
   const homeButtons = [];
   const getElement = id => {
@@ -132,6 +132,9 @@ function createHarness({ includePlaces = false, geometryReady = false } = {}) {
   const events = [];
   const audioCalls = [];
   const animationFrames = [];
+  const featureContext = { window: {} };
+  if (northPole) vm.runInNewContext(fs.readFileSync(new URL('../data/geographic-features.js', import.meta.url), 'utf8'), featureContext);
+  const poleCard = featureContext.window.GeoWarsExplorerFeatures?.find(place => place.id === 2002);
   const root = {
     document,
     ...(geometryReady ? { GeoWarsGlobeCountries: [{ i: country.id, c: 'XX', x: 0, y: 0, s: 0, p: [] }], GeoWarsGlobeTerritories: [] } : {}),
@@ -139,12 +142,13 @@ function createHarness({ includePlaces = false, geometryReady = false } = {}) {
       ...country, id: 1014, name: 'Greenland', kind: 'territory', capital: 'Nuuk',
       status: 'Self-governing territory', flagNote: 'Greenland flag', aliases: ['Kalaallit Nunaat']
     }] : [],
-    GeoWarsExplorerFeatures: includePlaces ? [{
+    GeoWarsExplorerFeatures: northPole ? [poleCard] : includePlaces ? [{
       ...country, id: 2001, name: 'Antarctica', kind: 'continent', capital: null,
       status: 'Continent', flagNote: 'No national flag'
     }] : [],
     performance: { now: () => 0 },
-    matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }),
+    ...(geometryReady && northPole ? { GeoWarsGlobeFeatures: [{ i: 2002, c: null, x: 0, y: 90, s: 1, m: 1, f: 1, p: [] }] } : {}),
+    matchMedia: query => ({ matches: reducedMotion && query === '(prefers-reduced-motion: reduce)', addEventListener() {}, removeEventListener() {} }),
     requestAnimationFrame: callback => { animationFrames.push(callback); return animationFrames.length; },
     cancelAnimationFrame() {},
     setTimeout: () => 0,
@@ -170,6 +174,7 @@ function createHarness({ includePlaces = false, geometryReady = false } = {}) {
     events,
     audioCalls,
     canvas: getElement('explorer-globe-canvas'),
+    northPoleMarker: getElement('explorer-globe-frame').children.find(child => child.id === 'explorer-north-pole-marker'),
     details: getElement('explorer-more-details'),
     viewDetailsButton: getElement('btn-explorer-view-details'),
     backToGlobeButton: getElement('btn-explorer-back-to-globe'),
@@ -180,6 +185,12 @@ function createHarness({ includePlaces = false, geometryReady = false } = {}) {
     placeSummary: getElement('explorer-place-summary'),
     live: getElement('explorer-live'),
     countryName: getElement('explorer-country-name'),
+    santaVisit: getElement('explorer-santa-visit'),
+    workshopElves: getElement('explorer-workshop-elves'),
+    workshopSalary: getElement('explorer-workshop-salary'),
+    workshopBigMac: getElement('explorer-workshop-big-mac'),
+    workshopCoke: getElement('explorer-workshop-coke'),
+    workshopFacts: getElement('explorer-workshop-facts'),
     countryCapital: getElement('explorer-country-capital'),
     focusButton: getElement('btn-explorer-focus-country'),
     countryCard: getElement('explorer-country-card'),
@@ -196,6 +207,47 @@ function modeEvents(events) {
 test('the country card markup includes a Zoom to country control', () => {
   assert.match(indexHtml, /id="btn-explorer-focus-country"/);
   assert.match(indexHtml, /Zoom to country/);
+});
+
+test('Santa marker and search select North Pole, focus reaches 90N, and country filters hide it', async () => {
+  const { explorer, northPoleMarker, searchInput, searchList, countryName, santaVisit,
+    workshopElves, workshopSalary, workshopBigMac, workshopCoke, workshopFacts, flushFrames } = createHarness({
+    geometryReady: true, northPole: true, reducedMotion: true
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  flushFrames();
+  assert.equal(northPoleMarker.hidden, false);
+  assert.match(northPoleMarker.getAttribute('aria-label'), /90 degrees north.*Santa/);
+  assert.equal(northPoleMarker.textContent, '');
+  assert.equal(northPoleMarker.children.some(child => child.tagName === 'IMG'), false);
+  assert.equal(santaVisit.hidden, true);
+  searchInput.value = 'Santa'; searchInput.dispatch('input');
+  assert.equal(searchList.children[0].children[1].textContent, 'North Pole');
+  northPoleMarker.click();
+  assert.equal(explorer.getState().selectedCountryId, 2002);
+  assert.equal(countryName.textContent, 'North Pole');
+  assert.equal(santaVisit.hidden, false);
+  assert.equal(workshopElves.textContent, '~12,000');
+  assert.equal(workshopSalary.textContent, '$999,999');
+  assert.equal(workshopBigMac.textContent, 'Free');
+  assert.equal(workshopCoke.textContent, 'Free');
+  assert.equal(workshopFacts.children.length, 4);
+  assert.equal(northPoleMarker.getAttribute('aria-expanded'), 'true');
+  explorer.focusSelectedCountry();
+  assert.equal(explorer.getState().latitude, 90);
+  assert.equal(explorer.getState().zoom, 1.35);
+  explorer.setPlaceFilter('countries');
+  assert.equal(northPoleMarker.hidden, true);
+  assert.equal(explorer.getState().selectedCountryId, null);
+  assert.equal(santaVisit.hidden, true);
+  explorer.selectCountry(42);
+  assert.equal(santaVisit.hidden, true, 'workshop figures do not appear on a country card');
+  explorer.setPlaceFilter('all');
+  assert.equal(northPoleMarker.hidden, false);
+  explorer.startHunt();
+  await new Promise(resolve => setImmediate(resolve));
+  flushFrames();
+  assert.equal(northPoleMarker.hidden, true);
 });
 
 test('ordinary wheel scrolling passes through the loaded globe while Ctrl+wheel zooms', async () => {

@@ -35,7 +35,7 @@ for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844
     await page.goto('/owner.html');
     await expect(page.getByRole('link',{name:'EARTHLING home',exact:true})).toBeVisible();
     expect(await page.locator('.owner-header .earthling-brand').evaluate(readBrand)).toEqual(appBrand);
-    await expect(page.getByRole('status')).toContainText('not authorized');
+    await expect(page.locator('#owner-status')).toContainText('not authorized');
     await expect(page.locator('#owner-report')).toBeHidden();
     await page.evaluate(() => { testOwner.authorized=true; dispatchEvent(new Event('geowars:auth-changed')); });
     await expect(page.locator('#owner-mfa')).toHaveCount(0);
@@ -160,7 +160,26 @@ test('owner Google sign-in uses the real identity facade and directly opens repo
             listener('SIGNED_IN',session);return {data:{session}};
           },mfa:{listFactors:async()=>({data:{totp:[]}})}
         },
-        rpc:async name=>({data:name==='analytics_owner_access'?true:name==='get_owner_analytics'?{days:7,page_loads:0,starts:0,completions:0,signups:0}:{learning:{},daily:{}}}),
+        rpc:async (name,args)=>({data:name==='analytics_owner_access'?true:name==='get_owner_analytics'?{
+          days:args.days,page_loads:0,starts:0,completions:0,signups:0,registered_players:1,
+          from:new Date(Date.parse('2026-11-28')-(args.days-1)*86400000).toISOString().slice(0,10),to:'2026-11-28',
+          daily:Array.from({length:args.days},(_,i)=>({
+            day:new Date(Date.parse('2026-11-28')-(args.days-1-i)*86400000).toISOString().slice(0,10),
+            page_loads:0,starts:0,completions:0,signups:0
+          }))
+        }:name==='get_owner_gameplay'?{
+          days:args.days,from:new Date(Date.parse('2026-11-28')-(args.days-1)*86400000).toISOString().slice(0,10),to:'2026-11-28',
+          players:{active:0,repeat_players:0,quiz_players:0,quiz_sessions:0},
+          quiz:{sessions:0,answers:0,correct:0,best_streak:0,modes:[],difficulties:[]},
+          online:{profiles_all_time:0,players:0,starts:0,submissions:0,eligible:0,modes:[],regions:[]},
+          daily:{players:0,attempts:0,completed:0,wins:0,winning_guesses:0,winning_results:0},
+          learning:{players:0,country_records:0,mastered_records:0,seen:0,correct:0}
+        }:name==='get_owner_players'?{
+          page_index:args.page_index,page_size:args.page_size,total:1,rows:[{
+            name:'Owner Fixture',email:'owner@example.test',nickname:'AtlasFox42',avatar:null,
+            joined_at:'2026-11-27T00:00:00Z',last_game_at:null,quiz_sessions:0,online_starts:0
+          }]
+        }:{learning:{},daily:{}}}),
         from:()=>{throw Error('No production database access in this fixture');}
       };
     }};
@@ -181,7 +200,22 @@ test('owner Google sign-in uses the real identity facade and directly opens repo
   await page.getByRole('button',{name:'Fixture Google sign-in'}).click();
   await expect(page.locator('#owner-report')).toBeVisible();
   await expect(page.locator('#owner-mfa')).toHaveCount(0);
-  await expect(page.getByRole('status')).toContainText('Updated');
+  await expect(page.locator('#owner-status')).toContainText('Updated');
+  await expect(page.locator('#owner-cards .card')).toHaveCount(6);
+  await expect(page.locator('#owner-charts svg')).toHaveCount(1);
+  await page.getByRole('button',{name:'Games started: 0. Show daily trend',exact:true}).click();
+  await expect(page.locator('#owner-charts h3')).toHaveText('Games started');
+  await expect(page.locator('#owner-daily-rows tr')).toHaveCount(7);
+  await expect(page.locator('#owner-account-report')).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Players',exact:true})).toBeVisible();
+  await expect(page.getByRole('heading',{name:'Gameplay',exact:true})).toBeVisible();
+  await expect(page.locator('#owner-player-directory')).toBeVisible();
+  await expect(page.locator('#owner-directory-rows')).toContainText('owner@example.test');
+  await page.locator('#owner-period').selectOption('1');
+  await expect(page.locator('#owner-daily-rows tr')).toHaveCount(1);
+  const download = page.waitForEvent('download');
+  await page.getByRole('button',{name:'Export CSV'}).click();
+  expect((await download).suggestedFilename()).toBe('earthling-activity-2026-11-28-to-2026-11-28.csv');
   expect(await page.evaluate(()=>GeoWarsDB.getPlayer().email)).toBe('owner@example.test');
   expect(await page.evaluate(()=>GeoWarsProfiles.active().cloudUserId)).toBe('11111111-1111-4111-8111-111111111111');
 });

@@ -20,10 +20,10 @@
     ['Timor-Leste', 'East Timor'],
     ['Eswatini', 'Swaziland']
   ].forEach(([name, ...alternatives]) => alternatives.forEach(alias => aliases.set(normalize(alias), normalize(name))));
-  function canonical(value) { const key = normalize(value); return aliases.get(key) || key; }
+  function canonical(value) { const key = normalize(root.EarthlingI18n?.canonicalName(value) || value); return aliases.get(key) || key; }
   root.EarthlingCountryNames = Object.freeze({
     normalize,
-    matches: (name, query) => Boolean(normalize(query)) && canonical(name).includes(canonical(query)),
+    matches: (name, query) => Boolean(normalize(query)) && (canonical(name).includes(canonical(query)) || Boolean(root.EarthlingI18n?.matches(name, query))),
     equals: (guess, name) => Boolean(normalize(guess)) && canonical(guess) === canonical(name)
   });
 })(window);

@@ -746,7 +746,7 @@ function spotlightShowcasedCountry() {
   const globeApi = window.GeoWars?.globe;
   if (!globeApi?.spotlight || globeApi.isShowcaseActive?.() === false) return;
   const current = countryCards.find(
-    country => country.name === $landingPreviewCountry?.textContent
+    country => country.name === (window.EarthlingI18n?.source($landingPreviewCountry) ?? $landingPreviewCountry?.textContent)
   );
   const coords = current && landingCountryCoords.get(current.id);
   if (coords) globeApi.spotlight(coords.longitude, coords.latitude);
@@ -766,7 +766,7 @@ function pickRandomLandingCard(previousId) {
 function showcaseNextLandingCountry() {
   if (landingShowcaseStopped) return;
   const previousId = countryCards.find(
-    country => country.name === $landingPreviewCountry?.textContent
+    country => country.name === (window.EarthlingI18n?.source($landingPreviewCountry) ?? $landingPreviewCountry?.textContent)
   )?.id;
   const next = pickRandomLandingCard(previousId);
   if (!next) return;
@@ -1846,7 +1846,7 @@ function setActiveSuggestion(index) {
 function selectAutocompleteSuggestion(index) {
   const name = autocompleteMatches[index];
   if (!name) return;
-  $answerInput.value = name;
+  $answerInput.value = window.EarthlingI18n?.countryName(name) || name;
   dismissAutocomplete();
   if (window.matchMedia?.('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches) {
     submitTypedAnswer();
@@ -1866,7 +1866,8 @@ function renderAutocomplete() {
   if (!autocompleteMatches.length) return;
 
   const options = document.createDocumentFragment();
-  autocompleteMatches.forEach((name, index) => {
+  autocompleteMatches.forEach((canonicalName, index) => {
+    const name = window.EarthlingI18n?.countryName(canonicalName) || canonicalName;
     const option = document.createElement('button');
     option.type = 'button';
     const matchStart = Math.max(0, name.toLowerCase().indexOf(query));
@@ -2403,12 +2404,15 @@ async function renderPlayerContext(identityOverride) {
   }
 
   if (renderVersion !== playerContextRenderVersion) return;
-  $playerContextName.textContent = ((identity.avatar || '🌍') + ' ') + (identity.displayName || 'Guest');
+  const guestName = window.EarthlingI18n?.text('Guest') || 'Guest';
+  const displayName = identity.claimed || identity.local ? identity.displayName : guestName;
+  $playerContextName.textContent = ((identity.avatar || '🌍') + ' ') + (displayName || guestName);
   const headerGoogle = document.getElementById('btn-header-google');
   const headerGoogleLabel = document.getElementById('header-google-label');
   if (headerGoogle && headerGoogleLabel) {
     headerGoogle.classList.toggle('is-signed-in', !!identity.claimed);
     headerGoogle.hidden = true;
+    headerGoogleLabel.setAttribute('translate', identity.claimed ? 'no' : 'yes');
     headerGoogleLabel.textContent = identity.claimed ? identity.displayName : 'Sign in';
     headerGoogle.setAttribute('aria-label', identity.claimed ? 'Manage player ' + identity.displayName : 'Sign in');
   }
@@ -2422,8 +2426,9 @@ async function renderPlayerContext(identityOverride) {
   const playerIdentity = playerMenuButton?.querySelector('.player-menu-identity');
   if (playerIdentity) {
     playerIdentity.hidden = !identity.claimed || window.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches;
-    playerMenuButton.querySelector('.player-menu-name').textContent = identity.displayName || 'Player';
+    playerMenuButton.querySelector('.player-menu-name').textContent = displayName || guestName;
     playerMenuButton.querySelector('.player-menu-status').textContent = identity.claimed ? 'Signed in' : 'On this device';
+    playerMenuButton.setAttribute('data-user-title', '');
     playerMenuButton.title = identity.displayName || 'Player';
   }
   const googleOptions = document.querySelector('.player-google-options');
@@ -2469,7 +2474,7 @@ function renderDevicePlayers() {
   if (!store || !list) return;
   list.replaceChildren();
   const active = store.active();
-  document.getElementById('chooser-current-name').textContent = active?.name || 'Guest';
+  document.getElementById('chooser-current-name').textContent = active?.name || (window.EarthlingI18n?.text('Guest') || 'Guest');
   document.getElementById('chooser-current-status').textContent = window.GeoWarsDB?.isClaimed() ? 'Signed in' : 'On this device';
   document.getElementById('keep-guest-progress-label')?.classList.toggle('hidden', !!active);
   const players = [{ id: 'guest', name: 'Guest', avatar: '🌍' }, ...store.list()];

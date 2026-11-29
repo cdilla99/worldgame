@@ -2522,6 +2522,46 @@
 .explorer-pole-marker { position: absolute; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 3px; transform: translate(-50%, -4px); pointer-events: none; color: #f1eee5; font: 600 11px/1.3 Inter, system-ui, sans-serif; text-shadow: 0 1px 3px #101a18, 0 0 4px #101a18; white-space: nowrap; }
 .explorer-pole-marker::before { content: ''; width: 8px; height: 8px; border: 2px solid #101a18; border-radius: 50%; background: #f4c542; }
 .explorer-pole-marker[hidden] { display: none; }
+.explorer-globe-frame > .explorer-north-pole-marker { position: absolute; z-index: 3; display: grid; place-items: center; width: 44px; height: 44px; min-height: 44px; padding: 0; border: 1px solid transparent; border-radius: 50%; background: transparent; transform: translate(-50%, -50%); cursor: pointer; touch-action: manipulation; }
+.explorer-pole-symbol { position: relative; display: inline-block; width: 8px; height: 22px; opacity: .8; filter: drop-shadow(0 1px 1px #071a1866); pointer-events: none; }
+.explorer-pole-symbol::before { content: ''; position: absolute; width: 5px; height: 19px; bottom: 0; left: 1px; border-radius: 2px; background: repeating-linear-gradient(-35deg, #e9e5dc 0 4px, #b75452 4px 8px); }
+.explorer-pole-symbol::after { content: ''; position: absolute; top: 0; left: 0; width: 7px; height: 7px; border-radius: 50%; background: #e9e5dc; }
+.explorer-north-pole-marker:is(:hover, :focus-visible) .explorer-pole-symbol { opacity: 1; }
+.explorer-globe-frame > .explorer-north-pole-marker:hover { background: #f4c5421a; border-color: #f4c54266; }
+.explorer-globe-frame > .explorer-north-pole-marker:focus-visible { outline: 3px solid #f4c542; outline-offset: 3px; }
+.explorer-globe-frame > .explorer-north-pole-marker[hidden] { display: none; }
+.explorer-santa-visit { display: grid; gap: 16px; margin: 12px 0; padding: 16px; border: 1px solid var(--color-border, #4e6d5d); border-radius: 12px; background: var(--color-surface-raised, #294b3d); }
+.explorer-santa-visit[hidden] { display: none; }
+.explorer-santa-visit header { display: grid; gap: 4px; }
+.explorer-santa-visit h3, .explorer-santa-visit h4 { margin: 0; color: var(--color-text, #f1eee5); font: 600 .875rem/1.5 var(--font-body, sans-serif); }
+.explorer-santa-visit header > span { color: var(--color-muted, #b7d2c5); font: 400 .75rem/1.5 var(--font-body, sans-serif); }
+.explorer-santa-photo { margin: 0; min-width: 0; }
+.explorer-santa-photo img { display: block; width: 100%; height: auto; max-height: 180px; aspect-ratio: 16 / 9; object-fit: cover; object-position: center 38%; border-radius: 8px; }
+.explorer-santa-photo figcaption { display: grid; gap: 4px; margin-top: 8px; font: 400 .75rem/1.5 var(--font-body, sans-serif); }
+.explorer-santa-photo a { color: inherit; text-underline-offset: 3px; }
+.explorer-santa-photo small { color: var(--color-muted, #b7d2c5); font-size: .6875rem; }
+.explorer-workshop-values { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; margin: 0; }
+.explorer-workshop-values dt { color: var(--color-muted, #b7d2c5); font: 400 .75rem/1.5 var(--font-body, sans-serif); }
+.explorer-workshop-values dd { margin: 4px 0 0; color: var(--color-text, #f1eee5); font: 600 1rem/1.4 var(--font-body, sans-serif); overflow-wrap: anywhere; }
+.explorer-workshop-facts { margin: -8px 0 0; padding-left: 18px; color: var(--color-text, #f1eee5); font: 400 .8125rem/1.6 var(--font-body, sans-serif); }
+.explorer-workshop-facts li + li { margin-top: 6px; }
+/* Only the tall workshop card needs a bounded desktop scroll area. Phones
+   use their existing expanded sheet as the single scroll container. */
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) { max-height: max(160px, calc(100dvh - 180px)); overflow-y: auto; overscroll-behavior-y: contain; touch-action: pan-y; scrollbar-gutter: stable; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) > * { flex-shrink: 0; }
+/* The pole has no flag/capital column. Let its description read as a paragraph
+   rather than inheriting the compact territory badge and phone identity grid. */
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) { gap: 16px; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) > .explorer-country-identity { grid-template-columns: minmax(0, 1fr); align-items: start; gap: 0; padding: 0; border: 0; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) .explorer-country-identity > div { min-width: 0; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) #explorer-country-name { padding-right: 36px; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) #explorer-country-status { display: block; width: auto; max-width: none; margin: 10px 0 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: var(--color-muted); font: 400 .875rem/1.5 var(--font-body); overflow-wrap: break-word; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) :is(.country-peek-meta, .country-sheet-peek) { display: none; }
+#explorer-country-card > #explorer-santa-visit:not([hidden]) { min-width: 0; margin: 0; gap: 16px; }
+#explorer-santa-visit .explorer-santa-photo img { width: 100%; height: auto; max-height: 200px; aspect-ratio: 16 / 9; object-fit: cover; }
+body.mobile-exploring .is-country-sheet #explorer-country-card:has(> #explorer-santa-visit:not([hidden])) { max-height: none; overflow: visible; scrollbar-gutter: auto; }
+#explorer-country-card:has(> #explorer-santa-visit:not([hidden])) > .explorer-country-facts[hidden] { display: none; }
+.explorer-country-facts[hidden] { display: none; }
 #explorer-country-flag[hidden] { display: none; }
 .explorer-country-identity:has(#explorer-country-flag[hidden]) { grid-template-columns: minmax(0, 1fr); }
 .explorer-country-facts > div[hidden], .explorer-more-facts > div[hidden] { display: none; }

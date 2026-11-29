@@ -9,7 +9,7 @@
   <link rel="icon" href="/assets/earthling-icon.svg?v=20261124-atlas1" type="image/svg+xml">
   <link rel="stylesheet" href="/theme.css">
   <link rel="stylesheet" href="/retro-theme.css">
-  <link rel="stylesheet" href="/owner.css">
+  <link rel="stylesheet" href="/owner.css?v=20261128-dashboard4">
   <link rel="stylesheet" href="/color-separation.css?v=20261120-surfaces1">
 </head>
 <body class="activity-navigation owner-page">
@@ -18,26 +18,104 @@
       <a href="/" class="brand" aria-label="EARTHLING home">
         <span class="earthling-brand"><svg class="earthling-globe-mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg?v=20261124-atlas1#icon-earthling"/></svg><span>earthling</span></span>
       </a>
-      <span class="badge">Owner dashboard</span>
+      <div class="owner-header-actions"><span class="badge">Owner dashboard</span><button id="owner-signout" type="button" hidden>Sign out</button></div>
     </header>
-    <h1>Game activity</h1>
-    <p id="owner-status" role="status" aria-live="polite">Checking access…</p>
+    <div class="owner-heading"><h1>Overview</h1><p id="owner-status" role="status" aria-live="polite">Checking access…</p></div>
     <section id="owner-login" hidden aria-labelledby="login-title">
       <h2 id="login-title">Sign in</h2>
       <p>Continue with your authorized Google account.</p>
       <div id="owner-google-button" aria-label="Google sign-in"></div>
       <button id="owner-google-retry" type="button">Retry Google sign-in</button>
     </section>
+    <div id="owner-tools" class="report-controls" hidden>
+      <div class="period-control"><label for="owner-period">Period · UTC</label><select id="owner-period"><option value="1">Today</option><option value="7" selected>Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select></div>
+      <div class="report-actions"><button id="owner-refresh" class="secondary-button" type="button">Refresh</button><button id="owner-export" class="secondary-button" type="button" disabled>Export CSV</button></div>
+    </div>
     <section id="owner-report" hidden aria-label="Activity report">
-      <div class="report-controls"><label for="owner-period">Period · UTC</label><select id="owner-period"><option value="7">Last 7 days</option><option value="30">Last 30 days</option><option value="90">Last 90 days</option></select><button id="owner-refresh" type="button">Refresh</button></div>
-      <div id="owner-cards" class="cards"></div>
-      <p class="note">Totals count actions, not unique people. Reloads and repeat games count again. Usage counts start with this release; signups use existing account records.</p>
+      <p id="owner-range" class="report-range"></p>
+      <div id="owner-cards" class="cards" role="group" aria-label="Summary metrics and chart selection"></div>
+      <p class="note summary-note">Usage totals count actions, not unique people.</p>
+      <section class="daily-section" aria-labelledby="daily-title">
+        <div class="section-heading"><h2 id="daily-title">Daily activity</h2><span class="section-meta">UTC dates</span></div>
+        <p id="owner-trends-unavailable" class="empty-message" hidden>Daily trends are unavailable. Summary totals are shown above.</p>
+        <div id="owner-charts" class="chart-grid" aria-live="polite" aria-atomic="true"></div>
+        <p id="owner-empty" class="empty-message" hidden>No activity recorded in this period.</p>
+        <details id="owner-daily-details" class="daily-details" hidden>
+          <summary>View daily totals</summary>
+          <div class="table-scroll" role="region" aria-label="Daily activity totals" tabindex="0">
+            <table><caption class="visually-hidden">Daily activity by UTC date</caption><thead><tr><th scope="col">Date · UTC</th><th scope="col">Page loads</th><th scope="col">Games started</th><th scope="col">Games completed</th><th scope="col">Verified signups</th></tr></thead><tbody id="owner-daily-rows"></tbody></table>
+          </div>
+        </details>
+      </section>
+      <p id="owner-gameplay-unavailable" class="empty-message" hidden>Player and gameplay reports are unavailable. Refresh to retry.</p>
+      <div id="owner-account-report" hidden>
+        <section class="account-section" aria-labelledby="players-title">
+          <div class="section-heading"><h2 id="players-title">Players</h2><span class="section-meta">Selected UTC period</span></div>
+          <p class="note section-note">Verified accounts with saved quiz sessions or recorded online runs. Guests and unsynced play are excluded.</p>
+          <dl id="owner-players-cards" class="detail-metrics"></dl>
+          <a class="directory-jump" href="#owner-player-directory">View player directory</a>
+        </section>
+        <section class="account-section" aria-labelledby="gameplay-title">
+          <div class="section-heading"><h2 id="gameplay-title">Gameplay</h2><span class="section-meta">Synced account records</span></div>
+          <section class="report-panel" aria-labelledby="quiz-title">
+            <h3 id="quiz-title">Quiz results</h3>
+            <p class="note section-note">Selected period by upload date. Legacy aggregate imports are excluded.</p>
+            <dl id="owner-quiz-summary" class="detail-metrics"></dl>
+            <div id="owner-quiz-results"></div>
+          </section>
+          <div class="report-grid">
+            <section class="report-panel" aria-labelledby="difficulty-title"><h3 id="difficulty-title">Quiz difficulties</h3><div id="owner-difficulties"></div></section>
+            <section class="report-panel" aria-labelledby="regions-title"><h3 id="regions-title">Selected game regions</h3><p class="note section-note">Online run starts in the selected period. These are game choices, not visitor locations.</p><div id="owner-regions"></div></section>
+          </div>
+          <section class="report-panel" aria-labelledby="online-title">
+            <h3 id="online-title">Online runs &amp; leaderboard</h3>
+            <p class="note section-note">Runs started in the selected period, including unfinished runs. Timed quizzes can also appear in quiz history; these totals are separate.</p>
+            <dl id="owner-online-summary" class="detail-metrics"></dl>
+            <div id="owner-online-modes"></div>
+          </section>
+          <div class="report-grid">
+            <section class="report-panel" aria-labelledby="daily-gameplay-title">
+              <h3 id="daily-gameplay-title">Daily challenge</h3><p class="note section-note">Selected puzzle dates from synced saves. Win rate uses completed puzzles; average guesses uses wins.</p>
+              <dl id="owner-daily-summary" class="detail-metrics"></dl>
+            </section>
+            <section class="report-panel" aria-labelledby="learning-title">
+              <h3 id="learning-title">Learning progress</h3><p class="note section-note">All-time current synced progress. Each country record belongs to one player.</p>
+              <dl id="owner-learning-summary" class="detail-metrics"></dl>
+            </section>
+          </div>
+        </section>
+      </div>
+      <details class="report-notes">
+        <summary>About these numbers</summary>
+        <p class="note">Reloads and repeat games count again. Completion rate divides completed games by starts in this period; games can span dates, so this ratio can exceed 100%. Registered players are current verified accounts, including those created before this period.</p>
+        <p id="owner-coverage" class="note" hidden>Charts show stored counts. Activity from before usage measurement began cannot be reconstructed.</p>
+        <p class="note">Unique visitors, live visitors, device breakdowns, and traffic sources are not measured.</p>
+        <p class="note">Active game players count each account once across quiz uploads and online run starts. Played on 2+ dates means two distinct UTC dates with those records. Offline quiz uploads use the date received, not the original play date. Daily activity and learning-only activity are not included in these player counts.</p>
+        <p class="note">Leaderboard profiles are current totals across all time. Rank-eligible results use the eligibility flag saved with a submitted run; current public board visibility can differ. Scores are shown separately by game mode.</p>
+      </details>
     </section>
-    <button id="owner-signout" type="button" hidden>Sign out</button>
+    <section id="owner-player-directory" class="account-section" aria-labelledby="directory-title" hidden>
+      <div class="section-heading"><h2 id="directory-title">Player directory</h2><span class="section-meta">Verified accounts · All time</span></div>
+      <p class="note section-note">Owner access only. Joined dates show account verification. Game activity covers quiz uploads and online runs; their counts are separate.</p>
+      <form id="owner-player-search-form" class="directory-search" role="search" aria-label="Find a player">
+        <label class="visually-hidden" for="owner-player-search">Search players by name, email, or leaderboard alias</label>
+        <input id="owner-player-search" type="search" maxlength="120" autocomplete="off" placeholder="Name, email, or leaderboard alias">
+        <button id="owner-player-search-button" type="submit" class="secondary-button">Search</button>
+        <button id="owner-player-reset" type="button" class="secondary-button">Clear</button>
+      </form>
+      <p id="owner-directory-status" class="directory-status" role="status" aria-live="polite"></p>
+      <div id="owner-directory-rows"></div>
+      <div class="directory-pagination" role="group" aria-label="Player directory pages">
+        <button id="owner-players-prev" type="button" class="secondary-button" disabled>Previous</button>
+        <span id="owner-players-page" class="section-meta"></span>
+        <button id="owner-players-next" type="button" class="secondary-button" disabled>Next</button>
+      </div>
+    </section>
   </main>
   <script src="/player-profiles.js"></script>
   <script src="/supabase-client.js"></script>
   <script src="/google-signin.js"></script>
-  <script src="/owner.js"></script>
+  <script src="/owner-report.js?v=20261128-dashboard4"></script>
+  <script src="/owner.js?v=20261128-dashboard4"></script>
 </body>
 </html>

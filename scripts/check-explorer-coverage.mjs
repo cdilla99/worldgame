@@ -20,4 +20,4 @@ assertMapSourceCoverage(mapSource.features, countries, territories);
 assertGeometryCoverage(countries, countryGeometry);
 assertGeometryCoverage(territories, territoryGeometry);
 assertGeometryCoverage(features, featureGeometry);
-console.log(`Explorer coverage: ${coveragePolicy.isoAlpha2.split(' ').length} ISO areas, ${countries.length} quiz countries, ${territories.length} Explorer territories, ${features.length} continent; ${territoryGeometry.filter(record => record.m).length} documented point markers; ${Object.keys(coveragePolicy.mapUnitExclusions).length} documented map-unit exclusions.`);
+console.log(`Explorer coverage: ${coveragePolicy.isoAlpha2.split(' ').length} ISO areas, ${countries.length} quiz countries, ${territories.length} Explorer territories, ${features.length} geographic features; ${territoryGeometry.filter(record => record.m).length} documented territory point markers; ${Object.keys(coveragePolicy.mapUnitExclusions).length} documented map-unit exclusions.`);
