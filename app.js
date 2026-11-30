@@ -1653,6 +1653,12 @@ function nextRound() {
       return;
     }
     state.deck = shuffle(filterDeck(state.level));
+    // A new pass may start after the eligible pool is exhausted. Avoid serving
+    // the final country of the previous pass again immediately.
+    const last = state.deck.length - 1;
+    if (last > 0 && state.deck[last].id === state.currentCard?.id) {
+      [state.deck[0], state.deck[last]] = [state.deck[last], state.deck[0]];
+    }
   }
 
   // Resume timer in Sprint mode (was paused during feedback)
@@ -1660,9 +1666,15 @@ function nextRound() {
     resumeTimer();
   }
 
-  state.currentCard = state.level === 'adaptive' && !state.finiteDeck && learningProgress?.selectAdaptiveCountry
-    ? learningProgress.selectAdaptiveCountry(filterDeck(state.level), state.currentCard?.id)
-    : state.deck.pop();
+  if (state.level === 'adaptive' && !state.finiteDeck && learningProgress?.selectAdaptiveCountry) {
+    // Auto still weights difficulty and learning history, but only among the
+    // countries left in this pass. Previously it sampled the full pool forever.
+    const next = learningProgress.selectAdaptiveCountry(state.deck, state.currentCard?.id);
+    state.currentCard = next;
+    state.deck.splice(state.deck.findIndex(card => card.id === next.id), 1);
+  } else {
+    state.currentCard = state.deck.pop();
+  }
   state.flagRevealed = false;
   state.regionRevealed = false;
   state.answered = false;

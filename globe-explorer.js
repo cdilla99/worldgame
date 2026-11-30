@@ -318,6 +318,7 @@
     let huntGuesses = 0;
     let huntTargetId = null;
     let lastHuntTargetId = null;
+    let huntDeck = [];
     let huntDeadline = 0;
     let huntPausedAt = 0;
     let huntInterval = 0;
@@ -1799,10 +1800,13 @@
         ? root.GeoWarsDifficulty.buildLevelDeck(options.level, cards, options.continent)
         : cards;
       const pool = filtered.length ? filtered : cards;
-      const candidates = pool.filter(country => country.id !== lastHuntTargetId);
+      if (!huntDeck.length) huntDeck = pool.slice();
+      const unasked = huntDeck.filter(country => country.id !== lastHuntTargetId);
+      const candidates = unasked.length ? unasked : huntDeck;
       const next = options?.level === 'adaptive' && root.GeoWarsLearning?.selectAdaptiveCountry
-        ? root.GeoWarsLearning.selectAdaptiveCountry(pool, lastHuntTargetId)
-        : candidates[Math.floor(Math.random() * candidates.length)] || pool[0];
+        ? root.GeoWarsLearning.selectAdaptiveCountry(candidates, lastHuntTargetId)
+        : candidates[Math.floor(Math.random() * candidates.length)];
+      huntDeck.splice(huntDeck.findIndex(country => country.id === next.id), 1);
       huntTargetId = next.id;
       lastHuntTargetId = next.id;
       selectedCountryId = null;
@@ -1851,6 +1855,7 @@
       huntGuesses = 0;
       huntTargetId = null;
       lastHuntTargetId = null;
+      huntDeck = [];
       selectedCountryId = null;
       hoveredCountryId = null;
       dismissSearch();
