@@ -44,10 +44,9 @@
     if (!headerIcon) {
       headerIcon = document.createElement('span'); headerIcon.className = 'player-chosen-icon'; headerIcon.setAttribute('aria-hidden', 'true');
       account.querySelector('summary').insertBefore(headerIcon, account.querySelector('.player-avatar'));
-      account.querySelector('.player-avatar').hidden = true;
     }
     headerIcon.hidden = !signedIn;
-    account.querySelector('.player-avatar').hidden = signedIn;
+    account.querySelector('.player-avatar').toggleAttribute('hidden', signedIn);
     if (headerIcon.textContent !== icon) headerIcon.textContent = icon;
   }
   function feedback(message) { status.hidden = !message; status.textContent = message; }

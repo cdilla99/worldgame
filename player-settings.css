@@ -22,7 +22,7 @@ body.activity-navigation .settings-panel #explorer-place-options .explorer-place
 #player-icon-options button { min-width: 0; min-height: 44px; padding: 4px; border: 2px solid transparent; border-radius: 10px; background: transparent; font-size: 25px; }
 #player-icon-options button[aria-pressed='true'] { border-color: var(--color-focus); background: var(--color-surface-raised); }
 #player-icon-status { font-size: .8rem; color: var(--color-muted); }
-.player-chosen-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 22px; line-height: 1; }
+body.activity-navigation .atlas-utility-menu > summary > .player-chosen-icon { display: inline-flex; align-items: center; justify-content: center; flex: none; font-size: 22px; line-height: 1; }
 .player-avatar[hidden] { display: none !important; }
 .leaderboard-player-icon { font-size: 23px; line-height: 1.3; margin-right: 6px; }
 .app-settings :is(summary,button):focus-visible, #player-icon-picker :is(summary,button):focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
