@@ -789,8 +789,8 @@ Check your email for a confirmation link!|¡Revisa tu correo para encontrar el e
 Connect to the internet to load the leaderboard.|Conéctate a internet para cargar la clasificación.
 Sign in to join the leaderboard.|Inicia sesión para participar en la clasificación.
 Player changed. Reopen the leaderboard.|El jugador cambió. Vuelve a abrir la clasificación.
-Account changed. Reopen Santa’s Scroll.|La cuenta cambió. Vuelve a abrir el pergamino de Papá Noel.
-Could not connect to Santa's Scroll. Please retry.|No se pudo conectar con el pergamino de Papá Noel. Inténtalo de nuevo.
+Account changed. Reopen Santa’s Nice List.|La cuenta cambió. Vuelve a abrir la lista de niños buenos de Papá Noel.
+Could not connect to Santa's Nice List. Please retry.|No se pudo conectar con la lista de niños buenos de Papá Noel. Inténtalo de nuevo.
 Analytics service unavailable.|Servicio de estadísticas no disponible.
 Analytics service unavailable. Please retry.|Servicio de estadísticas no disponible. Inténtalo de nuevo.
 Sign-in service unavailable.|Servicio de acceso no disponible.
@@ -928,14 +928,14 @@ Close Santa introduction|Cerrar la presentación de Papá Noel
 Saving your choice…|Guardando tu elección…
 Could not save your choice. Please retry.|No se pudo guardar tu elección. Inténtalo de nuevo.
 Your choice to hide the Santa sign-in introduction is saved privately to your account. This tab also remembers when it has shown the introduction during your current sign-in.|Tu elección de ocultar la presentación de Papá Noel al iniciar sesión se guarda de forma privada en tu cuenta. Esta pestaña también recuerda si ya ha mostrado la presentación durante tu inicio de sesión actual.
-Santa's Scroll|El pergamino de Papá Noel
-Open Santa's Scroll|Abrir el pergamino de Papá Noel
+Santa's Nice List|La lista de niños buenos de Papá Noel
+Open Santa's Nice List|Abrir la lista de niños buenos de Papá Noel
 The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories, Santa's workshop is here.|El Polo Norte geográfico está a 90°N, en el océano Ártico. En los cuentos de Navidad, aquí está el taller de Papá Noel.
 Tell Santa the names of your kids|Dile a Papá Noel cómo se llaman tus hijos
 Sign in to save names to your account.|Inicia sesión para guardar nombres en tu cuenta.
 First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.|Solo nombres de pila o apodos. Hasta 12 nombres, visibles para quienes usen tu cuenta con la sesión iniciada.
-Names for Santa's Scroll|Nombres para el pergamino de Papá Noel
-Names on Santa's Scroll|Nombres en el pergamino de Papá Noel
+Names for Santa's Nice List|Nombres para la lista de niños buenos de Papá Noel
+Names on Santa's Nice List|Nombres en la lista de niños buenos de Papá Noel
 First name or nickname|Nombre de pila o apodo
 Add name|Añadir nombre
 Save names|Guardar nombres
@@ -950,7 +950,7 @@ Use first names or nicknames without special symbols.|Usa nombres de pila o apod
 Each name must be between 1 and 40 characters.|Cada nombre debe tener entre 1 y 40 caracteres.
 Each name only needs to be added once.|Solo es necesario añadir cada nombre una vez.
 Updated December 1, 2026|Actualizado el 1 de diciembre de 2026
-Santa's Scroll optionally saves first names or nicknames privately to your account in Supabase. They appear at the North Pole for anyone using your signed-in account. Other accounts cannot see them. You can edit or remove them in the player account menu. The surrounding names are fictional entries drawn from popular first names, not other players' records.|El pergamino de Papá Noel permite guardar nombres de pila o apodos de forma privada en tu cuenta de Supabase. Aparecen en el Polo Norte para quienes usen tu cuenta con la sesión iniciada. Otras cuentas no pueden verlos. Puedes editarlos o quitarlos en el menú de la cuenta del jugador. Los nombres que los rodean son entradas ficticias tomadas de nombres populares, no de los datos de otros jugadores.
+Santa's Nice List optionally saves first names or nicknames privately to your account in Supabase. They appear at the North Pole for anyone using your signed-in account. Other accounts cannot see them. You can edit or remove them in the player account menu. The surrounding names are fictional entries drawn from popular first names, not other players' records.|La lista de niños buenos de Papá Noel permite guardar nombres de pila o apodos de forma privada en tu cuenta de Supabase. Aparecen en el Polo Norte para quienes usen tu cuenta con la sesión iniciada. Otras cuentas no pueden verlos. Puedes editarlos o quitarlos en el menú de la cuenta del jugador. Los nombres que los rodean son entradas ficticias tomadas de nombres populares, no de los datos de otros jugadores.
 Settings|Ajustes
 Language|Idioma
 Changing language returns you home.|Cambiar de idioma te lleva al inicio.

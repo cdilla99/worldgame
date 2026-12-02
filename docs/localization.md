@@ -41,7 +41,7 @@ No production deployment is performed by these changes.
 
 New or edited components register their source boundaries in
 `scripts/translation-components.json`: HTML element IDs, JavaScript files that
-produce UI messages, and text fields in data records. Santa's Scroll is the first
+produce UI messages, and text fields in data records. Santa's Nice List is the first
 registered component; this does not establish full coverage for older screens.
 The check reads live source text, rather than a second manually maintained list of
 phrases. New labels, validation errors, accessibility attributes, and registered
@@ -61,7 +61,7 @@ messages from other modules must be registered or covered by a focused test.
 Unregistered components and arbitrary computed copy are not a full-app coverage claim.
 
 After browser testing is authorized, `npm run test:e2e:translations` builds and
-checks Santa's Scroll, legacy territory details and owner reports in Canadian French and Spanish at 320×568, 844×390, and
+checks Santa's Nice List, legacy territory details and owner reports in Canadian French and Spanish at 320×568, 844×390, and
 1440×900. It verifies labels, accessibility text, duplicate-name validation,
 failed saves, failed loads and retry, facts, the reveal, unchanged personal names,
 and horizontal overflow. Visible registered English fallback text fails the check.

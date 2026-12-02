@@ -611,10 +611,10 @@
       var owner = currentUser.id;
       var selected = profiles()?.active()?.id;
       var result = await supabase.rpc(method, args || {});
-      if (owner !== currentUser?.id || selected !== profiles()?.active()?.id || !isClaimed()) return { error: 'Account changed. Reopen Santa’s Scroll.' };
-      if (result.error) return { error: "Could not connect to Santa's Scroll. Please retry." };
+      if (owner !== currentUser?.id || selected !== profiles()?.active()?.id || !isClaimed()) return { error: 'Account changed. Reopen Santa’s Nice List.' };
+      if (result.error) return { error: "Could not connect to Santa's Nice List. Please retry." };
       return { data: result.data };
-    } catch (_) { return { error: "Could not connect to Santa's Scroll. Please retry." }; }
+    } catch (_) { return { error: "Could not connect to Santa's Nice List. Please retry." }; }
   }
 
   // The owner RPC authorizes each read in Postgres; browser checks grant no access.

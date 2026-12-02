@@ -16,7 +16,7 @@ test('registered components cover live HTML, dynamic messages, accessibility tex
     assert.deepEqual(coverageErrors(messages, catalogs, component.unchanged), []);
     if (name !== 'santa-scroll') continue;
     const strings = texts(messages);
-    for (const phrase of ["Open Santa's Scroll", 'Names on Santa\'s Scroll', 'First name or nickname', 'Use up to 12 names.', 'Could not save names. Please retry.']) assert.ok(strings.includes(phrase), phrase);
+    for (const phrase of ["Open Santa's Nice List", 'Names on Santa\'s Nice List', 'First name or nickname', 'Use up to 12 names.', 'Could not save names. Please retry.']) assert.ok(strings.includes(phrase), phrase);
     assert.ok(strings.some(phrase => phrase.includes('St. Nicholas')));
     assert.equal(strings.includes('Oliver'), false, 'names are data, not translation messages');
   }
@@ -26,7 +26,7 @@ test('a missing translation fails even when the other language and the rest of t
   const messages = collectComponent(root, components['santa-scroll']);
   const catalogs = loadCatalogs(root);
   catalogs.fr = { ...catalogs.fr };
-  delete catalogs.fr["Open Santa's Scroll"];
+  delete catalogs.fr["Open Santa's Nice List"];
   const errors = coverageErrors(messages, catalogs, components['santa-scroll'].unchanged);
   assert.equal(errors.length, 1);
   assert.match(errors[0], /index.html:\d+: fr translation missing.*Open Santa/);

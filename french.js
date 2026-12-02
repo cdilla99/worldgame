@@ -628,8 +628,8 @@ Check your email for a confirmation link!|Consultez vos courriels pour trouver l
 Connect to the internet to load the leaderboard.|Connectez-vous à Internet pour charger le classement.
 Sign in to join the leaderboard.|Connectez-vous pour participer au classement.
 Player changed. Reopen the leaderboard.|Le joueur a changé. Rouvrez le classement.
-Account changed. Reopen Santa’s Scroll.|Le compte a changé. Rouvrez le parchemin du père Noël.
-Could not connect to Santa's Scroll. Please retry.|Impossible d’accéder au parchemin du père Noël. Réessayez.
+Account changed. Reopen Santa’s Nice List.|Le compte a changé. Rouvrez la liste des enfants sages du père Noël.
+Could not connect to Santa's Nice List. Please retry.|Impossible d’accéder à la liste des enfants sages du père Noël. Réessayez.
 Analytics service unavailable.|Service de statistiques indisponible.
 Analytics service unavailable. Please retry.|Service de statistiques indisponible. Réessayez.
 Sign-in service unavailable.|Service de connexion indisponible.
@@ -768,13 +768,13 @@ Close Santa introduction|Fermer la présentation du père Noël
 Saving your choice…|Enregistrement de votre choix…
 Could not save your choice. Please retry.|Impossible d’enregistrer votre choix. Réessayez.
 Your choice to hide the Santa sign-in introduction is saved privately to your account. This tab also remembers when it has shown the introduction during your current sign-in.|Votre choix de masquer la présentation du père Noël après la connexion est enregistré de façon privée dans votre compte. Cet onglet mémorise aussi si la présentation a déjà été affichée pendant votre connexion actuelle.
-Santa's Scroll|Le parchemin du père Noël
-Open Santa's Scroll|Ouvrir le parchemin du père Noël
+Santa's Nice List|La liste des enfants sages du père Noël
+Open Santa's Nice List|Ouvrir la liste des enfants sages du père Noël
 Tell Santa the names of your kids|Dites au père Noël comment s’appellent vos enfants
 Sign in to save names to your account.|Connectez-vous pour enregistrer des prénoms dans votre compte.
 First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.|Prénoms ou surnoms seulement. Jusqu’à 12 noms, visibles par toute personne utilisant votre compte connecté.
-Names for Santa's Scroll|Prénoms pour le parchemin du père Noël
-Names on Santa's Scroll|Prénoms sur le parchemin du père Noël
+Names for Santa's Nice List|Prénoms pour la liste des enfants sages du père Noël
+Names on Santa's Nice List|Prénoms sur la liste des enfants sages du père Noël
 First name or nickname|Prénom ou surnom
 Add name|Ajouter un prénom
 Save names|Enregistrer les prénoms
@@ -789,7 +789,7 @@ Use first names or nicknames without special symbols.|Utilisez des prénoms ou d
 Each name must be between 1 and 40 characters.|Chaque prénom doit contenir entre 1 et 40 caractères.
 Each name only needs to be added once.|Chaque prénom ne doit être ajouté qu’une fois.
 Updated December 1, 2026|Mise à jour le 1er décembre 2026
-Santa's Scroll optionally saves first names or nicknames privately to your account in Supabase. They appear at the North Pole for anyone using your signed-in account. Other accounts cannot see them. You can edit or remove them in the player account menu. The surrounding names are fictional entries drawn from popular first names, not other players' records.|Le parchemin du père Noël permet d’enregistrer des prénoms ou des surnoms de façon privée dans votre compte Supabase. Ils apparaissent au pôle Nord pour toute personne utilisant votre compte connecté. Les autres comptes ne peuvent pas les voir. Vous pouvez les modifier ou les retirer dans le menu du compte joueur. Les prénoms qui les entourent sont des entrées fictives tirées de prénoms populaires et ne proviennent pas des données d’autres joueurs.
+Santa's Nice List optionally saves first names or nicknames privately to your account in Supabase. They appear at the North Pole for anyone using your signed-in account. Other accounts cannot see them. You can edit or remove them in the player account menu. The surrounding names are fictional entries drawn from popular first names, not other players' records.|La liste des enfants sages du père Noël permet d’enregistrer des prénoms ou des surnoms de façon privée dans votre compte Supabase. Ils apparaissent au pôle Nord pour toute personne utilisant votre compte connecté. Les autres comptes ne peuvent pas les voir. Vous pouvez les modifier ou les retirer dans le menu du compte joueur. Les prénoms qui les entourent sont des entrées fictives tirées de prénoms populaires et ne proviennent pas des données d’autres joueurs.
 Settings|Paramètres
 Language|Langue
 Changing language returns you home.|Changer de langue vous ramène à l’accueil.

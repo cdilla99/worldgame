@@ -203,7 +203,7 @@ test('Santa labels are translated while personal names remain outside the transl
     const root = {};
     vm.runInNewContext(readFileSync(new URL('../' + language + '.js', import.meta.url), 'utf8'), { window: root });
     const catalog = root[language === 'french' ? 'EarthlingFrench' : 'EarthlingSpanish'];
-    for (const label of ["Santa's Scroll", 'Names on Santa\'s Scroll', 'Save names', 'First name or nickname', 'Names saved. Find them at the North Pole.']) {
+    for (const label of ["Santa's Nice List", 'Names on Santa\'s Nice List', 'Save names', 'First name or nickname', 'Names saved. Find them at the North Pole.']) {
       assert.ok(catalog[label], `${language}: ${label}`);
       assert.notEqual(catalog[label], label);
     }

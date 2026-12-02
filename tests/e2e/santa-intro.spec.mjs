@@ -3,9 +3,9 @@ import { sampleAccount } from './helpers/santa-account.mjs';
 
 test.use({ hasTouch: true });
 const copies = {
-  en: { title: "Santa's Scroll", open: 'Santa is here', hide: "Don't show again", later: 'Not now', error: 'Could not save your choice. Please retry.' },
-  fr: { title: 'Le parchemin du père Noël', open: 'Le père Noël est là', hide: 'Ne plus afficher', later: 'Pas maintenant', error: 'Impossible d’enregistrer votre choix. Réessayez.' },
-  es: { title: 'El pergamino de Papá Noel', open: 'Papá Noel está aquí', hide: 'No volver a mostrar', later: 'Ahora no', error: 'No se pudo guardar tu elección. Inténtalo de nuevo.' }
+  en: { title: "Santa's Nice List", open: 'Santa is here', hide: "Don't show again", later: 'Not now', error: 'Could not save your choice. Please retry.' },
+  fr: { title: 'La liste des enfants sages du père Noël', open: 'Le père Noël est là', hide: 'Ne plus afficher', later: 'Pas maintenant', error: 'Impossible d’enregistrer votre choix. Réessayez.' },
+  es: { title: 'La lista de niños buenos de Papá Noel', open: 'Papá Noel está aquí', hide: 'No volver a mostrar', later: 'Ahora no', error: 'No se pudo guardar tu elección. Inténtalo de nuevo.' }
 };
 async function settled(page) {
   await page.evaluate(async () => {

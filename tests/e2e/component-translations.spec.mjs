@@ -11,22 +11,22 @@ const english = [...new Set(collectComponent(root, component).map(entry => entry
 const locales = {
   fr: {
     description: 'Dites au père Noël comment s’appellent vos enfants',
-    title: 'Le parchemin du père Noël', open: 'Ouvrir le parchemin du père Noël', place: 'Pôle Nord',
+    title: 'La liste des enfants sages du père Noël', open: 'Ouvrir la liste des enfants sages du père Noël', place: 'Pôle Nord',
     input: 'Prénom ou surnom', add: 'Ajouter un prénom', save: 'Enregistrer les prénoms', remove: 'Retirer',
     duplicate: 'Chaque prénom ne doit être ajouté qu’une fois.',
     saved: 'Prénoms enregistrés. Retrouvez-les au pôle Nord.',
     saveError: 'Impossible d’enregistrer les prénoms. Réessayez.', loadError: 'Impossible de charger les prénoms. Réessayez.',
-    region: 'Prénoms sur le parchemin du père Noël',
+    region: 'Prénoms sur la liste des enfants sages du père Noël',
     fact: 'Saint Nicolas était évêque de Myre, dans l’actuelle Turquie, au quatrième siècle.'
   },
   es: {
     description: 'Dile a Papá Noel cómo se llaman tus hijos',
-    title: 'El pergamino de Papá Noel', open: 'Abrir el pergamino de Papá Noel', place: 'Polo Norte',
+    title: 'La lista de niños buenos de Papá Noel', open: 'Abrir la lista de niños buenos de Papá Noel', place: 'Polo Norte',
     input: 'Nombre de pila o apodo', add: 'Añadir nombre', save: 'Guardar nombres', remove: 'Quitar',
     duplicate: 'Solo es necesario añadir cada nombre una vez.',
     saved: 'Nombres guardados. Encuéntralos en el Polo Norte.',
     saveError: 'No se pudieron guardar los nombres. Inténtalo de nuevo.', loadError: 'No se pudieron cargar los nombres. Inténtalo de nuevo.',
-    region: 'Nombres en el pergamino de Papá Noel',
+    region: 'Nombres en la lista de niños buenos de Papá Noel',
     fact: 'San Nicolás fue obispo de Mira, en la actual Turquía, durante el siglo IV.'
   }
 };
