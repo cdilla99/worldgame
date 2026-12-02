@@ -3,6 +3,31 @@ import { sampleAccount } from './helpers/santa-account.mjs';
 
 test.use({ hasTouch: true });
 
+for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
+  test(`${viewport.width}: guests cannot see the Santa account card but can visit the public workshop`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await sampleAccount(page, { signedIn: false });
+    await page.goto('/');
+    await page.locator('#atlas-utility-menu > summary').click();
+    await expect(page.locator('#santa-account')).toBeHidden();
+    await page.evaluate(() => {
+      window.GeoWarsProfiles.create('Guest child', '🌍', false);
+      window.dispatchEvent(new Event('geowars:auth-changed'));
+    });
+    await expect(page.locator('#santa-account')).toBeHidden();
+    await page.locator('#btn-close-player-panel').click();
+    await page.evaluate(() => window.GeoWars.activities.explore('globe'));
+    await page.locator('.explorer-north-pole-marker').click();
+    await expect(page.locator('#explorer-santa-visit')).toBeVisible();
+    await expect(page.locator('.explorer-santa-photo')).toBeVisible();
+    await page.locator('#santa-scroll-reveal > summary').click();
+    await expect(page.locator('.santa-scroll')).toBeVisible();
+    await expect(page.locator('#santa-scroll-names .santa-scroll-personal')).toHaveCount(0);
+    expect(await page.locator('#santa-scroll-names li').count()).toBeGreaterThan(0);
+    await page.screenshot({ path: `test-results/santa-guest-${viewport.width}.png` });
+  });
+}
+
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
   test(`${viewport.width}x${viewport.height}: Santa names can be edited only in the account menu and discovered on the scroll`, async ({ page }) => {
     await page.setViewportSize(viewport);

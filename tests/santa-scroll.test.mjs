@@ -144,10 +144,12 @@ test('late account responses cannot reveal another family’s names', async () =
   first.resolve({ data: ['Private One'] }); await u.flush();
   assert.equal(JSON.stringify(u.nodes['santa-scroll-names']).includes('Private One'), false);
   u.requests[1].resolve({ data: ['Private Two'] }); await u.flush();
+  assert.equal(u.nodes['santa-account'].hidden, false);
   assert.equal(JSON.stringify(u.nodes['santa-scroll-names']).includes('Private Two'), true);
   u.owner(null); u.events['geowars:auth-changed']();
   assert.equal(JSON.stringify(u.nodes['santa-scroll-names']).includes('Private Two'), false);
   assert.equal(u.nodes['santa-names-form'].hidden, true);
+  assert.equal(u.nodes['santa-account'].hidden, true);
 });
 
 test('failed loads block edits; retry recovers; failed saves preserve drafts and existing scroll', async () => {

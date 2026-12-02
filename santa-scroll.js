@@ -113,7 +113,7 @@
     resetAccount();
     form.hidden = !owner;
     document.getElementById('santa-signin').hidden = Boolean(owner);
-    card.hidden = Boolean(root.EarthlingDistribution?.portal);
+    card.hidden = !owner || Boolean(root.EarthlingDistribution?.portal);
   }
   async function loadNames(force = false) {
     paintAccount();
