@@ -18,7 +18,7 @@
     status: "The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories, Santa's workshop is here.",
     capital: null, population_hint: 'No permanent population', area_hint: null,
     main_languages: [], currency: null, neighbors: [],
-    landmarks: ['Geographic North Pole · 90°N'],
+    landmarks: [],
     fun_facts: ['Unlike the South Pole, the North Pole is on shifting sea ice above an ocean, rather than on a continent.'],
     // Christmas-story figures, never part of the country economics dataset.
     workshop: Object.freeze({
@@ -27,10 +27,11 @@
         'The gift-wrapping department measures ribbon in reindeer-lengths.',
         'Elf lunch breaks come with unlimited hot chocolate.',
         'Eight reindeer pull the sleigh. Rudolph makes nine when his bright nose is needed.',
-        'Every rooftop is a VIP parking spot for the sleigh.'
+        // Historical context: https://faith.nd.edu/saint/st-nicholas/
+        'St. Nicholas was a bishop in Myra, in present-day Turkey, during the fourth century.'
       ])
     }),
-    flag: null, flagNote: 'The North Pole is a geographic point, not a country.',
+    flag: null, flagNote: '',
     geometryPoint: Object.freeze([0, 90]),
     geometryNote: 'An exact geographic point at 90°N; it has no land outline.'
   })]);

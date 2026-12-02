@@ -20,19 +20,56 @@ canonical identities internally and fills the input using the displayed name.
 Country economics use the existing accessor and data source; French changes
 number/currency formatting only. USD values and missing values are preserved.
 
-## Scope still pending before calling the entire app bilingual
+## Legacy translation gaps repaired December 1, 2026
 
-- Translate remaining territory facts, landmarks and status notes. The 197-country
-  facts and both clue types are now fully covered in French and Spanish. Other
-  untranslated content still falls back to English.
-- Translate the owner dashboard and remaining interpolated/authentication error
-  messages and shared result text.
-- Review French and Spanish typography and overflow on phone portrait, phone landscape and
-  desktop; run the bilingual browser flows after explicit user approval, as
-  required by AGENTS.md.
+French and Spanish catalogs now cover the previously missing territory facts,
+landmarks, status notes, quantities, language/currency labels, owner dashboard
+labels, older sign-in errors and game feedback. Proper place names and brands
+retain their established spelling. Canonical records remain unchanged.
+The owner page now loads the shared presentation translator and formats its
+dates/numbers using the selected locale. Composed territory descriptions and
+owner pagination, update messages and chart descriptions also translate.
 
-The current local build is a preview, not a complete multilingual release. No database
-migration or production publication is required to review the language control.
+The build checks 391 registered territory messages and 67 owner-page messages in
+both languages. Source-based regression checks cover owner labels and representative
+authentication errors. Focused browser checks cover territory facts and owner reports
+in French and Spanish on phone portrait, landscape and desktop. This is translation
+coverage and implementation validation, not independent native-speaker certification.
+No production deployment is performed by these changes.
+
+## Incremental component checks
+
+New or edited components register their source boundaries in
+`scripts/translation-components.json`: HTML element IDs, JavaScript files that
+produce UI messages, and text fields in data records. Santa's Scroll is the first
+registered component; this does not establish full coverage for older screens.
+The check reads live source text, rather than a second manually maintained list of
+phrases. New labels, validation errors, accessibility attributes, and registered
+facts therefore require French and Spanish entries when their English copy changes.
+
+Run `npm run check:translations`, or target one component with
+`npm run check:translations -- --component santa-scroll`. It reports missing,
+empty, corrupted, or unchanged English entries with the source and language.
+Only explicitly listed proper names/brands may stay unchanged. The build runs this
+check, so the existing CI build enforces it without a separate workflow.
+
+The JavaScript extractor recognizes literal UI assignments, `text`, `feedback`,
+`setAttribute` accessibility labels, and `Error` messages. Dynamically assembled
+sentences need an explicit complete-message translation strategy and focused tests;
+the check rejects concatenation/interpolation at recognized UI sinks. Indirect
+messages from other modules must be registered or covered by a focused test.
+Unregistered components and arbitrary computed copy are not a full-app coverage claim.
+
+After browser testing is authorized, `npm run test:e2e:translations` builds and
+checks Santa's Scroll, legacy territory details and owner reports in Canadian French and Spanish at 320×568, 844×390, and
+1440×900. It verifies labels, accessibility text, duplicate-name validation,
+failed saves, failed loads and retry, facts, the reveal, unchanged personal names,
+and horizontal overflow. Visible registered English fallback text fails the check.
+Requests to external services are blocked; account data is simulated. English
+layout coverage remains in `tests/e2e/santa-scroll.spec.mjs`.
+
+Review the focused screenshots in `test-results/` for wrapping and natural phrasing.
+Automated checks prove coverage and behavior, not native-speaker language quality.
 
 ## Editorial validation, November 28, 2026
 

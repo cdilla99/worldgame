@@ -1586,10 +1586,11 @@
       });
       if (area?.parentElement) area.parentElement.hidden = isPole;
       if (population?.parentElement) population.parentElement.hidden = isPole;
+      if (landmark?.parentElement) landmark.parentElement.hidden = isPole;
       if (identityKicker) identityKicker.textContent = isPole ? 'Geographic point selected' : isContinent ? 'Continent selected' : isTerritory ? 'Territory selected' : 'Country selected';
       if (territoryStatus) {
         const relationship = country.parentName ? ` · Connected to ${country.parentName}` : '';
-        territoryStatus.textContent = isContinent || isPole ? `${country.status} ${country.flagNote}` : isTerritory ? `${country.status}${relationship}. ${country.flagNote}${country.geometryNote ? ` ${country.geometryNote}` : ''}` : '';
+        territoryStatus.textContent = isContinent || isPole ? [country.status, country.flagNote].filter(Boolean).join(' ') : isTerritory ? `${country.status}${relationship}. ${country.flagNote}${country.geometryNote ? ` ${country.geometryNote}` : ''}` : '';
         territoryStatus.classList.toggle('hidden', !isTerritory && !isContinent && !isPole);
       }
       const detailsSummary = details?.querySelector('summary');

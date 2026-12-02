@@ -83,6 +83,13 @@ npm test
 npm run build
 ```
 
+New components have incremental French/Spanish coverage checks:
+`npm run check:translations` (also enforced by the build). Register component
+boundaries once; new or edited source phrases then require translations without
+reprocessing the rest of the app. After browser testing is authorized, run
+`npm run test:e2e:translations` for the focused localized Santa flows.
+See [localization.md](docs/localization.md#incremental-component-checks) for scope and limitations.
+
 For browser-facing changes, install Chromium and WebKit once and run the browser suite, including the iPhone viewport checks:
 
 ```text
@@ -138,5 +145,7 @@ migrations against a local database and does not apply them to production.
 - Prefer small, validated changes and run the test suite before merging.
 
 - Player icons: 64 curated choices in the signed-in player menu. Apply `supabase/migrations/20261126000000_player_icons.sql` for cross-device icon sync and public leaderboard icons. Before that migration, choices stay on the device; the UI reports unavailable cloud sync.
+- Santa's Scroll: add up to 12 first names or nicknames from the Santa card in the player account menu. The North Pole shows them in gold among a stable shuffled pool from Canadian/US 2024 top-ten names. Apply `supabase/migrations/20261201000000_santa_scroll.sql` before releasing the feature. Private RPCs use the authenticated account ID; there is no public names endpoint or device cache. Removing all names deletes the saved row. Until the migration is applied, the editor reports a load error and offers Retry. No PIN is required.
+- Santa sign-in introduction: a small dialog links directly to Santa's section in the player menu. It appears once per signed-in session; "Don't show again" is saved privately to the account after applying `supabase/migrations/20261201010000_santa_intro_preference.sql`. Removing children's names preserves this preference. Reloads, token refreshes, guests, and unavailable preference reads do not show repeated prompts.
 
 - Guests can play and see round results. Icon customization and best-score UI require sign-in; guest rounds do not create best-score history or session uploads. The gear sits beside the player control within the existing header layout.

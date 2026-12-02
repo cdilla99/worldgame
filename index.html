@@ -41,6 +41,7 @@
   <link rel="stylesheet" href="/color-separation.css?v=20261124-rankings-layout1">
   <link rel="stylesheet" href="mobile-native.css?v=20261126-account-controls2">
   <link rel="stylesheet" href="player-settings.css?v=20261128-language-label4">
+  <link rel="stylesheet" href="santa-scroll.css?v=20261201-intro1">
 </head>
 <body class="is-explorer-active">
   <script>if (new URLSearchParams(location.search).get('design') === 'atlas') document.body.classList.add('design-review');</script>
@@ -293,6 +294,86 @@
             <div id="atlas-player-slot" class="atlas-player-slot"></div>
             <details id="player-icon-picker" hidden><summary>Choose icon <span id="current-player-icon" aria-hidden="true">&#127757;</span></summary><div id="player-icon-options" role="group" aria-label="Player icons"></div></details>
             <p id="player-icon-status" role="status" hidden></p>
+            <details id="santa-account" class="santa-account">
+              <summary>
+                <span class="santa-account-icon" aria-hidden="true">
+                  <svg class="santa-portrait" viewBox="0 0 112 128" width="64" height="76" focusable="false">
+                    <defs>
+                      <linearGradient id="santa-hat-red" x2=".8" y2="1"><stop stop-color="#f76558"/><stop offset=".55" stop-color="#c22e36"/><stop offset="1" stop-color="#851e2c"/></linearGradient>
+                      <radialGradient id="santa-skin" cx=".42" cy=".32" r=".7"><stop stop-color="#ffe0b6"/><stop offset=".7" stop-color="#efb18d"/><stop offset="1" stop-color="#d98775"/></radialGradient>
+                      <linearGradient id="santa-beard-cream" x2=".45" y2="1"><stop stop-color="#fffdf0"/><stop offset=".65" stop-color="#f1ead6"/><stop offset="1" stop-color="#c3c9c2"/></linearGradient>
+                      <radialGradient id="santa-cheek-rose"><stop stop-color="#e97670" stop-opacity=".8"/><stop offset="1" stop-color="#e97670" stop-opacity="0"/></radialGradient>
+                      <clipPath id="santa-laugh-clip"><path d="M38 82 Q56 89 74 82 Q72 104 56 105 Q40 104 38 82Z"/></clipPath>
+                    </defs>
+                    <g class="santa-portrait-bob">
+                      <g class="santa-portrait-turn">
+                        <path d="M22 44 Q20 14 47 7 Q70 0 84 16 Q92 27 96 24 Q96 40 81 40L30 52Z" fill="url(#santa-hat-red)" stroke="#872936" stroke-width="1.5"/>
+                        <path d="M36 17 Q52 7 68 12 Q47 13 40 29" fill="#ffab86" opacity=".32"/>
+                        <path d="M79 17 Q87 30 96 24 Q95 37 85 37" fill="#871e2c" opacity=".4"/>
+                        <path d="M90 20 C99 14 108 23 103 30 C110 38 99 45 93 38 C85 43 80 32 86 28 C81 23 86 18 90 20Z" fill="url(#santa-beard-cream)"/>
+                        <path d="M25 47 Q12 52 19 78 Q9 88 24 99L88 99Q103 87 94 76 Q103 53 87 46Z" fill="url(#santa-beard-cream)" stroke="#c2c7be" stroke-width="1"/>
+                        <g class="santa-portrait-face">
+                          <ellipse cx="25" cy="66" rx="7" ry="11" fill="#e8a28a"/>
+                          <ellipse cx="87" cy="66" rx="7" ry="11" fill="#e8a28a"/>
+                          <path d="M27 48 Q56 35 85 48L83 78Q79 99 56 101Q32 96 29 78Z" fill="url(#santa-skin)"/>
+                          <ellipse cx="34" cy="77" rx="13" ry="12" fill="url(#santa-cheek-rose)"/>
+                          <ellipse cx="78" cy="77" rx="13" ry="12" fill="url(#santa-cheek-rose)"/>
+                          <path d="M31 55Q39 48 46 53M66 53Q74 48 81 55" fill="none" stroke="#fffae8" stroke-width="5" stroke-linecap="round"/>
+                          <g class="santa-portrait-eyes">
+                            <ellipse cx="39" cy="63" rx="6" ry="5" fill="#fff9ec"/>
+                            <ellipse cx="73" cy="63" rx="6" ry="5" fill="#fff9ec"/>
+                            <g class="santa-portrait-pupils">
+                              <ellipse cx="39" cy="63" rx="2.8" ry="3.5" fill="#386b67"/><ellipse cx="73" cy="63" rx="2.8" ry="3.5" fill="#386b67"/>
+                              <circle cx="39" cy="63" r="1.6" fill="#263b3e"/><circle cx="73" cy="63" r="1.6" fill="#263b3e"/>
+                              <circle cx="38.2" cy="61.8" r=".9" fill="#fff"/><circle cx="72.2" cy="61.8" r=".9" fill="#fff"/>
+                            </g>
+                            <path d="M32 61Q39 55 46 61M66 61Q73 55 80 61" fill="none" stroke="#704c43" stroke-width="1.5" stroke-linecap="round"/>
+                          </g>
+                          <g fill="none" stroke="#b99755" stroke-width="1.4">
+                            <ellipse cx="39" cy="66" rx="11" ry="8.5"/><ellipse cx="73" cy="66" rx="11" ry="8.5"/>
+                            <path d="M50 65Q56 62 62 65M28 63L24 61M84 63L88 61"/>
+                          </g>
+                          <path d="M29 76L32 78M80 78L83 76" stroke="#ad6e61" stroke-width="1.2" stroke-linecap="round"/>
+                          <g class="santa-portrait-jaw">
+                            <path d="M24 76Q21 91 27 102Q27 111 36 113Q40 125 52 122Q59 129 67 121Q82 122 86 110Q95 102 91 89L86 76Q77 94 56 96Q35 94 24 76Z" fill="url(#santa-beard-cream)" stroke="#c6cbbf" stroke-width="1"/>
+                            <path d="M31 98Q37 109 43 110M46 108Q52 117 58 117M72 110Q81 104 83 98" fill="none" stroke="#b5bfb8" stroke-width="1.2" opacity=".55" stroke-linecap="round"/>
+                          </g>
+                          <g class="santa-portrait-mouth">
+                            <path d="M38 82 Q56 89 74 82 Q72 104 56 105 Q40 104 38 82Z" fill="#66323a"/>
+                            <g clip-path="url(#santa-laugh-clip)">
+                              <path d="M37 82Q56 88 75 82L71 89Q56 94 41 89Z" fill="#fff8e4"/>
+                              <ellipse cx="57" cy="104" rx="11" ry="6" fill="#df7b7d"/>
+                            </g>
+                          </g>
+                          <g class="santa-portrait-moustache" fill="#fff8e6" stroke="#d7d7c8" stroke-width=".8">
+                            <path d="M56 77Q45 70 38 78Q33 84 25 82Q31 95 44 89Q52 87 56 80Z"/>
+                            <path d="M56 77Q67 70 74 78Q79 84 87 82Q81 95 68 89Q60 87 56 80Z"/>
+                          </g>
+                          <ellipse cx="56" cy="75" rx="9" ry="7" fill="#df9580"/>
+                          <ellipse cx="54" cy="72.8" rx="5" ry="2.6" fill="#f9c3a1"/>
+                        </g>
+                        <path d="M23 39Q54 29 87 40Q94 45 89 51Q57 42 25 52Q17 49 23 39Z" fill="url(#santa-beard-cream)" stroke="#d2d2c0" stroke-width="1"/>
+                        <path d="M29 42Q54 35 80 42" fill="none" stroke="#fffef2" stroke-width="3" stroke-linecap="round"/>
+                      </g>
+                    </g>
+                  </svg>
+                </span>
+                <span><strong>Santa's Scroll</strong><small>Tell Santa the names of your kids</small></span><span class="santa-account-star" aria-hidden="true">✦</span>
+              </summary>
+              <div class="santa-account-body">
+                <p id="santa-signin">Sign in to save names to your account.</p>
+                <form id="santa-names-form" hidden>
+                  <p id="santa-names-help">First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.</p>
+                  <fieldset id="santa-names-fields" disabled>
+                    <legend class="sr-only">Names for Santa's Scroll</legend>
+                    <div id="santa-name-inputs"></div>
+                    <div class="santa-account-actions"><button id="santa-add-name" type="button">Add name</button><button id="santa-save-names" type="submit">Save names</button></div>
+                  </fieldset>
+                </form>
+                <p id="santa-account-status" role="status" aria-live="polite"></p>
+                <button id="santa-retry" type="button" hidden>Retry</button>
+              </div>
+            </details>
             <div id="atlas-stats-slot" class="atlas-stats-slot" hidden></div>
               <button class="leaderboard-open" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog">Leaderboard</button>
 
@@ -641,10 +722,10 @@
               </button>
             </header>
             <section id="explorer-santa-visit" class="explorer-santa-visit" aria-labelledby="explorer-santa-title" hidden>
-              <header><h3 id="explorer-santa-title">Santa's workshop</h3><span>Christmas-story estimates</span></header>
+              <header><h3 id="explorer-santa-title">Santa's workshop</h3></header>
               <figure class="explorer-santa-photo">
                 <img src="assets/santa-wikimedia.jpg" alt="Santa Claus waving beside a toy house and Christmas decorations" width="1280" height="960" loading="lazy" decoding="async">
-                <figcaption><a href="https://en.wikipedia.org/wiki/Santa_Claus" target="_blank" rel="noopener noreferrer">Santa Claus · Wikipedia</a><small>Photo: <a href="https://commons.wikimedia.org/wiki/File:Santa_Claus_for_Christmas.jpg" target="_blank" rel="noopener noreferrer">Jon Sullivan / Wikimedia Commons</a> · Public domain</small></figcaption>
+                <figcaption><a href="https://en.wikipedia.org/wiki/Santa_Claus" target="_blank" rel="noopener noreferrer">Santa Claus · Wikipedia</a></figcaption>
               </figure>
               <dl class="explorer-workshop-values">
                 <div><dt>Estimated elf crew</dt><dd id="explorer-workshop-elves"></dd></div>
@@ -652,6 +733,18 @@
                 <div><dt>Big Mac</dt><dd id="explorer-workshop-big-mac"></dd></div>
                 <div><dt>Coca-Cola · 330 ml</dt><dd id="explorer-workshop-coke"></dd></div>
               </dl>
+              <details id="santa-scroll-reveal" class="santa-scroll-reveal">
+                <summary><span>Open Santa's Scroll</span><span aria-hidden="true">✧</span></summary>
+                <section class="santa-scroll" aria-labelledby="santa-scroll-title">
+                  <div class="santa-scroll-seal" aria-hidden="true">❄</div>
+                  <h4 id="santa-scroll-title">Santa's Scroll</h4>
+                  <div class="santa-scroll-rule" aria-hidden="true">✦</div>
+                  <div class="santa-scroll-window" tabindex="0" role="region" aria-label="Names on Santa's Scroll">
+                    <ul id="santa-scroll-names" translate="no"></ul>
+                  </div>
+                  <div class="santa-scroll-end" aria-hidden="true">✧ &nbsp; ❄ &nbsp; ✧</div>
+                </section>
+              </details>
               <h4>Workshop facts</h4>
               <ul id="explorer-workshop-facts" class="explorer-workshop-facts"></ul>
             </section>
@@ -1073,6 +1166,14 @@
       </footer>
     </dialog>
 
+    <dialog id="santa-intro-dialog" class="santa-intro-dialog" aria-labelledby="santa-intro-title" aria-describedby="santa-intro-description">
+      <header><h2 id="santa-intro-title">Santa's Scroll</h2><button id="santa-intro-close" type="button" aria-label="Close Santa introduction">×</button></header>
+      <p id="santa-intro-description">Tell Santa the names of your kids</p>
+      <label class="santa-intro-choice"><input id="santa-intro-hide" type="checkbox"><span>Don't show again</span></label>
+      <p id="santa-intro-status" role="status" aria-live="polite"></p>
+      <div class="santa-intro-actions"><button id="santa-intro-later" type="button">Not now</button><button id="santa-intro-open" type="button" aria-controls="atlas-utility-menu">Santa is here</button></div>
+    </dialog>
+
     <dialog id="activity-settings-dialog" class="activity-settings-dialog" aria-labelledby="activity-settings-title">
       <header><h2 tabindex="-1" id="activity-settings-title">Play settings</h2><button id="btn-close-activity-settings" type="button" aria-label="Close difficulty settings">×</button></header>
       <p id="activity-settings-description" role="status" aria-live="polite"></p>
@@ -1261,12 +1362,12 @@
 
   <script src="data/countries.js?v=20260831-cy-ps197"></script>
   <script src="data/territories.js?v=20261124-territory-details1"></script>
-  <script src="data/geographic-features.js?v=20261128-north-pole3"></script>
-  <script src="french.js?v=20261128-fr1"></script>
-  <script src="spanish.js?v=20261128-es1"></script>
+  <script src="data/geographic-features.js?v=20261201-north-pole4"></script>
+  <script src="french.js?v=20261201-legacy-translations1"></script>
+  <script src="spanish.js?v=20261201-legacy-translations1"></script>
   <script src="country-text-fr.js?v=20261128-facts1"></script>
   <script src="country-text-es.js?v=20261128-facts1"></script>
-  <script src="i18n.js?v=20261128-language-label3"></script>
+  <script src="i18n.js?v=20261201-legacy-translations1"></script>
   <script src="difficulty-ladder.js?v=20261115-auto1"></script>
   <script src="ladder-progress.js?v=20260803-ladder1"></script>
   <script src="player-profiles.js?v=20261117-rankings1"></script>
@@ -1274,7 +1375,7 @@
   <script src="daily-challenge.js?v=20261014-worldle-nav1"></script>
   <script src="daily-worldle.js?v=20261120-completed-return1"></script>
   <script src="anthems.js"></script>
-  <script src="supabase-client.js?v=20261118-identity1"></script>
+  <script src="supabase-client.js?v=20261201-intro1"></script>
   <script src="analytics.js?v=20261120-totals1"></script>
   <script src="google-signin.js?v=20261109-google-direct1"></script>
   <script src="audio-engine.js?v=20261124-balanced-taps1"></script>
@@ -1290,7 +1391,7 @@
   <script src="assets/globe-data.js?v=20260729-natural-earth"></script>
   <script src="interactive-globe.js?v=20261014-worldle-nav1"></script>
   <script src="geography.js?v=20260730-guidance1"></script>
-  <script src="globe-explorer.js?v=20261129-no-repeat1"></script>
+  <script src="globe-explorer.js?v=20261201-north-pole4"></script>
   <script src="atlas.js?v=20261108-approx1"></script>
   <script src="worldle.js?v=20261128-fr1"></script>
   <script src="challenge-previews.js?v=20261114-preview-cadence1"></script>
@@ -1298,6 +1399,9 @@
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
   <script src="leaderboard.js?v=20261128-fr1"></script>
   <script src="player-settings.js"></script>
+  <script src="santa-scroll.js?v=20261201-scroll1"></script>
+  <script src="santa-portrait.js?v=20261201-portrait1"></script>
+  <script src="santa-intro.js?v=20261201-intro1"></script>
   <script src="activities.js?v=20261124-desktop-hunt1"></script>
 </body>
 </html>

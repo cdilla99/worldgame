@@ -23,6 +23,8 @@
   const names = new Map();
   const aliases = new Map();
   const originals = new WeakMap();
+  const territoryPhrases = [...new Set((root.GeoWarsExplorerTerritories || []).flatMap(record =>
+    [record.status, record.flagNote, record.geometryNote].filter(Boolean)))].sort((a, b) => b.length - a.length);
   const excluded = 'script,style,code,pre,textarea,[translate="no"],[contenteditable="true"],.player-menu-name,#player-context-name,#chooser-current-name,#device-player-list,.directory-player,.directory-email,.directory-name,#leaderboard-name-preview,#leaderboard-rows strong,#leaderboard-report-player option';
   const normalize = value => String(value || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
   function registerPlaces(cards) {
@@ -58,6 +60,36 @@
     }
     if (Object.hasOwn(catalog, value)) return catalog[value];
     if (names.has(value)) return names.get(value);
+    // Territory status rows combine several independently maintained source phrases.
+    let territoryText = value;
+    for (const phrase of territoryPhrases) if (catalog[phrase]) territoryText = territoryText.replaceAll(phrase, catalog[phrase]);
+    if (territoryText !== value) return territoryText.replace(/Connected to (.+?)(?=\. |$)/g, (_, place) =>
+      (language === 'es' ? 'Vinculado a ' : 'Lié à ') + (names.get(place) || catalog[place] || place));
+    const ownerPatterns = language === 'es' ? [
+      [/^Page (\d+) of (\d+)$/, 'Página $1 de $2'],
+      [/^(.+–.+) of (.+) matching players$/, '$1 de $2 jugadores coincidentes'],
+      [/^(.+–.+) of (.+) players$/, '$1 de $2 jugadores'],
+      [/^Last (\d+) UTC dates$/, 'Últimas $1 fechas UTC'],
+      [/^Updated (.+)$/, 'Actualizado $1'],
+      [/^(.+) by UTC date$/, m => translateValue(m[1]) + ' por fecha UTC'],
+      [/^(.+): (.+)\. Daily trend unavailable$/, m => translateValue(m[1]) + ': ' + m[2] + '. Tendencia diaria no disponible'],
+      [/^(.+) total from (.+) to (.+)\. Exact values are in View daily totals\.$/, '$1 en total desde $2 hasta $3. Los valores exactos están en Ver totales diarios.']
+    ] : [
+      [/^Page (\d+) of (\d+)$/, 'Page $1 sur $2'],
+      [/^(.+–.+) of (.+) matching players$/, '$1 sur $2 joueurs correspondants'],
+      [/^(.+–.+) of (.+) players$/, '$1 sur $2 joueurs'],
+      [/^Last (\d+) UTC dates$/, '$1 dernières dates UTC'],
+      [/^Updated (.+)$/, 'Mis à jour $1'],
+      [/^(.+) by UTC date$/, m => translateValue(m[1]) + ' par date UTC'],
+      [/^(.+): (.+)\. Daily trend unavailable$/, m => translateValue(m[1]) + ' : ' + m[2] + '. Tendance quotidienne indisponible'],
+      [/^(.+) total from (.+) to (.+)\. Exact values are in View daily totals\.$/, '$1 au total du $2 au $3. Les valeurs exactes figurent dans Voir les totaux quotidiens.']
+    ];
+    for (const [pattern, replacement] of ownerPatterns) {
+      const match = pattern.exec(value);
+      if (match) return typeof replacement === 'function' ? replacement(match) : value.replace(pattern, replacement);
+    }
+    const identityLabel = /^(Manage player|Player menu for|Sign in and player preferences for|Population size:|Current streak:|Current round:|Current score:) (.+)$/.exec(value);
+    if (identityLabel) return (catalog[identityLabel[1]] || identityLabel[1]) + ' ' + identityLabel[2];
     const number = raw => new Intl.NumberFormat(locale, { maximumFractionDigits: 10 }).format(Number(raw.replace(/,/g, '')));
     const plural = raw => language === 'fr' ? Number(raw.replace(/,/g, '')) >= 2 : Number(raw.replace(/,/g, '')) !== 1;
     const amount = /^(about |around |~)?([\d,]+(?:\.\d+)?) (million|billion|thousand)( people| square kilometers| km²)?$/.exec(value);

@@ -2,6 +2,794 @@
 (function (root) {
   'use strict';
   const entries = `
+Answers|Réponses
+Mode|Mode
+Accuracy|Précision
+Other|Autre
+Completed|Terminées
+Wins|Victoires
+Population size:|Taille de la population :
+Invalid login credentials|Identifiants de connexion non valides
+Email not confirmed|Adresse courriel non confirmée
+Email rate limit exceeded|Limite d’envoi de courriels dépassée
+User already registered|Utilisateur déjà inscrit
+about 300,000 people|environ 300,000 personnes
+about 300,000|environ 300,000
+~300,000 people|~300,000 personnes
+around 83,500 square kilometers|environ 83,500 kilomètres carrés
+~83,500 square kilometers|~83,500 km²
+~83,500 km²|~83,500 km²
+about 380,000 people|environ 380,000 personnes
+about 380,000|environ 380,000
+~380,000 people|~380,000 personnes
+around 1,630 square kilometers|environ 1,630 kilomètres carrés
+~1,630 square kilometers|~1,630 km²
+~1,630 km²|~1,630 km²
+about 350,000 people|environ 350,000 personnes
+about 350,000|environ 350,000
+~350,000 people|~350,000 personnes
+around 1,130 square kilometers|environ 1,130 kilomètres carrés
+~1,130 square kilometers|~1,130 km²
+~1,130 km²|~1,130 km²
+about 880,000 people|environ 880,000 personnes
+about 880,000|environ 880,000
+~880,000 people|~880,000 personnes
+around 2,510 square kilometers|environ 2,510 kilomètres carrés
+~2,510 square kilometers|~2,510 km²
+~2,510 km²|~2,510 km²
+about 320,000 people|environ 320,000 personnes
+about 320,000|environ 320,000
+~320,000 people|~320,000 personnes
+around 374 square kilometers|environ 374 kilomètres carrés
+~374 square kilometers|~374 km²
+~374 km²|~374 km²
+27,611 people (1 January 2026)|27,611 personnes (1er janvier 2026)
+27,611 (1 January 2026)|27,611 (1er janvier 2026)
+around 288 square kilometers|environ 288 kilomètres carrés
+~288 square kilometers|~288 km²
+~288 km²|~288 km²
+3,348 people (1 January 2026)|3,348 personnes (1er janvier 2026)
+3,348 (1 January 2026)|3,348 (1er janvier 2026)
+around 21 square kilometers|environ 21 kilomètres carrés
+~21 square kilometers|~21 km²
+~21 km²|~21 km²
+2,270 people (1 January 2026)|2,270 personnes (1er janvier 2026)
+2,270 (1 January 2026)|2,270 (1er janvier 2026)
+around 13 square kilometers|environ 13 kilomètres carrés
+~13 square kilometers|~13 km²
+~13 km²|~13 km²
+about 1,700 people|environ 1,700 personnes
+about 1,700|environ 1,700
+~1,700 people|~1,700 personnes
+around 135 square kilometers|environ 135 kilomètres carrés
+~135 square kilometers|~135 km²
+~135 km²|~135 km²
+about 600 people|environ 600 personnes
+about 600|environ 600
+~600 people|~600 personnes
+around 14 square kilometers|environ 14 kilomètres carrés
+~14 square kilometers|~14 km²
+~14 km²|~14 km²
+about 2,500 residents|environ 2,500 résidents
+~2,500 residents|~2,500 résidents
+around 61,000 square kilometers|environ 61,000 kilomètres carrés
+~61,000 square kilometers|~61,000 km²
+~61,000 km²|~61,000 km²
+a rotating staff of about 20 people|une équipe en rotation d’environ 20 personnes
+a rotating staff of about 20|une équipe en rotation d’environ 20
+a rotating staff of ~20 people|une équipe en rotation d’~20 personnes
+around 377 square kilometers|environ 377 kilomètres carrés
+~377 square kilometers|~377 km²
+~377 km²|~377 km²
+about 600,000 people|environ 600,000 personnes
+about 600,000|environ 600,000
+~600,000 people|~600,000 personnes
+around 266,000 square kilometers|environ 266,000 kilomètres carrés
+~266,000 square kilometers|~266,000 km²
+~266,000 km²|~266,000 km²
+about 57,000 people|environ 57,000 personnes
+about 57,000|environ 57,000
+~57,000 people|~57,000 personnes
+around 2,166,000 square kilometers|environ 2,166,000 kilomètres carrés
+~2,166,000 square kilometers|~2,166,000 km²
+~2,166,000 km²|~2,166,000 km²
+47,329 people (2020 census)|47,329 personnes (2020 recensement)
+47,329 (2020 census)|47,329 (2020 recensement)
+457 square kilometers|457 kilomètres carrés
+457 km²|457 km²
+87,146 people (2020 census)|87,146 personnes (2020 recensement)
+87,146 (2020 census)|87,146 (2020 recensement)
+347 square kilometers|347 kilomètres carrés
+347 km²|347 km²
+153,836 people (2020 census)|153,836 personnes (2020 recensement)
+153,836 (2020 census)|153,836 (2020 recensement)
+541 square kilometers|541 kilomètres carrés
+541 km²|541 km²
+49,710 people (2020 census)|49,710 personnes (2020 recensement)
+49,710 (2020 census)|49,710 (2020 recensement)
+199 square kilometers|199 kilomètres carrés
+199 km²|199 km²
+3,285,874 people (2020 census)|3,285,874 personnes (2020 recensement)
+3,285,874 (2020 census)|3,285,874 (2020 recensement)
+8,868 square kilometers|8,868 kilomètres carrés
+8,868 km²|8,868 km²
+No permanent population; research and government staff are present|Aucune population permanente; du personnel de recherche et des administrations est présent
+about 3,800 square kilometers|environ 3,800 kilomètres carrés
+~3,800 square kilometers|~3,800 km²
+~3,800 km²|~3,800 km²
+No permanent civilian population; base personnel and contractors are present|Aucune population civile permanente; du personnel de la base et des sous-traitants sont présents
+60 square kilometers of land|60 kilomètres carrés de terres
+60 km² of land|60 km² de terres
+about 5,100 people (combined 2025 island estimates)|environ 5,100 personnes (combined 2025 island estimations)
+about 5,100 (combined 2025 island estimates)|environ 5,100 (combined 2025 island estimations)
+~5,100 people (combined 2025 island estimates)|~5,100 personnes (combined 2025 island estimations)
+394 square kilometers (including outlying islands)|394 kilomètres carrés (including outlying islands)
+394 km² (including outlying islands)|394 km² (including outlying islands)
+40 people (2021, inhabited Pitcairn Island)|40 personnes (2021, inhabited Pitcairn Island)
+40 (2021, inhabited Pitcairn Island)|40 (2021, inhabited Pitcairn Island)
+47 square kilometers (four-island group)|47 kilomètres carrés (four-island group)
+47 km² (four-island group)|47 km² (four-island group)
+about 16,000 people (2024 estimate)|environ 16,000 personnes (2024 estimation)
+about 16,000 (2024 estimate)|environ 16,000 (2024 estimation)
+~16,000 people (2024 estimate)|~16,000 personnes (2024 estimation)
+91 square kilometers|91 kilomètres carrés
+91 km²|91 km²
+about 3,700 people (2021 estimated usual residents)|environ 3,700 personnes (2021 estimationd usual résidents)
+about 3,700 (2021 estimated usual residents)|environ 3,700 (2021 estimationd usual résidents)
+~3,700 people (2021 estimated usual residents)|~3,700 personnes (2021 estimationd usual résidents)
+12,173 square kilometers|12,173 kilomètres carrés
+12,173 km²|12,173 km²
+about 88,000 people (2024 estimate)|environ 88,000 personnes (2024 estimation)
+about 88,000 (2024 estimate)|environ 88,000 (2024 estimation)
+~88,000 people (2024 estimate)|~88,000 personnes (2024 estimation)
+264 square kilometers|264 kilomètres carrés
+264 km²|264 km²
+about 64,000 people (2024 estimate)|environ 64,000 personnes (2024 estimation)
+about 64,000 (2024 estimate)|environ 64,000 (2024 estimation)
+~64,000 people (2024 estimate)|~64,000 personnes (2024 estimation)
+54 square kilometers|54 kilomètres carrés
+54 km²|54 km²
+about 37,000 people (2020 estimate)|environ 37,000 personnes (2020 estimation)
+about 37,000 (2020 estimate)|environ 37,000 (2020 estimation)
+~37,000 people (2020 estimate)|~37,000 personnes (2020 estimation)
+151 square kilometers|151 kilomètres carrés
+151 km²|151 km²
+about 51,000 people (2024 estimate)|environ 51,000 personnes (2024 estimation)
+about 51,000 (2024 estimate)|environ 51,000 (2024 estimation)
+~51,000 people (2024 estimate)|~51,000 personnes (2024 estimation)
+948 square kilometers (territorial surface area)|948 kilomètres carrés (superficie territoriale)
+948 km² (territorial surface area)|948 km² (superficie territoriale)
+about 4,000 people (2024 estimate)|environ 4,000 personnes (2024 estimation)
+about 4,000 (2024 estimate)|environ 4,000 (2024 estimation)
+~4,000 people (2024 estimate)|~4,000 personnes (2024 estimation)
+103 square kilometers|103 kilomètres carrés
+103 km²|103 km²
+103,267 people (2021 census)|103,267 personnes (2021 recensement)
+103,267 (2021 census)|103,267 (2021 recensement)
+116 square kilometers|116 kilomètres carrés
+116 km²|116 km²
+Guernsey and Herm: 64,421 (June 2023; Alderney and Sark counted separately)|Guernesey et Herm : 64,421 (juin 2023; Aurigny et Sercq comptées séparément)
+64 square kilometers (Guernsey and nearby islets; excludes Alderney and Sark)|64 kilomètres carrés (Guernesey et îlots voisins; hors Aurigny et Sercq)
+64 km² (Guernsey and nearby islets; excludes Alderney and Sark)|64 km² (Guernesey et îlots voisins; hors Aurigny et Sercq)
+84,069 people (2021 census)|84,069 personnes (2021 recensement)
+84,069 (2021 census)|84,069 (2021 recensement)
+572 square kilometers|572 kilomètres carrés
+572 km²|572 km²
+1,681 people (2022 census)|1,681 personnes (2022 recensement)
+1,681 (2022 census)|1,681 (2022 recensement)
+260 square kilometers|260 kilomètres carrés
+260 km²|260 km²
+1,499 people (2016 usual-resident census)|1,499 personnes (2016 recensement de la population résidente habituelle)
+1,499 (2016 usual-resident census)|1,499 (2016 recensement de la population résidente habituelle)
+12 square kilometers of land|12 kilomètres carrés de terres
+12 km² of land|12 km² de terres
+15,040 people (2021 census)|15,040 personnes (2021 recensement)
+15,040 (2021 census)|15,040 (2021 recensement)
+236 square kilometers|236 kilomètres carrés
+236 km²|236 km²
+about 108,000 people (2024 estimate)|environ 108,000 personnes (2024 estimation)
+about 108,000 (2024 estimate)|environ 108,000 (2024 estimation)
+~108,000 people (2024 estimate)|~108,000 personnes (2024 estimation)
+180 square kilometers|180 kilomètres carrés
+180 km²|180 km²
+155,826 people (2023 census)|155,826 personnes (2023 recensement)
+155,826 (2023 census)|155,826 (2023 recensement)
+444 square kilometers|444 kilomètres carrés
+444 km²|444 km²
+5,873 people (2021 census)|5,873 personnes (2021 recensement)
+5,873 (2021 census)|5,873 (2021 recensement)
+242 square kilometers|242 kilomètres carrés
+242 km²|242 km²
+11,151 people (2023 census)|11,151 personnes (2023 recensement)
+11,151 (2023 census)|11,151 (2023 recensement)
+142 square kilometers|142 kilomètres carrés
+142 km²|142 km²
+31,477 people (2021 census)|31,477 personnes (2021 recensement)
+31,477 (2021 census)|31,477 (2021 recensement)
+53 square kilometers|53 kilomètres carrés
+53 km²|53 km²
+10,464 people (2021 census)|10,464 personnes (2021 recensement)
+10,464 (2021 census)|10,464 (2021 recensement)
+22 square kilometers|22 kilomètres carrés
+22 km²|22 km²
+278,786 people (2022 census)|278,786 personnes (2022 recensement)
+278,786 (2022 census)|278,786 (2022 recensement)
+3,687 square kilometers of land|3,687 kilomètres carrés de terres
+3,687 km² of land|3,687 km² de terres
+264,596 people (2025 census)|264,596 personnes (2025 recensement)
+264,596 (2025 census)|264,596 (2025 recensement)
+18,576 square kilometers|18,576 kilomètres carrés
+18,576 km²|18,576 km²
+No permanent population; rotating research and support staff|Aucune population permanente; équipes de recherche et de soutien en rotation
+about 7,700 square kilometers (excludes Antarctic claim)|environ 7,700 kilomètres carrés (hors revendication antarctique)
+~7,700 square kilometers (excludes Antarctic claim)|~7,700 km² (hors revendication antarctique)
+~7,700 km² (excludes Antarctic claim)|~7,700 km² (hors revendication antarctique)
+30,836 people (end of 2025)|30,836 personnes (fin 2025)
+30,836 (end of 2025)|30,836 (fin 2025)
+1,556 square kilometers of land (2026)|1,556 kilomètres carrés de terres (2026)
+1,556 km² of land (2026)|1,556 km² de terres (2026)
+54,684 people (1 January 2025)|54,684 personnes (1er janvier 2025)
+54,684 (1 January 2025)|54,684 (1er janvier 2025)
+1,393 square kilometers|1,393 kilomètres carrés
+1,393 km²|1,393 km²
+688,300 people (end of 2024)|688,300 personnes (fin 2024)
+688,300 (end of 2024)|688,300 (fin 2024)
+33.3 square kilometers of land (2024)|33.3 kilomètres carrés de terres (2024)
+33.3 km² of land (2024)|33.3 km² de terres (2024)
+7,510,800 people (end of 2025 provisional estimate)|7,510,800 personnes (fin 2025 estimation provisoire)
+7,510,800 (end of 2025 provisional estimate)|7,510,800 (fin 2025 estimation provisoire)
+about 1,115 square kilometers of land (2025)|environ 1,115 kilomètres carrés de terres (2025)
+~1,115 square kilometers of land (2025)|~1,115 km² de terres (2025)
+~1,115 km² of land (2025)|~1,115 km² de terres (2025)
+No permanent population; occasional expedition visits|Aucune population permanente; visites occasionnelles d’expéditions
+about 371 square kilometers (island areas change with volcanic activity)|environ 371 kilomètres carrés (la superficie des îles varie avec l’activité volcanique)
+~371 square kilometers (island areas change with volcanic activity)|~371 km² (la superficie des îles varie avec l’activité volcanique)
+~371 km² (island areas change with volcanic activity)|~371 km² (la superficie des îles varie avec l’activité volcanique)
+2,188 people (2021 census)|2,188 personnes (2021 recensement)
+2,188 (2021 census)|2,188 (2021 recensement)
+36 square kilometers|36 kilomètres carrés
+36 km²|36 km²
+42,449 people (1 January 2025 estimate)|42,449 personnes (1er janvier 2025 estimation)
+42,449 (1 January 2025 estimate)|42,449 (1er janvier 2025 estimation)
+34 square kilometers|34 kilomètres carrés
+34 km²|34 km²
+37,936 people (2022 usual-resident census)|37,936 personnes (2022 recensement de la population résidente habituelle)
+37,936 (2022 usual-resident census)|37,936 (2022 recensement de la population résidente habituelle)
+6.8 square kilometers (2026)|6.8 kilomètres carrés (2026)
+6.8 km² (2026)|6.8 km² (2026)
+49 square kilometers|49 kilomètres carrés
+49 km²|49 km²
+No permanent civilian population; temporary personnel on some islands|Aucune population civile permanente; personnel temporaire sur certaines îles
+Guadeloupean Creole|Créole guadeloupéen
+Martinican Creole|Créole martiniquais
+Réunion Creole|Créole réunionnais
+Cocos Malay|Malais des îles Cocos
+Hassaniya Arabic|Arabe hassaniyya
+Greenlandic (Kalaallisut)|Groenlandais (kalaallisut)
+Carolinian|Carolinien
+Manx|Mannois
+Niuean|Niuéen
+Tokelauan|Tokelauien
+Cook Islands Māori|Maori des îles Cook
+Wallisian|Wallisien
+Futunan|Futunien
+Tahitian|Tahitien
+Kanak languages|Langues kanak
+Faroese|Féroïen
+Privacy · Earthling|Confidentialité · Earthling
+Difficulty:|Niveau :
+Manage player|Gérer le joueur
+Player menu for|Menu du joueur pour
+Sign in and player preferences for|Connexion et préférences du joueur pour
+Round|Manche
+Streak|Série
+Page|Page
+Last|Derniers
+Updated|Mis à jour
+Sessions|Sessions
+Starts|Débuts
+Submitted|Envoyés
+Eligible|Admissibles
+Learners|Apprenants
+Connected to|Lié à
+Chichen Itza pyramid|Pyramide de Chichén Itzá
+Christ the Redeemer|Christ Rédempteur
+Christ the Redeemer (statue)|Christ Rédempteur (statue)
+Meroe pyramids|Pyramides de Méroé
+Pyramids of Meroë|Pyramides de Méroé
+Tigris and Euphrates marshes|Marais du Tigre et de l’Euphrate
+Mesopotamian Marshes|Marais de Mésopotamie
+Leptis Magna Roman ruins|Ruines romaines de Leptis Magna
+Sahara oases|Oasis du Sahara
+Sahara dunes of the Tenere|Dunes sahariennes du Ténéré
+Serengeti plains|Plaines du Serengeti
+Białowieża bison reserve|Réserve de bisons de Białowieża
+Białowieża Forest|Forêt de Białowieża
+A South American territory that is also an outermost region of the European Union|Un territoire sud-américain qui est aussi une région ultrapériphérique de l’Union européenne
+Guiana Space Centre|Centre spatial guyanais
+La Soufrière volcano|Volcan de la Soufrière
+Its butterfly-shaped main islands sit in the Lesser Antilles|Ses principales îles, en forme de papillon, se trouvent dans les Petites Antilles
+Territorial collectivity of France|Collectivité territoriale française
+Martinique’s territorial flag is shown.|Le drapeau territorial de la Martinique est affiché.
+Mount Pelée|Montagne Pelée
+Mount Pelée rises above an island shaped by volcanic activity|La montagne Pelée domine une île façonnée par l’activité volcanique
+One of the world’s most active volcanoes rises from this Indian Ocean island|L’un des volcans les plus actifs au monde s’élève sur cette île de l’océan Indien
+Local emblem shown. The French tricolour is the official national flag.|L’emblème local est affiché. Le drapeau tricolore français est le drapeau national officiel.
+Mount Choungui|Mont Choungui
+A vast coral lagoon surrounds much of the island group|Un vaste lagon corallien entoure une grande partie de l’archipel
+Caribbean public body of the Netherlands|Collectivité publique caribéenne des Pays-Bas
+A shared Caribbean Netherlands flag asset is shown; Bonaire also has a distinct island flag.|Un drapeau commun aux Pays-Bas caribéens est affiché; Bonaire possède aussi son propre drapeau.
+A shared Caribbean Netherlands flag asset is shown; Sint Eustatius also has a distinct island flag.|Un drapeau commun aux Pays-Bas caribéens est affiché; Saint-Eustache possède aussi son propre drapeau.
+A shared Caribbean Netherlands flag asset is shown; Saba also has a distinct island flag.|Un drapeau commun aux Pays-Bas caribéens est affiché; Saba possède aussi son propre drapeau.
+Washington Slagbaai National Park|Parc national Washington Slagbaai
+Protected reefs make the island a renowned shore-diving destination|Ses récifs protégés font de l’île une destination réputée pour la plongée depuis le rivage
+The Quill volcano|Volcan The Quill
+The island was once one of the Caribbean’s busiest trading ports|L’île était autrefois l’un des ports commerciaux les plus fréquentés des Caraïbes
+Mount Scenery|Mont Scenery
+Mount Scenery is the highest point in the Kingdom of the Netherlands.|Le mont Scenery est le point culminant du Royaume des Pays-Bas.
+External territory of Australia|Territoire extérieur de l’Australie
+Christmas Island’s territory flag is shown.|Le drapeau territorial de l’île Christmas est affiché.
+Christmas Island National Park|Parc national de l’île Christmas
+Millions of red crabs migrate from the forest to the sea each year|Chaque année, des millions de crabes rouges migrent de la forêt vers la mer
+Australian dollar|Dollar australien
+The Cocos (Keeling) Islands territory flag is shown.|Le drapeau territorial des îles Cocos (Keeling) est affiché.
+Direction Island lagoon|Lagon de l’île Direction
+Two coral atolls contain 27 islands, but only two are inhabited|Deux atolls coralliens comptent 27 îles, dont seulement deux sont habitées
+Norwegian Arctic archipelago under the Svalbard Treaty|Archipel arctique norvégien régi par le traité du Svalbard
+Svalbard uses the Norwegian flag.|Le Svalbard utilise le drapeau norvégien.
+Svalbard Global Seed Vault|Réserve mondiale de semences du Svalbard
+Polar night and midnight sun divide the year at this High Arctic archipelago|La nuit polaire et le soleil de minuit rythment l’année dans cet archipel du Haut-Arctique
+Norwegian krone|Couronne norvégienne
+Norwegian volcanic island in the Arctic Ocean|Île volcanique norvégienne de l’océan Arctique
+Jan Mayen uses the Norwegian flag.|Jan Mayen utilise le drapeau norvégien.
+Beerenberg volcano|Volcan Beerenberg
+The world’s northernmost active volcano dominates this remote island|Le volcan actif le plus septentrional du monde domine cette île isolée
+Disputed, UN-listed Non-Self-Governing Territory|Territoire contesté inscrit par l’ONU sur la liste des territoires non autonomes
+The Sahrawi flag is shown; sovereignty remains disputed.|Le drapeau sahraoui est affiché; la souveraineté demeure contestée.
+El Aaiún / Laayoune (disputed)|El-Ayoun / Laâyoune (contestée)
+Atlantic Sahara coast|Côte atlantique du Sahara
+A long sand berm crosses much of this disputed desert territory|Un long mur de sable traverse une grande partie de ce territoire désertique contesté
+Moroccan dirham and Sahrawi peseta|Dirham marocain et peseta sahraouie
+Self-governing territory within the Kingdom of Denmark|Territoire autonome au sein du Royaume du Danemark
+Greenland’s own flag is shown.|Le drapeau du Groenland est affiché.
+Ilulissat Icefjord|Fjord glacé d’Ilulissat
+Greenland ice sheet|Calotte glaciaire du Groenland
+The world’s largest island, with most of its surface covered by an ice sheet|La plus grande île du monde, dont la majeure partie est recouverte d’une calotte glaciaire
+Danish krone|Couronne danoise
+Commonwealth in political union with the United States|Commonwealth en union politique avec les États-Unis
+American Memorial Park|Parc commémoratif américain
+American Memorial Park on Saipan commemorates the people affected by the World War II Marianas campaign.|Le parc commémoratif américain de Saipan rend hommage aux personnes touchées par la campagne des Mariannes pendant la Seconde Guerre mondiale.
+US territory in the Caribbean|Territoire américain des Caraïbes
+Trunk Bay lies within Virgin Islands National Park on the island of Saint John.|Trunk Bay se trouve dans le parc national des îles Vierges, sur l’île de Saint John.
+US territory in Micronesia|Territoire américain de Micronésie
+War in the Pacific National Historical Park|Parc historique national de la Guerre du Pacifique
+The Asan Beach unit preserves a coastal landscape associated with the 1944 Battle of Guam.|Le secteur d’Asan Beach préserve un paysage côtier associé à la bataille de Guam de 1944.
+US territory in Polynesia|Territoire américain de Polynésie
+National Park of American Samoa|Parc national des Samoa américaines
+Its national park protects areas on three islands: Tutuila, Taʻu and Ofu.|Son parc national protège des zones sur trois îles : Tutuila, Taʻu et Ofu.
+El Morro overlooks the entrance to San Juan Bay.|El Morro domine l’entrée de la baie de San Juan.
+UK-administered territory claimed by Argentina|Territoire administré par le Royaume-Uni et revendiqué par l’Argentine
+King Edward Point (administrative station)|King Edward Point (station administrative)
+Grytviken is a former whaling station preserved for its heritage value.|Grytviken est une ancienne station baleinière préservée pour sa valeur patrimoniale.
+English (administration)|Anglais (administration)
+Chagos Archipelago, administered by the UK and claimed by Mauritius; sovereignty arrangements remain contested|Archipel des Chagos, administré par le Royaume-Uni et revendiqué par Maurice; les modalités de souveraineté restent contestées
+No permanent civilian capital|Aucune capitale civile permanente
+Diego Garcia is the largest island in the Chagos Archipelago.|Diego Garcia est la plus grande île de l’archipel des Chagos.
+No permanent civilian economy|Aucune économie civile permanente
+British Overseas Territory in the South Atlantic|Territoire britannique d’outre-mer de l’Atlantique Sud
+Jacob’s Ladder (Saint Helena)|Échelle de Jacob (Sainte-Hélène)
+Saint Helena, Ascension and Tristan da Cunha are three widely separated island groups in the South Atlantic.|Sainte-Hélène, Ascension et Tristan da Cunha sont trois groupes d’îles très éloignés les uns des autres dans l’Atlantique Sud.
+Saint Helena pound and pound sterling|Livre de Sainte-Hélène et livre sterling
+British Overseas Territory in the Pacific|Territoire britannique d’outre-mer du Pacifique
+Henderson Island|Île Henderson
+Henderson Island is a UNESCO World Heritage site and one of the four Pitcairn Islands.|L’île Henderson est inscrite au patrimoine mondial de l’UNESCO et fait partie des quatre îles Pitcairn.
+New Zealand dollar|Dollar néo-zélandais
+British Overseas Territory in the Caribbean|Territoire britannique d’outre-mer des Caraïbes
+Shoal Bay East is one of Anguilla’s white-sand beaches.|Shoal Bay East est l’une des plages de sable blanc d’Anguilla.
+East Caribbean dollar|Dollar des Caraïbes orientales
+UK-administered islands claimed by Argentina|Îles administrées par le Royaume-Uni et revendiquées par l’Argentine
+Gypsy Cove is a coastal wildlife site near Stanley.|Gypsy Cove est un site côtier d’observation de la faune près de Stanley.
+Falkland Islands pound|Livre des îles Malouines
+Queen Elizabeth II Botanic Park|Parc botanique de la reine Elizabeth II
+The botanic park on Grand Cayman supports conservation of the island’s blue iguanas.|Le parc botanique de Grand Cayman contribue à la conservation des iguanes bleus de l’île.
+Cayman Islands dollar|Dollar des îles Caïmans
+British Overseas Territory in the North Atlantic|Territoire britannique d’outre-mer de l’Atlantique Nord
+The historic town of St. George and its fortifications are a UNESCO World Heritage site.|La ville historique de Saint George et ses fortifications sont inscrites au patrimoine mondial de l’UNESCO.
+Bermudian dollar|Dollar bermudien
+The Baths on Virgin Gorda are known for their large granite boulders and sheltered pools.|Les Baths de Virgin Gorda sont connus pour leurs gros blocs de granite et leurs bassins abrités.
+Chalk Sound National Park|Parc national de Chalk Sound
+Chalk Sound National Park is on the island of Providenciales.|Le parc national de Chalk Sound se trouve sur l’île de Providenciales.
+Plymouth (Brades is the seat of government)|Plymouth (le siège du gouvernement est à Brades)
+Soufrière Hills volcano|Volcan de la Soufrière Hills
+Soufrière Hills is Montserrat’s active volcanic centre.|La Soufrière Hills est le centre volcanique actif de Montserrat.
+Self-governing British Crown Dependency|Dépendance autonome de la Couronne britannique
+Mont Orgueil Castle|Château de Mont-Orgueil
+Mont Orgueil is a medieval castle whose present construction began in 1204.|Mont-Orgueil est un château médiéval dont la construction actuelle a commencé en 1204.
+Pound sterling and Jersey pound|Livre sterling et livre de Jersey
+Castle Cornet|Château Cornet
+Castle Cornet stands beside the harbour of Saint Peter Port.|Le château Cornet se dresse près du port de Saint-Pierre-Port.
+Pound sterling and Guernsey pound|Livre sterling et livre de Guernesey
+Castle Rushen|Château Rushen
+Castle Rushen stands in Castletown, the island’s ancient capital.|Le château Rushen se trouve à Castletown, l’ancienne capitale de l’île.
+Pound sterling and Manx pound|Livre sterling et livre de l’île de Man
+Self-governing state in free association with New Zealand|État autonome en libre association avec la Nouvelle-Zélande
+Talava Arches|Arches de Talava
+Niue’s coastal limestone scenery includes the natural Talava Arches.|Le paysage calcaire côtier de Niue comprend les arches naturelles de Talava.
+Non-Self-Governing Territory administered by New Zealand|Territoire non autonome administré par la Nouvelle-Zélande
+No single capital; government rotates among the atolls|Pas de capitale unique; le gouvernement siège à tour de rôle dans les atolls
+Fakaofo atoll|Atoll de Fakaofo
+Tokelau consists of three atolls: Atafu, Nukunonu and Fakaofo.|Les Tokelau sont composées de trois atolls : Atafu, Nukunonu et Fakaofo.
+Te Rua Manga, also called the Needle, rises in the mountainous interior of Rarotonga.|Te Rua Manga, aussi appelé l’Aiguille, s’élève dans l’intérieur montagneux de Rarotonga.
+Constituent country within the Kingdom of the Netherlands|Pays constitutif du Royaume des Pays-Bas
+Arikok National Park|Parc national Arikok
+Arikok National Park protects roughly one-fifth of Aruba’s land area.|Le parc national Arikok protège environ un cinquième de la superficie terrestre d’Aruba.
+Aruban florin|Florin arubais
+Historic area of Willemstad|Quartiers historiques de Willemstad
+Willemstad’s historic districts developed around a natural harbour and are a UNESCO World Heritage site.|Les quartiers historiques de Willemstad se sont développés autour d’un port naturel et sont inscrits au patrimoine mondial de l’UNESCO.
+Caribbean guilder|Florin caribéen
+Overseas collectivity of France|Collectivité française d’outre-mer
+L’Arche Museum and Archives|Musée et Archives de L’Arche
+L’Arche in Saint-Pierre combines a museum with the territory’s archives.|L’Arche, à Saint-Pierre, réunit un musée et les archives du territoire.
+Mata-Utu Cathedral|Cathédrale de Mata-Utu
+The cathedral of Notre-Dame-de-l’Assomption stands in Mata Utu on Wallis.|La cathédrale Notre-Dame-de-l’Assomption se trouve à Mata Utu, sur Wallis.
+CFP franc|Franc CFP
+French overseas collectivity on the northern part of Saint Martin island|Collectivité française d’outre-mer dans la partie nord de l’île de Saint-Martin
+The French flag is shown.|Le drapeau français est affiché.
+Fort Louis (Saint Martin)|Fort Louis (Saint-Martin)
+Fort Louis overlooks Marigot on the French part of the island shared with Sint Maarten.|Le fort Louis domine Marigot, dans la partie française de l’île partagée avec Sint Maarten.
+Gustavia harbour|Port de Gustavia
+The name Gustavia reflects the island’s period under Swedish rule.|Le nom Gustavia rappelle la période pendant laquelle l’île était sous domination suédoise.
+Taputapuātea on Raiatea is a Polynesian ceremonial landscape recognised by UNESCO.|Taputapuātea, sur Raiatea, est un paysage cérémoniel polynésien reconnu par l’UNESCO.
+French Pacific territory with a special constitutional status|Territoire français du Pacifique doté d’un statut constitutionnel particulier
+Lagoons of New Caledonia|Lagons de Nouvelle-Calédonie
+Six marine areas form the UNESCO-listed Lagoons of New Caledonia.|Six zones marines constituent les lagons de Nouvelle-Calédonie inscrits au patrimoine mondial de l’UNESCO.
+French Southern and Antarctic Lands; Antarctic claims are subject to the Antarctic Treaty System|Terres australes et antarctiques françaises; les revendications antarctiques sont soumises au système du Traité sur l’Antarctique
+Saint-Pierre, Réunion (administrative headquarters)|Saint-Pierre, La Réunion (siège administratif)
+Kerguelen Islands|Îles Kerguelen
+The territory has no permanent population and includes several widely separated island districts.|Le territoire n’a pas de population permanente et comprend plusieurs districts insulaires très éloignés les uns des autres.
+French (administration)|Français (administration)
+Autonomous region of Finland|Région autonome de Finlande
+Kastelholm Castle|Château de Kastelholm
+Kastelholm Castle is one of Åland’s principal medieval historic buildings.|Le château de Kastelholm est l’un des principaux édifices médiévaux historiques d’Åland.
+Tinganes is the historic waterfront government quarter of Tórshavn.|Tinganes est le quartier gouvernemental historique du front de mer de Tórshavn.
+Special Administrative Region of China|Région administrative spéciale de Chine
+No separate capital|Pas de capitale distincte
+Historic Centre of Macao|Centre historique de Macao
+Macao’s historic centre reflects centuries of Chinese and Portuguese cultural exchange.|Le centre historique de Macao témoigne de siècles d’échanges culturels entre la Chine et le Portugal.
+Macanese pataca|Pataca de Macao
+Victoria Peak|Pic Victoria
+Victoria Peak overlooks Victoria Harbour and the surrounding city.|Le pic Victoria domine le port Victoria et la ville environnante.
+Hong Kong dollar|Dollar de Hong Kong
+Uninhabited Australian external territory in the southern Indian Ocean|Territoire extérieur australien inhabité du sud de l’océan Indien
+Big Ben (Heard Island)|Big Ben (île Heard)
+Big Ben is an active volcano capped by Mawson Peak on Heard Island.|Big Ben est un volcan actif surmonté du pic Mawson sur l’île Heard.
+No permanent resident community|Aucune communauté résidente permanente
+Australian external territory in the Pacific|Territoire extérieur australien du Pacifique
+Kingston and Arthur’s Vale Historic Area|Zone historique de Kingston et d’Arthur’s Vale
+Kingston and Arthur’s Vale is part of the UNESCO-listed Australian Convict Sites.|Kingston et Arthur’s Vale font partie des sites de bagnes australiens inscrits au patrimoine mondial de l’UNESCO.
+Constituent country within the Kingdom of the Netherlands on the southern part of Saint Martin island|Pays constitutif du Royaume des Pays-Bas dans la partie sud de l’île de Saint-Martin
+Fort Amsterdam (Sint Maarten)|Fort Amsterdam (Sint Maarten)
+Sint Maarten shares its island with the French collectivity of Saint Martin.|Sint Maarten partage son île avec la collectivité française de Saint-Martin.
+British Overseas Territory claimed by Spain|Territoire britannique d’outre-mer revendiqué par l’Espagne
+Rock of Gibraltar|Rocher de Gibraltar
+The Rock of Gibraltar overlooks the strait linking the Atlantic Ocean and the Mediterranean Sea.|Le rocher de Gibraltar domine le détroit qui relie l’océan Atlantique à la mer Méditerranée.
+Gibraltar pound|Livre de Gibraltar
+Uninhabited Norwegian dependency in the South Atlantic|Dépendance norvégienne inhabitée de l’Atlantique Sud
+This isolated volcanic island is largely covered by glaciers and protected as a nature reserve.|Cette île volcanique isolée est en grande partie couverte de glaciers et protégée comme réserve naturelle.
+Dispersed US islands in the Pacific and Caribbean|Îles américaines dispersées dans le Pacifique et les Caraïbes
+No single capital (dispersed islands)|Pas de capitale unique (îles dispersées)
+Palmyra Atoll|Atoll de Palmyra
+This statistical grouping comprises nine widely separated US island areas in the Pacific and Caribbean.|Ce regroupement statistique comprend neuf territoires insulaires américains très éloignés les uns des autres dans le Pacifique et les Caraïbes.
+Representative point at Palmyra Atoll; the islands are dispersed across the Pacific and Caribbean.|Point représentatif sur l’atoll de Palmyra; les îles sont dispersées dans le Pacifique et les Caraïbes.
+Combined land area not verified; islands reported separately|Superficie terrestre totale non vérifiée; îles présentées séparément
+Owner dashboard · EARTHLING|Tableau de bord propriétaire · EARTHLING
+EARTHLING home|Accueil EARTHLING
+Owner dashboard|Tableau de bord propriétaire
+Sign out|Se déconnecter
+Overview|Vue d’ensemble
+Checking access…|Vérification de l’accès…
+Continue with your authorized Google account.|Continuez avec votre compte Google autorisé.
+Period · UTC|Période · UTC
+Today|Aujourd’hui
+Last 7 days|7 derniers jours
+Last 30 days|30 derniers jours
+Last 90 days|90 derniers jours
+Refresh|Actualiser
+Export CSV|Exporter en CSV
+Activity report|Rapport d’activité
+Summary metrics and chart selection|Indicateurs récapitulatifs et choix des graphiques
+Usage totals count actions, not unique people.|Les totaux d’utilisation comptent les actions, pas les personnes distinctes.
+Daily activity|Activité quotidienne
+UTC dates|Dates UTC
+Daily trends are unavailable. Summary totals are shown above.|Les tendances quotidiennes sont indisponibles. Les totaux récapitulatifs figurent ci-dessus.
+No activity recorded in this period.|Aucune activité enregistrée pendant cette période.
+View daily totals|Voir les totaux quotidiens
+Daily activity totals|Totaux d’activité quotidienne
+Daily activity by UTC date|Activité quotidienne par date UTC
+Date · UTC|Date · UTC
+Page loads|Chargements de page
+Games started|Parties commencées
+Games completed|Parties terminées
+Verified signups|Inscriptions vérifiées
+Player and gameplay reports are unavailable. Refresh to retry.|Les rapports sur les joueurs et les parties sont indisponibles. Actualisez pour réessayer.
+Players|Joueurs
+Selected UTC period|Période UTC sélectionnée
+Verified accounts with saved quiz sessions or recorded online runs. Guests and unsynced play are excluded.|Comptes vérifiés ayant des quiz enregistrés ou des parties en ligne consignées. Les invités et les parties non synchronisées sont exclus.
+View player directory|Voir le répertoire des joueurs
+Gameplay|Parties
+Synced account records|Données de compte synchronisées
+Quiz results|Résultats des quiz
+Selected period by upload date. Legacy aggregate imports are excluded.|Période sélectionnée selon la date de transfert. Les anciennes importations agrégées sont exclues.
+Quiz difficulties|Niveaux des quiz
+Selected game regions|Régions de jeu sélectionnées
+Online run starts in the selected period. These are game choices, not visitor locations.|Débuts de parties en ligne pendant la période sélectionnée. Il s’agit de choix de jeu, pas de la localisation des visiteurs.
+Online runs & leaderboard|Parties en ligne et classement
+Runs started in the selected period, including unfinished runs. Timed quizzes can also appear in quiz history; these totals are separate.|Parties commencées pendant la période sélectionnée, y compris celles non terminées. Les quiz chronométrés peuvent aussi apparaître dans l’historique des quiz; ces totaux sont distincts.
+Selected puzzle dates from synced saves. Win rate uses completed puzzles; average guesses uses wins.|Dates des énigmes sélectionnées dans les sauvegardes synchronisées. Le taux de réussite porte sur les énigmes terminées; la moyenne des essais porte sur les réussites.
+Learning progress|Progression de l’apprentissage
+All-time current synced progress. Each country record belongs to one player.|Progression synchronisée actuelle, toutes périodes confondues. Chaque fiche de pays appartient à un joueur.
+About these numbers|À propos de ces chiffres
+Reloads and repeat games count again. Completion rate divides completed games by starts in this period; games can span dates, so this ratio can exceed 100%. Registered players are current verified accounts, including those created before this period.|Les rechargements et les parties répétées sont comptés à nouveau. Le taux d’achèvement divise les parties terminées par celles commencées pendant la période; une partie peut couvrir plusieurs dates, donc ce taux peut dépasser 100 %. Les joueurs inscrits sont les comptes vérifiés actuels, y compris ceux créés avant cette période.
+Charts show stored counts. Activity from before usage measurement began cannot be reconstructed.|Les graphiques montrent les comptes enregistrés. L’activité antérieure au début des mesures ne peut pas être reconstituée.
+Unique visitors, live visitors, device breakdowns, and traffic sources are not measured.|Les visiteurs uniques, les visiteurs en direct, les types d’appareils et les sources de trafic ne sont pas mesurés.
+Active game players count each account once across quiz uploads and online run starts. Played on 2+ dates means two distinct UTC dates with those records. Offline quiz uploads use the date received, not the original play date. Daily activity and learning-only activity are not included in these player counts.|Le nombre de joueurs actifs compte chaque compte une seule fois parmi les quiz transférés et les débuts de parties en ligne. « Jeu sur 2 dates ou plus » désigne deux dates UTC distinctes avec de telles données. Les quiz hors ligne utilisent la date de réception, pas celle de la partie. L’activité quotidienne et celle limitée à l’apprentissage sont exclues de ces comptes de joueurs.
+Leaderboard profiles are current totals across all time. Rank-eligible results use the eligibility flag saved with a submitted run; current public board visibility can differ. Scores are shown separately by game mode.|Les profils de classement sont les totaux actuels de toutes les périodes. Les résultats admissibles utilisent l’indicateur enregistré lors de l’envoi de la partie; leur visibilité publique actuelle peut différer. Les scores sont présentés séparément par mode.
+Player directory|Répertoire des joueurs
+Verified accounts · All time|Comptes vérifiés · Toutes périodes
+Owner access only. Joined dates show account verification. Game activity covers quiz uploads and online runs; their counts are separate.|Accès réservé au propriétaire. Les dates d’inscription indiquent la vérification du compte. L’activité comprend les transferts de quiz et les parties en ligne; leurs comptes sont distincts.
+Find a player|Trouver un joueur
+Search players by name, email, or leaderboard alias|Rechercher par nom, courriel ou pseudonyme de classement
+Name, email, or leaderboard alias|Nom, courriel ou pseudonyme de classement
+Clear|Effacer
+Player directory pages|Pages du répertoire des joueurs
+Previous|Précédent
+Couldn't load the leaderboard.|Impossible de charger le classement.
+Loading players…|Chargement des joueurs…
+Player directory unavailable. Use Search to retry.|Répertoire des joueurs indisponible. Utilisez la recherche pour réessayer.
+Verified player accounts, all time|Comptes de joueurs vérifiés, toutes périodes
+Leaderboard alias|Pseudonyme de classement
+Joined · UTC|Inscription · UTC
+Last recorded game · UTC|Dernière partie enregistrée · UTC
+Quiz sessions|Sessions de quiz
+Online starts|Débuts de parties en ligne
+No players match this search.|Aucun joueur ne correspond à cette recherche.
+No verified player accounts yet.|Aucun compte de joueur vérifié pour le moment.
+No matching players.|Aucun joueur correspondant.
+No verified players.|Aucun joueur vérifié.
+Practice quiz|Quiz d’entraînement
+Timed quiz|Quiz chronométré
+Globe Hunt|Chasse sur le globe
+Not recorded|Non enregistré
+Other / legacy|Autre / ancien
+Active game players|Joueurs actifs
+Played on 2+ dates|Jeu sur 2 dates ou plus
+Quiz players|Joueurs de quiz
+Quiz sessions / player|Sessions de quiz par joueur
+Saved quiz sessions|Sessions de quiz enregistrées
+Answer accuracy|Précision des réponses
+Best quiz streak|Meilleure série de quiz
+Saved quiz results by mode|Résultats de quiz enregistrés par mode
+Average score|Score moyen
+Average duration|Durée moyenne
+No saved quiz sessions in this period.|Aucune session de quiz enregistrée pendant cette période.
+Saved quiz sessions by difficulty|Sessions de quiz enregistrées par niveau
+No saved quiz difficulties in this period.|Aucun niveau de quiz enregistré pendant cette période.
+Online run starts by selected game region|Débuts de parties en ligne par région sélectionnée
+Game region|Région de jeu
+All countries|Tous les pays
+No online run starts in this period.|Aucun début de partie en ligne pendant cette période.
+Leaderboard profiles|Profils de classement
+All time · current|Toutes périodes · Actuel
+Online players|Joueurs en ligne
+Recorded starts|Débuts enregistrés
+Submitted results|Résultats envoyés
+Rank-eligible results|Résultats admissibles au classement
+Online runs by mode|Parties en ligne par mode
+No online runs started in this period.|Aucune partie en ligne commencée pendant cette période.
+Saved attempts|Tentatives enregistrées
+Win rate|Taux de réussite
+Average winning guesses|Moyenne des essais gagnants
+Country records|Fiches de pays
+Mastered records|Fiches maîtrisées
+Review answers|Réponses de révision
+Correct review answers|Bonnes réponses de révision
+Review accuracy|Précision des révisions
+Daily count|Compte quotidien
+Completion rate|Taux d’achèvement
+No starts recorded|Aucun début enregistré
+Completed ÷ started|Terminées ÷ commencées
+Registered players|Joueurs inscrits
+Total unavailable|Total indisponible
+Loading activity…|Chargement de l’activité…
+Request failed. Please refresh.|Échec de la demande. Actualisez la page.
+Invalid report response. Please refresh.|Réponse de rapport non valide. Actualisez la page.
+Sign in with your owner account to continue.|Connectez-vous avec votre compte propriétaire pour continuer.
+This account is not authorized for owner access.|Ce compte n’est pas autorisé à accéder à l’espace propriétaire.
+Request failed. Please retry.|Échec de la demande. Réessayez.
+Checking Google sign-in…|Vérification de la connexion Google…
+Could not verify access. Please reload.|Impossible de vérifier l’accès. Rechargez la page.
+Use up to 120 characters to search.|Utilisez au maximum 120 caractères pour la recherche.
+Google sign-in did not complete. Your device progress is safe. Please try again.|La connexion Google n’a pas abouti. Votre progression sur cet appareil est conservée. Réessayez.
+Could not save this game. Check browser storage.|Impossible d’enregistrer cette partie. Vérifiez le stockage du navigateur.
+Saved on this device. Cloud sync will retry when available.|Enregistré sur cet appareil. La synchronisation en ligne sera réessayée dès que possible.
+Google sign-in is already being checked. Please wait.|Une vérification de connexion Google est déjà en cours. Veuillez patienter.
+Use the Google sign-in button to choose an account.|Utilisez le bouton de connexion Google pour choisir un compte.
+Connect to the internet to sign in with Google. Device profiles still work offline.|Connectez-vous à Internet pour utiliser Google. Les profils locaux fonctionnent toujours hors ligne.
+The selected player changed. Choose your player and try Google sign-in again.|Le joueur sélectionné a changé. Choisissez votre joueur et réessayez la connexion Google.
+Google sign-in did not complete. Your device profile is safe. Please try again.|La connexion Google n’a pas abouti. Votre profil sur cet appareil est conservé. Réessayez.
+The selected player changed. Your device progress is safe. Please sign in again.|Le joueur sélectionné a changé. Votre progression locale est conservée. Reconnectez-vous.
+Could not finish Google sign-in. Your device profile is safe. Please try again.|Impossible de terminer la connexion Google. Votre profil local est conservé. Réessayez.
+Cannot reach the player service. Check your connection and retry.|Impossible de joindre le service des joueurs. Vérifiez votre connexion et réessayez.
+Enter an email address.|Entrez une adresse courriel.
+Sign-in link sent. Open it to switch to that player’s saved record.|Lien de connexion envoyé. Ouvrez-le pour accéder aux données enregistrées de ce joueur.
+Unable to send the magic link.|Impossible d’envoyer le lien de connexion.
+Not connected to server|Pas de connexion au serveur
+Check your email for a confirmation link!|Consultez vos courriels pour trouver le lien de confirmation!
+Connect to the internet to load the leaderboard.|Connectez-vous à Internet pour charger le classement.
+Sign in to join the leaderboard.|Connectez-vous pour participer au classement.
+Player changed. Reopen the leaderboard.|Le joueur a changé. Rouvrez le classement.
+Account changed. Reopen Santa’s Scroll.|Le compte a changé. Rouvrez le parchemin du père Noël.
+Could not connect to Santa's Scroll. Please retry.|Impossible d’accéder au parchemin du père Noël. Réessayez.
+Analytics service unavailable.|Service de statistiques indisponible.
+Analytics service unavailable. Please retry.|Service de statistiques indisponible. Réessayez.
+Sign-in service unavailable.|Service de connexion indisponible.
+Could not sign out. Please retry.|Impossible de vous déconnecter. Réessayez.
+All activities. Explore the globe, learn shapes, or start a game.|Toutes les activités. Explorez le globe, découvrez les silhouettes ou commencez une partie.
+Changing this starts a new game.|Cette modification lance une nouvelle partie.
+Close game setup|Fermer la configuration de la partie
+No countries. Change difficulty or region.|Aucun pays. Changez le niveau ou la région.
+Ranked challenge|Défi classé
+Finish this run to submit your score. Connection checked when you start.|Terminez cette partie pour envoyer votre score. La connexion est vérifiée au départ.
+Checking leaderboard connection...|Vérification de la connexion au classement…
+Name the country from the shape.|Nommez le pays à partir de sa silhouette.
+Effects off|Effets désactivés
+Effects on|Effets activés
+Enable sound effects|Activer les effets sonores
+Border Outline preview.|Aperçu du contour frontalier.
+Current round:|Manche actuelle :
+Current score:|Score actuel :
+Current streak:|Série actuelle :
+Flag hidden until the answer is revealed.|Drapeau masqué jusqu’à la révélation de la réponse.
+Answer revealed|Réponse révélée
+Answer:|Réponse :
+Landmark:|Site remarquable :
+Fact:|Fait :
+Flag revealed|Drapeau révélé
+Region revealed|Région révélée
+Connect to the internet to use email sign-in. Device profiles work offline.|Connectez-vous à Internet pour vous connecter par courriel. Les profils locaux fonctionnent hors ligne.
+Player profiles are unavailable while offline.|Les profils de joueurs sont indisponibles hors ligne.
+Run ended. Returning to the home screen.|Partie terminée. Retour à l’accueil.
+The country shape could not be loaded.|Impossible de charger la silhouette du pays.
+Flag unavailable|Drapeau indisponible
+The country name and answer result are still available.|Le nom du pays et le résultat de la réponse restent disponibles.
+Preview paused.|Aperçu en pause.
+Choose a country.|Choisissez un pays.
+Loading border…|Chargement de la frontière…
+Border outline unavailable.|Contour frontalier indisponible.
+No official capital|Aucune capitale officielle
+Area unavailable|Superficie indisponible
+Studying|En cours d’étude
+Switching to Explore will end your current Country Hunt.|Passer à Explorer mettra fin à votre chasse aux pays actuelle.
+Switching to Shapes will end your current Country Hunt.|Passer aux silhouettes mettra fin à votre chasse aux pays actuelle.
+Opening the Daily Puzzle will end your current Country Hunt.|Ouvrir l’énigme du jour mettra fin à votre chasse aux pays actuelle.
+Returning to all activities will end your current Country Hunt.|Revenir aux activités mettra fin à votre chasse aux pays actuelle.
+End Country Hunt before switching views.|Terminez la chasse aux pays avant de changer de vue.
+Explore mode. Shapes view.|Mode exploration. Vue des silhouettes.
+Explore mode. Globe view.|Mode exploration. Vue du globe.
+Country shapes view.|Vue des silhouettes de pays.
+Interactive globe view.|Vue du globe interactif.
+Country Hunt in progress.|Chasse aux pays en cours.
+Challenge mode. Choose Country Hunt or Shape Quiz.|Mode défi. Choisissez la chasse aux pays ou le quiz des silhouettes.
+Country Hunt is unavailable.|La chasse aux pays est indisponible.
+Daily Puzzle. Identify the mystery country.|Énigme du jour. Identifiez le pays mystère.
+Daily Puzzle is unavailable.|L’énigme du jour est indisponible.
+Back to Challenge.|Retour au défi.
+Back to Explore.|Retour à l’exploration.
+Explore mode. Browse country shapes at your pace.|Mode exploration. Découvrez les silhouettes des pays à votre rythme.
+Got it.|Trouvé!
+Easy money.|Facile!
+There it is.|Le voilà!
+Knew it.|Je le savais!
+That's the one.|C’est le bon!
+Play previews|Lancer les aperçus
+Pause previews|Mettre les aperçus en pause
+Exact match|Correspondance exacte
+Invalid guess|Réponse non valide
+No target available|Aucune cible disponible
+Geographic guidance is unavailable. Please try again.|Les indications géographiques sont indisponibles. Réessayez.
+Could not save your guess. Check your browser storage settings and try again.|Impossible d’enregistrer votre réponse. Vérifiez les paramètres de stockage du navigateur et réessayez.
+Switch to light mode|Passer au mode clair
+Switch to dark mode|Passer au mode sombre
+Start with familiar countries, multiple-choice answers and helpful clues.|Commencez avec des pays connus, des choix de réponses et des indices utiles.
+Timed challenge available|Défi chronométré disponible
+Optional visual hint|Indice visuel facultatif
+Pick the country|Choisissez le pays
+Explore more of the world with fewer clues.|Explorez davantage le monde avec moins d’indices.
+Reduced hints|Moins d’indices
+No labels. Name the country from its shape.|Aucune étiquette. Nommez le pays à partir de sa silhouette.
+Typed answer or current advanced mechanic|Réponse saisie ou mécanisme avancé actuel
+Limited hints|Indices limités
+Hard countries. No clues. One mistake can end the run.|Pays difficiles. Aucun indice. Une erreur peut mettre fin à la partie.
+Typed answer only|Réponse saisie uniquement
+No visual hints|Aucun indice visuel
+Type your answer|Saisissez votre réponse
+North Pole, 90 degrees north. Open Santa's workshop|Pôle Nord, 90 degrés nord. Ouvrir l’atelier du père Noël
+Select a territory or region|Sélectionnez un territoire ou une région
+Select a place|Sélectionnez un lieu
+Zoom to North Pole|Zoomer sur le pôle Nord
+Zoom to continent|Zoomer sur le continent
+Zoom to territory|Zoomer sur le territoire
+Use arrow keys to rotate, plus or minus to zoom, and Enter to select.|Utilisez les flèches pour tourner, plus ou moins pour zoomer et Entrée pour sélectionner.
+Interactive world globe. Use arrow keys to rotate and find matching places, plus or minus to zoom, and Enter to select.|Globe interactif. Utilisez les flèches pour tourner et trouver des lieux, plus ou moins pour zoomer et Entrée pour sélectionner.
+You appear to be offline. Reconnect, then try again.|Vous semblez hors ligne. Reconnectez-vous et réessayez.
+Country Hunt is waiting for the map. Retry when you are ready.|La chasse aux pays attend la carte. Réessayez quand vous êtes prêt.
+The interactive globe is unavailable. You can retry or use country search.|Le globe interactif est indisponible. Réessayez ou utilisez la recherche de pays.
+Country globe ready. Territory outlines are temporarily unavailable.|Globe des pays prêt. Les contours des territoires sont temporairement indisponibles.
+Find as many countries as you can.|Trouvez le plus de pays possible.
+Drag, zoom, or search the world.|Faites glisser, zoomez ou recherchez dans le monde.
+Country Hunt resumed.|Chasse aux pays reprise.
+Loading your first country…|Chargement de votre premier pays…
+Drag to explore. Select a country or territory to learn more.|Faites glisser pour explorer. Sélectionnez un pays ou un territoire pour en savoir plus.
+Turn haptics off|Désactiver les vibrations
+The map is unavailable. Search for any country or territory to view its facts.|La carte est indisponible. Recherchez un pays ou un territoire pour consulter ses informations.
+Connection restored. Try loading the map again.|Connexion rétablie. Réessayez de charger la carte.
+Drag to rotate, or use the rotation arrows.|Faites glisser pour tourner ou utilisez les flèches de rotation.
+Use arrow keys to explore.|Utilisez les flèches pour explorer.
+Google sign-in timed out.|Le délai de connexion Google a expiré.
+Google sign-in could not load.|Impossible de charger la connexion Google.
+Google sign-in failed. Retry. Your device profile is safe.|Échec de la connexion Google. Réessayez. Votre profil local est conservé.
+Player service unavailable.|Service des joueurs indisponible.
+Google sign-in could not load. Check your connection or browser settings, then retry. Your device profile is safe.|Impossible de charger la connexion Google. Vérifiez votre connexion ou les paramètres du navigateur et réessayez. Votre profil local est conservé.
+Your browser could not save the language preference.|Le navigateur n’a pas pu enregistrer la langue choisie.
+Use arrow keys to rotate and press Enter to choose it.|Utilisez les flèches pour tourner et Entrée pour sélectionner.
+Worldwide selected.|Monde entier sélectionné.
+Drag to rotate. Select a continent.|Faites glisser pour tourner. Sélectionnez un continent.
+Select a continent on the globe.|Sélectionnez un continent sur le globe.
+Choose a difficulty to rank.|Choisissez un niveau pour participer au classement.
+Can't connect. Try again or play for a personal score.|Connexion impossible. Réessayez ou jouez pour un score personnel.
+Sign in to rank.|Connectez-vous pour participer au classement.
+Choose a public nickname in Leaderboard to rank, or play for a personal score.|Choisissez un pseudonyme public dans Classement ou jouez pour un score personnel.
+Can't start a ranked run. Try again or play for a personal score.|Impossible de lancer une partie classée. Réessayez ou jouez pour un score personnel.
+No scores yet.|Aucun score pour le moment.
+Close search|Fermer la recherche
+Dismiss place details|Fermer les détails du lieu
+Daily, identify the mystery country|Énigme du jour, identifiez le pays mystère
+Daily Puzzle, identify the mystery country|Énigme du jour, identifiez le pays mystère
+Privacy unavailable|Politique de confidentialité indisponible
+Open privacy page|Ouvrir la politique de confidentialité
+Country border outline|Contour frontalier du pays
+Geographic guidance is unavailable.|Les indications géographiques sont indisponibles.
+Could not load geographic guidance. Try submitting your guess again.|Impossible de charger les indications géographiques. Envoyez à nouveau votre réponse.
+Already guessed!|Déjà proposé!
+Clipboard unavailable|Presse-papiers indisponible
+Santa is here|Le père Noël est là
+Don't show again|Ne plus afficher
+Close Santa introduction|Fermer la présentation du père Noël
+Saving your choice…|Enregistrement de votre choix…
+Could not save your choice. Please retry.|Impossible d’enregistrer votre choix. Réessayez.
+Your choice to hide the Santa sign-in introduction is saved privately to your account. This tab also remembers when it has shown the introduction during your current sign-in.|Votre choix de masquer la présentation du père Noël après la connexion est enregistré de façon privée dans votre compte. Cet onglet mémorise aussi si la présentation a déjà été affichée pendant votre connexion actuelle.
+Santa's Scroll|Le parchemin du père Noël
+Open Santa's Scroll|Ouvrir le parchemin du père Noël
+Tell Santa the names of your kids|Dites au père Noël comment s’appellent vos enfants
+Sign in to save names to your account.|Connectez-vous pour enregistrer des prénoms dans votre compte.
+First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.|Prénoms ou surnoms seulement. Jusqu’à 12 noms, visibles par toute personne utilisant votre compte connecté.
+Names for Santa's Scroll|Prénoms pour le parchemin du père Noël
+Names on Santa's Scroll|Prénoms sur le parchemin du père Noël
+First name or nickname|Prénom ou surnom
+Add name|Ajouter un prénom
+Save names|Enregistrer les prénoms
+Remove|Retirer
+Loading names…|Chargement des prénoms…
+Saving names…|Enregistrement des prénoms…
+Could not load names. Please retry.|Impossible de charger les prénoms. Réessayez.
+Could not save names. Please retry.|Impossible d’enregistrer les prénoms. Réessayez.
+Names saved. Find them at the North Pole.|Prénoms enregistrés. Retrouvez-les au pôle Nord.
+Use up to 12 names.|Ajoutez au maximum 12 prénoms.
+Use first names or nicknames without special symbols.|Utilisez des prénoms ou des surnoms sans symboles spéciaux.
+Each name must be between 1 and 40 characters.|Chaque prénom doit contenir entre 1 et 40 caractères.
+Each name only needs to be added once.|Chaque prénom ne doit être ajouté qu’une fois.
+Updated December 1, 2026|Mise à jour le 1er décembre 2026
+Santa's Scroll optionally saves first names or nicknames privately to your account in Supabase. They appear at the North Pole for anyone using your signed-in account. Other accounts cannot see them. You can edit or remove them in the player account menu. The surrounding names are fictional entries drawn from popular first names, not other players' records.|Le parchemin du père Noël permet d’enregistrer des prénoms ou des surnoms de façon privée dans votre compte Supabase. Ils apparaissent au pôle Nord pour toute personne utilisant votre compte connecté. Les autres comptes ne peuvent pas les voir. Vous pouvez les modifier ou les retirer dans le menu du compte joueur. Les prénoms qui les entourent sont des entrées fictives tirées de prénoms populaires et ne proviennent pas des données d’autres joueurs.
 Settings|Paramètres
 Language|Langue
 Changing language returns you home.|Changer de langue vous ramène à l’accueil.
@@ -137,7 +925,7 @@ Santa Claus waving beside a toy house and Christmas decorations|Le père Noël s
 The gift-wrapping department measures ribbon in reindeer-lengths.|Le service d’emballage mesure les rubans en longueurs de renne.
 Elf lunch breaks come with unlimited hot chocolate.|Les lutins ont droit à du chocolat chaud à volonté pendant leur pause-repas.
 Eight reindeer pull the sleigh. Rudolph makes nine when his bright nose is needed.|Huit rennes tirent le traîneau. Avec Rudolph et son nez lumineux, ils sont neuf.
-Every rooftop is a VIP parking spot for the sleigh.|Chaque toit est une place de stationnement VIP pour le traîneau.
+St. Nicholas was a bishop in Myra, in present-day Turkey, during the fourth century.|Saint Nicolas était évêque de Myre, dans l’actuelle Turquie, au quatrième siècle.
 Photo:|Photo :
 · Public domain|· Domaine public
 Wikipedia|Wikipédia

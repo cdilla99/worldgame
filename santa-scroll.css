@@ -1,0 +1,99 @@
+/* Enchanted parchment: scoped so the rest of the Atlas retains its own theme. */
+.santa-account[hidden], #santa-names-form[hidden], #santa-signin[hidden], #santa-retry[hidden] { display: none !important; }
+#atlas-utility-panel .santa-account { margin: 14px 0; border: 1px solid #bca15c; border-radius: 14px; background: radial-gradient(ellipse at top right, #90712440, transparent 70%), #153f35; color: #fff4d9; overflow: hidden; }
+#santa-account > summary { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 14px; cursor: pointer; list-style: none; }
+#santa-account > summary::-webkit-details-marker { display: none; }
+#santa-account > summary::marker { content: ''; }
+#santa-account > summary > span:nth-child(2) { display: grid; min-width: 0; gap: 5px; }
+#santa-account summary strong { color: #ffe3a0; font: 700 1.25rem/1.25 Georgia, serif; }
+#santa-account summary small { color: #f1e7d1; font: 400 .875rem/1.45 var(--font-body, sans-serif); }
+.santa-account-icon { display: block; flex: none; width: 64px; height: 76px; }
+.santa-portrait { display: block; width: 64px; height: 76px; overflow: visible; }
+.santa-portrait-turn { transform-origin: 56px 74px; transform: rotate(var(--santa-head-tilt, 0deg)); transition: transform 220ms ease-out; }
+.santa-portrait-face { transform: translate(var(--santa-face-x, 0px), var(--santa-face-y, 0px)); transition: transform 180ms ease-out; }
+.santa-portrait-pupils { transform: translate(var(--santa-eye-x, 0px), var(--santa-eye-y, 0px)); transition: transform 140ms ease-out; }
+.santa-portrait-bob { transform-origin: 56px 74px; animation: santa-head-laugh 5.6s ease-in-out -3.5s infinite paused; }
+.santa-portrait-mouth { transform-origin: 56px 84px; animation: santa-mouth-laugh 5.6s ease-in-out -3.5s infinite paused; }
+.santa-portrait-jaw { animation: santa-beard-laugh 5.6s ease-in-out -3.5s infinite paused; }
+.santa-portrait-moustache { animation: santa-moustache-laugh 5.6s ease-in-out -3.5s infinite paused; }
+.santa-portrait-eyes { transform-origin: 56px 63px; animation: santa-eye-blink 6.7s ease-in-out -1s infinite paused; }
+#atlas-utility-menu[open] .santa-portrait :is(.santa-portrait-bob, .santa-portrait-mouth, .santa-portrait-jaw, .santa-portrait-moustache, .santa-portrait-eyes) { animation-play-state: running; }
+#atlas-utility-menu .santa-portrait.is-resting :is(.santa-portrait-bob, .santa-portrait-mouth, .santa-portrait-jaw, .santa-portrait-moustache, .santa-portrait-eyes) { animation-play-state: paused; }
+@keyframes santa-head-laugh { 0%, 60%, 100% { transform: translateY(0) rotate(0deg); } 66%, 78%, 90% { transform: translateY(-1.5px) rotate(-1deg); } 72%, 84%, 96% { transform: translateY(1px) rotate(1deg); } }
+@keyframes santa-mouth-laugh { 0%, 60%, 100% { transform: scaleY(.25); } 66%, 78%, 90% { transform: scaleY(1); } 72%, 84%, 96% { transform: scaleY(.5); } }
+@keyframes santa-beard-laugh { 0%, 60%, 100% { transform: translateY(0); } 66%, 78%, 90% { transform: translateY(1.8px); } 72%, 84%, 96% { transform: translateY(.5px); } }
+@keyframes santa-moustache-laugh { 0%, 60%, 100% { transform: translateY(0); } 66%, 78%, 90% { transform: translateY(-1px); } 72%, 84%, 96% { transform: translateY(.4px); } }
+@keyframes santa-eye-blink { 0%, 44%, 48%, 100% { transform: scaleY(1); } 46% { transform: scaleY(.08); } }
+@media (prefers-reduced-motion: reduce) {
+  #atlas-utility-menu .santa-portrait :is(.santa-portrait-bob, .santa-portrait-mouth, .santa-portrait-jaw, .santa-portrait-moustache, .santa-portrait-eyes) { animation: none; }
+  .santa-portrait-turn, .santa-portrait-face, .santa-portrait-pupils { transform: none; transition: none; }
+}
+.santa-account-star { margin-left: auto; color: #efca77; font-size: 1.25rem; }
+#santa-account[open] .santa-account-star { transform: rotate(45deg); }
+#santa-account .santa-account-body { padding: 0 12px 14px; }
+#santa-account p { margin: 0 0 12px; color: #f1e7d1; font: 400 .875rem/1.5 var(--font-body, sans-serif); }
+#santa-account fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+#santa-name-inputs { display: grid; gap: 8px; }
+#santa-account .santa-name-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+#santa-account .santa-name-row label { flex: 1; min-width: 0; }
+#santa-account input { display: block; width: 100%; min-width: 0; min-height: 44px; box-sizing: border-box; padding: 10px; border: 1px solid #a6b6a5; border-radius: 8px; background: #fff8e9; color: #243b32; font: 400 1rem/1.4 var(--font-body, sans-serif); }
+#santa-account input::placeholder { color: #616e61; opacity: 1; }
+#santa-account button { width: auto; min-height: 44px; padding: 8px 10px; border: 1px solid #95ad9f; border-radius: 8px; background: #214e40; color: #fff4d9; font: 600 .875rem/1.4 var(--font-body, sans-serif); cursor: pointer; white-space: normal; }
+#santa-account button:hover { background: #32634e; }
+#santa-account .santa-account-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+#santa-account #santa-save-names { background: #f2cf81; border-color: #f2cf81; color: #243b32; }
+#santa-account #santa-save-names:hover { background: #ffe3a0; }
+#santa-account :disabled { opacity: .6; cursor: wait; }
+#santa-account #santa-add-name:disabled { cursor: default; }
+#santa-account #santa-account-status { margin: 12px 0 0; }
+#santa-account #santa-account-status:empty { display: none; }
+#santa-account #santa-retry { margin-top: 8px; }
+#santa-account :is(input,button,summary):focus-visible { outline: 3px solid #ffe3a0; outline-offset: 2px; }
+
+#explorer-santa-visit .santa-scroll-reveal { min-width: 0; padding-top: 8px; border-top: 1px solid var(--color-border, #4e6d5d); }
+#explorer-santa-visit .santa-scroll-reveal > summary { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; padding: 10px 12px; border: 1px solid #bda05a; border-radius: 8px; background: #183e32; color: #ffe3a0; box-shadow: inset 0 0 14px #ffe3a010; font: 600 .875rem/1.5 var(--font-body, sans-serif); cursor: pointer; list-style: none; }
+.santa-scroll-reveal > summary::after { content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(110deg, transparent 30%, #ffe3a038 50%, transparent 70%) 180% 0 / 250% 100% no-repeat; }
+.santa-scroll-reveal:not([open]) > summary::after { animation: santa-reveal-shimmer 4.5s ease-in-out infinite; }
+#explorer-santa-visit .santa-scroll-reveal > summary:hover { border-color: #ffe3a0; background-color: #214e40; }
+.santa-scroll-reveal > summary::-webkit-details-marker { display: none; }
+.santa-scroll-reveal > summary::marker { content: ''; }
+.santa-scroll-reveal > summary > span:last-child { color: #d7bb7a; font-size: 1.25rem; }
+.santa-scroll-reveal[open] > summary > span:last-child { transform: rotate(45deg); }
+.santa-scroll-reveal > summary:focus-visible { outline: 2px solid var(--color-focus, #ffe3a0); outline-offset: 2px; border-radius: 4px; }
+#explorer-santa-visit .santa-scroll { position: relative; isolation: isolate; min-width: 0; margin: 10px 0 8px; padding: 18px 12px 14px; border: 1px solid #c49a50; border-radius: 8px 8px 16px 16px; background: radial-gradient(ellipse at 50% 0, #fff9e7, transparent 70%), repeating-linear-gradient(0deg, #b48a2910 0 1px, transparent 1px 5px), #f2dfb3; box-shadow: inset 0 0 25px #9e6e2630; color: #635039; }
+.santa-scroll::before, .santa-scroll::after { content: ''; position: absolute; z-index: -1; left: 0; right: 0; height: 12px; border: 1px solid #aa813d; border-radius: 8px; background: linear-gradient(#f6e4ba, #d3ae68 70%, #a77c37); box-shadow: 0 2px 3px #0002; }
+.santa-scroll::before { top: -6px; }
+.santa-scroll::after { bottom: -5px; }
+.santa-scroll-seal { display: grid; place-items: center; width: 28px; height: 28px; margin: 0 auto 8px; border: 1px solid #b35141; border-radius: 50%; background: #963e34; color: #ffe3a0; box-shadow: inset 0 0 0 2px #963e34, inset 0 0 0 3px #d3936c; font-size: 1rem; }
+#explorer-santa-visit .santa-scroll h4 { color: #344d3b; text-align: center; font: 600 1.375rem/1.3 Georgia, serif; }
+.santa-scroll-rule { display: flex; align-items: center; gap: 10px; margin: 10px; color: #9b712c; font-size: .75rem; }
+.santa-scroll-rule::before, .santa-scroll-rule::after { content: ''; flex: 1; height: 1px; background: #ad8b4580; }
+.santa-scroll-window { max-height: min(360px, 48dvh); min-height: 140px; overflow-y: auto; padding: 4px 8px 12px; touch-action: pan-y; scrollbar-width: thin; scrollbar-color: #ad8b45 #eddbb5; border-radius: 8px; }
+.santa-scroll-window:focus-visible { outline: 2px solid #526b42; outline-offset: 2px; }
+#santa-scroll-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; margin: 0; padding: 0; list-style: none; }
+#santa-scroll-names li { display: flex; align-items: center; justify-content: center; gap: 4px; min-width: 0; padding: 6px 2px; color: #69543d; text-align: center; overflow-wrap: anywhere; font: italic 400 1.125rem/1.5 Georgia, serif; }
+#santa-scroll-names .santa-scroll-personal { color: #805514; font-size: 1.1875rem; font-weight: 700; }
+.santa-scroll-personal span { flex: none; font-size: .625rem; }
+#santa-scroll-names bdi { min-width: 0; }
+.santa-scroll-end { padding-top: 10px; text-align: center; color: #8a6527; font-size: .75rem; }
+@keyframes santa-reveal-shimmer { 0%, 20% { background-position: 180% 0; } 75%, 100% { background-position: -80% 0; } }
+@media (prefers-reduced-motion: reduce) { .santa-scroll-reveal:not([open]) > summary::after { animation: none; background-position: 50% 0; } }
+@media (max-height: 500px) { .santa-scroll-window { max-height: 190px; } }
+
+.santa-intro-dialog { box-sizing: border-box; width: min(380px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); margin: auto; padding: 24px; overflow-y: auto; border: 1px solid #bda05a; border-radius: 18px; background: radial-gradient(ellipse at top left, #89713733, transparent 65%), #183e32; color: #fff4d9; box-shadow: 0 18px 70px #0006; font: 400 1rem/1.5 var(--font-body, sans-serif); }
+.santa-intro-dialog::backdrop { background: #081b15a8; }
+.santa-intro-dialog > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.santa-intro-dialog h2 { margin: 0; color: #ffe3a0; font: 700 1.6rem/1.3 Georgia, serif; }
+.santa-intro-dialog > p { margin: 16px 0; }
+.santa-intro-dialog button { min-height: 44px; padding: 10px 14px; border: 1px solid #95ad9f; border-radius: 9px; background: #214e40; color: #fff4d9; font: 600 .875rem/1.4 var(--font-body, sans-serif); cursor: pointer; }
+.santa-intro-dialog header button { flex: none; width: 44px; padding: 0; border: 0; background: transparent; font-size: 1.7rem; }
+.santa-intro-choice { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; font-size: .875rem; }
+.santa-intro-choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: #f2cf81; }
+.santa-intro-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 20px; }
+#santa-intro-open { background: #f2cf81; border-color: #f2cf81; color: #243b32; }
+.santa-intro-dialog button:hover { filter: brightness(1.1); }
+.santa-intro-dialog :is(button,input):focus-visible { outline: 2px solid #ffe3a0; outline-offset: 3px; }
+.santa-intro-dialog :disabled { opacity: .6; cursor: wait; }
+#santa-intro-status { font-size: .875rem; }
+#santa-intro-status:empty { display: none; }
+@media (max-height: 400px) { .santa-intro-dialog { padding: 16px; } .santa-intro-actions { margin-top: 12px; } }

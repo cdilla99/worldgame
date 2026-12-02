@@ -3,8 +3,10 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "build": "npm run check:coverage && vite build",
+    "build": "npm run check:coverage && npm run check:translations && vite build",
     "check:coverage": "node scripts/check-explorer-coverage.mjs",
+    "check:translations": "node scripts/check-translations.mjs",
+    "test:e2e:translations": "npm run build && playwright test tests/e2e/component-translations.spec.mjs tests/e2e/legacy-translations.spec.mjs --project=chromium --workers=1",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*.test.mjs",

@@ -602,6 +602,21 @@
     } catch (_) { return { error: "Couldn't load the leaderboard." }; }
   }
 
+  // No owner ID is accepted: the database always scopes this private data to auth.uid().
+  async function santaRequest(method, args) {
+    if (!['get_santa_names', 'set_santa_names', 'get_santa_intro_preference', 'set_santa_intro_preference'].includes(method)) return { error: 'Unknown Santa operation.' };
+    try {
+      await init();
+      if (!supabase || !ready || !isClaimed()) return { error: 'Sign in to save names to your account.' };
+      var owner = currentUser.id;
+      var selected = profiles()?.active()?.id;
+      var result = await supabase.rpc(method, args || {});
+      if (owner !== currentUser?.id || selected !== profiles()?.active()?.id || !isClaimed()) return { error: 'Account changed. Reopen Santa’s Scroll.' };
+      if (result.error) return { error: "Could not connect to Santa's Scroll. Please retry." };
+      return { data: result.data };
+    } catch (_) { return { error: "Could not connect to Santa's Scroll. Please retry." }; }
+  }
+
   // The owner RPC authorizes each read in Postgres; browser checks grant no access.
   async function analyticsRequest(method, args) {
     if (!['analytics_owner_access', 'get_owner_analytics', 'get_owner_gameplay', 'get_owner_players'].includes(method)) return { error: 'Unknown analytics operation.' };
@@ -638,6 +653,7 @@
   }
 
   window.GeoWarsDB = {
+    santaRequest: santaRequest,
     countUsage: countUsage,
     analyticsRequest: analyticsRequest,
     ownerSignOut: ownerSignOut,

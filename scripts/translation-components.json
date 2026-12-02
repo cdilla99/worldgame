@@ -1,0 +1,1013 @@
+{
+  "santa-scroll": {
+    "html": [
+      {
+        "file": "index.html",
+        "ids": [
+          "santa-account",
+          "explorer-santa-visit",
+          "santa-intro-dialog"
+        ]
+      },
+      {
+        "file": "privacy.html",
+        "ids": [
+          "santa-intro-privacy"
+        ]
+      }
+    ],
+    "scripts": [
+      "santa-scroll.js",
+      "santa-portrait.js",
+      "santa-intro.js"
+    ],
+    "data": [
+      {
+        "file": "data/geographic-features.js",
+        "global": "GeoWarsExplorerFeatures",
+        "id": 2002,
+        "fields": [
+          "name",
+          "status",
+          "workshop.funFacts",
+          "workshop.bigMacPrice",
+          "workshop.cocaColaPrice"
+        ]
+      }
+    ],
+    "unchanged": [
+      "Big Mac",
+      "Coca-Cola · 330 ml"
+    ]
+  },
+  "territory-details": {
+    "data": [
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1001,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1002,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1003,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1004,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1005,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1006,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1007,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1008,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1009,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1010,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1011,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1012,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1013,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1014,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1015,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1016,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1017,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1018,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1019,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1020,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1021,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1022,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1023,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1024,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1025,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1026,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1027,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1028,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1029,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1030,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1031,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1032,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1033,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1034,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1035,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1036,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1037,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1038,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1039,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1040,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1041,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1042,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1043,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1044,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1045,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1046,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1047,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1048,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1049,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1050,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1051,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1052,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1053,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint",
+          "geometryNote"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1054,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "area_hint",
+          "geometryNote"
+        ]
+      },
+      {
+        "file": "data/territories.js",
+        "global": "GeoWarsExplorerTerritories",
+        "id": 1055,
+        "fields": [
+          "status",
+          "flagNote",
+          "capital",
+          "landmarks",
+          "fun_facts",
+          "main_languages",
+          "currency",
+          "population_hint",
+          "geometryNote",
+          "detail_notes.area"
+        ]
+      }
+    ],
+    "unchanged": [
+      "Papiamentu",
+      "Papiamento",
+      "Chamorro",
+      "Shimaore",
+      "Kibushi",
+      "Pitkern",
+      "Norfuk",
+      "Euro",
+      "CFP franc",
+      "Samoan",
+      "Fort Amsterdam (Sint Maarten)",
+      "Cayenne",
+      "Basse-Terre",
+      "Fort-de-France",
+      "Saint-Denis",
+      "Piton de la Fournaise",
+      "Mamoudzou",
+      "Kralendijk",
+      "Oranjestad",
+      "The Bottom",
+      "Flying Fish Cove",
+      "West Island",
+      "Longyearbyen",
+      "Olonkinbyen",
+      "Nuuk",
+      "Saipan",
+      "Charlotte Amalie",
+      "Trunk Bay",
+      "Hagåtña",
+      "Pago Pago",
+      "San Juan",
+      "Castillo San Felipe del Morro",
+      "Grytviken",
+      "Diego Garcia",
+      "Jamestown",
+      "Adamstown",
+      "The Valley",
+      "Shoal Bay East",
+      "Stanley",
+      "Gypsy Cove",
+      "George Town",
+      "Hamilton",
+      "St. George’s, Bermuda",
+      "Road Town",
+      "The Baths",
+      "Cockburn Town",
+      "Saint Helier",
+      "Saint Peter Port",
+      "Douglas",
+      "Alofi",
+      "Avarua",
+      "Te Rua Manga",
+      "Willemstad",
+      "Saint-Pierre",
+      "Mata Utu",
+      "Marigot",
+      "Gustavia",
+      "Papeete",
+      "Taputapuātea",
+      "Nouméa",
+      "Mariehamn",
+      "Tórshavn",
+      "Tinganes",
+      "Kingston",
+      "Philipsburg",
+      "Gibraltar",
+      "Olavtoppen"
+    ]
+  },
+  "owner-dashboard": {
+    "html": [
+      {
+        "file": "owner.html",
+        "ids": [
+          "owner-content"
+        ]
+      }
+    ],
+    "unchanged": [
+      "earthling",
+      "Date · UTC"
+    ]
+  }
+}

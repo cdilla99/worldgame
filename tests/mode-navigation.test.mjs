@@ -248,6 +248,9 @@ test('classic engines retain their order and the activity controller loads last'
     'privacy-dialog.js',
     'leaderboard.js',
     'player-settings.js',
+    'santa-scroll.js',
+    'santa-portrait.js',
+    'santa-intro.js',
     'activities.js'
   ]);
 

@@ -18,6 +18,7 @@
 - Use visible text only for actions, identifiers, rules, data, feedback, and actionable errors.
 - Avoid slogans, motivational sentences, repeated headings, and descriptions of obvious controls.
 - Keep accessible descriptions and country facts. Use short, consistent wording suitable for translation.
+- Register new or changed UI components in `scripts/translation-components.json`, including their HTML scopes, dynamic-message scripts, and data fields. `npm run check:translations` must pass; add focused French/Spanish browser coverage for their interactive states when browser testing is authorized. Limit unchanged-text exceptions to proper names or brands.
 
 ## Validation
 - Install reproducibly with `npm ci`.

@@ -3,8 +3,9 @@
   const db = window.GeoWarsDB;
   const reports = window.EarthlingOwnerReport;
   const $ = id => document.getElementById(id);
-  const number = new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 });
-  const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+  const locale = window.EarthlingI18n?.locale;
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });
+  const dateFormat = new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
   const metrics = [['page_loads', 'Page loads'], ['starts', 'Games started'],
     ['completions', 'Games completed'], ['signups', 'Verified signups']];
   let generation = 0;
@@ -250,7 +251,7 @@
       number.format(report[key]) + ' total from ' + formatDate(report.from) + ' to ' + formatDate(report.to) + '. Exact values are in View daily totals.'));
     for (const value of peak > 1 ? [peak, peak / 2, 0] : [1, 0]) {
       svg.append(svgElement('line', { x1: left, x2: right, y1: y(value), y2: y(value), class: 'chart-gridline' }));
-      svg.append(svgElement('text', { x: left - 10, y: y(value) + 4, 'text-anchor': 'end', class: 'chart-axis' }, new Intl.NumberFormat(undefined, { notation: 'compact' }).format(value)));
+      svg.append(svgElement('text', { x: left - 10, y: y(value) + 4, 'text-anchor': 'end', class: 'chart-axis' }, new Intl.NumberFormat(locale, { notation: 'compact' }).format(value)));
     }
     const points = report.daily.map((row, index) => [x(index), y(row[key])]);
     const line = points.map(([px, py], index) => (index ? 'L' : 'M') + px.toFixed(2) + ',' + py.toFixed(2)).join(' ');
@@ -259,7 +260,8 @@
     for (let i = 0; i < points.length; i++) {
       const [cx, cy] = points[i];
       const point = svgElement('circle', { cx, cy, r: report.days > 30 ? 2 : 3.5, class: 'chart-point' });
-      point.append(svgElement('title', {}, formatDate(report.daily[i].day) + ': ' + number.format(report.daily[i][key]) + ' ' + label.toLowerCase()));
+      const localizedLabel = window.EarthlingI18n?.text(label) || label;
+      point.append(svgElement('title', {}, formatDate(report.daily[i].day) + ': ' + number.format(report.daily[i][key]) + ' ' + localizedLabel.toLocaleLowerCase(locale)));
       svg.append(point);
     }
     svg.append(svgElement('text', { x: left, y: 250, class: 'chart-axis' }, formatDate(report.from)));
@@ -336,7 +338,7 @@
       renderReport(report);
       currentReport = report;
       const updated = report.as_of ? new Date(report.as_of) : new Date();
-      status('Updated ' + updated.toLocaleTimeString());
+      status('Updated ' + updated.toLocaleTimeString(locale));
       return true;
     } catch (_) {
       if (request === generation) status('Request failed. Please refresh.');
