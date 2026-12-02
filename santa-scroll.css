@@ -76,6 +76,12 @@
 .santa-scroll-personal span { flex: none; font-size: .625rem; }
 #santa-scroll-names bdi { min-width: 0; }
 .santa-scroll-end { padding-top: 10px; text-align: center; color: #8a6527; font-size: .75rem; }
+#explorer-santa-visit .santa-naughty-reveal > summary { background-color: #492e2c; border-color: #b88265; }
+#explorer-santa-visit .santa-naughty-reveal > summary:hover { background-color: #5c3834; border-color: #ffe3a0; }
+.santa-naughty-list { margin: 10px 0 8px; padding: 16px; border: 1px solid #c49a50; border-radius: 8px; background: #f2dfb3; color: #635039; }
+#explorer-santa-visit .santa-naughty-list h4 { color: #713d33; font: 600 1.25rem/1.4 Georgia, serif; }
+.santa-naughty-list ol { margin: 12px 0 0; padding-left: 28px; }
+.santa-naughty-list li { padding: 4px; overflow-wrap: anywhere; font: italic 400 1.125rem/1.5 Georgia, serif; }
 @keyframes santa-reveal-shimmer { 0%, 20% { background-position: 180% 0; } 75%, 100% { background-position: -80% 0; } }
 @media (prefers-reduced-motion: reduce) { .santa-scroll-reveal:not([open]) > summary::after { animation: none; background-position: 50% 0; } }
 @media (max-height: 500px) { .santa-scroll-window { max-height: 190px; } }

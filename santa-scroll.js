@@ -1,10 +1,10 @@
 /* Personal names stay in memory and in private account storage, never in analytics or device caches. */
 (function (root) {
   'use strict';
-  // Union of the Canadian and US top ten for 2024 (not records of other users).
+  // Canadian and US top ten for 2024, plus Bradford (not records of other users).
   // https://www150.statcan.gc.ca/n1/pub/11-627-m/11-627-m2025045-eng.htm
   // https://www.ssa.gov/news/en/press/releases/2025-05-09.html
-  const BACKGROUND_NAMES = Object.freeze(['Noah', 'Olivia', 'Liam', 'Charlotte', 'Theodore', 'Emma', 'Leo', 'Amelia', 'William', 'Sophia', 'Oliver', 'Sofia', 'Lucas', 'Mia', 'James', 'Chloe', 'Benjamin', 'Lily', 'Thomas', 'Ava', 'Elijah', 'Mateo', 'Henry', 'Isabella', 'Evelyn']);
+  const BACKGROUND_NAMES = Object.freeze(['Noah', 'Olivia', 'Liam', 'Charlotte', 'Theodore', 'Emma', 'Leo', 'Amelia', 'William', 'Sophia', 'Oliver', 'Sofia', 'Lucas', 'Mia', 'James', 'Chloe', 'Benjamin', 'Lily', 'Thomas', 'Ava', 'Elijah', 'Mateo', 'Henry', 'Isabella', 'Evelyn', 'Bradford']);
   const MAX_NAMES = 12;
   const nameKey = name => name.normalize('NFC').toLowerCase();
   function normalizeNames(values) {

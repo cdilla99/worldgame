@@ -17,6 +17,7 @@ const locales = {
     saved: 'Prénoms enregistrés. Retrouvez-les au pôle Nord.',
     saveError: 'Impossible d’enregistrer les prénoms. Réessayez.', loadError: 'Impossible de charger les prénoms. Réessayez.',
     region: 'Prénoms sur la liste des enfants sages du père Noël',
+    naughtyTitle: 'La liste des enfants pas sages du père Noël', naughtyOpen: 'Ouvrir la liste des enfants pas sages du père Noël',
     fact: 'Saint Nicolas était évêque de Myre, dans l’actuelle Turquie, au quatrième siècle.'
   },
   es: {
@@ -27,6 +28,7 @@ const locales = {
     saved: 'Nombres guardados. Encuéntralos en el Polo Norte.',
     saveError: 'No se pudieron guardar los nombres. Inténtalo de nuevo.', loadError: 'No se pudieron cargar los nombres. Inténtalo de nuevo.',
     region: 'Nombres en la lista de niños buenos de Papá Noel',
+    naughtyTitle: 'La lista de traviesos de Papá Noel', naughtyOpen: 'Abrir la lista de traviesos de Papá Noel',
     fact: 'San Nicolás fue obispo de Mira, en la actual Turquía, durante el siglo IV.'
   }
 };
@@ -118,6 +120,16 @@ for (const [language, copy] of Object.entries(locales)) for (const viewport of [
     expect(await page.locator('.santa-scroll').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({ path: `test-results/santa-scroll-${language}-${viewport.width}.png` });
+    const naughty = page.locator('#santa-naughty-reveal');
+    await expect(naughty).toHaveJSProperty('open', false);
+    await expect(naughty.locator('summary')).toHaveText(new RegExp(copy.naughtyOpen));
+    await naughty.locator('summary').click();
+    await expect(page.locator('#santa-naughty-title')).toHaveText(copy.naughtyTitle);
+    await expect(naughty.locator('li').first()).toHaveText('Olivia Chow');
+    await expectLocalized(page, '#santa-naughty-reveal');
+    expect(await naughty.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await naughty.scrollIntoViewIfNeeded();
+    await page.screenshot({ path: `test-results/santa-naughty-${language}-${viewport.width}.png` });
     expect(pageErrors).toEqual([]);
   });
 }
