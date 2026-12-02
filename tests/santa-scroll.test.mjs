@@ -35,6 +35,23 @@ test('names preserve accents and non-Latin scripts, with bounded input and safe 
   assert.equal(entries.filter(entry => entry.personal).length, 12);
 });
 
+test('more names append 30 unique entries without moving existing names or duplicating personal names', () => {
+  const { scrollEntries } = model();
+  const initial = plain(scrollEntries(['Zoë', 'Ethan'], 'family'));
+  for (const count of [10, 20, 30]) {
+    const entries = plain(scrollEntries(['Zoë', 'Ethan'], 'family', count));
+    assert.deepEqual(entries.slice(0, initial.length), initial);
+    assert.equal(entries.length, initial.length + Math.min(count, 29));
+    assert.equal(new Set(entries.map(entry => entry.name.toLowerCase())).size, entries.length);
+    assert.deepEqual(entries.filter(entry => entry.personal).map(entry => entry.name), ['Zoë', 'Ethan']);
+  }
+  const full = plain(scrollEntries([], '', 30));
+  assert.equal(full.length, scrollEntries([], '').length + 30);
+  assert.equal(full.some(entry => entry.name === 'Olivia'), false);
+  assert.ok(full.some(entry => entry.name === 'Bradford'));
+  assert.deepEqual(plain(scrollEntries([], '', 100)), full);
+});
+
 test('Supabase RPCs isolate families, deny direct access, validate input, and delete removed names', async () => {
   const db = new PGlite();
   const one = '11111111-1111-4111-8111-111111111111';

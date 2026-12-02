@@ -769,6 +769,7 @@ Saving your choice…|Enregistrement de votre choix…
 Could not save your choice. Please retry.|Impossible d’enregistrer votre choix. Réessayez.
 Your choice to hide the Santa sign-in introduction is saved privately to your account. This tab also remembers when it has shown the introduction during your current sign-in.|Votre choix de masquer la présentation du père Noël après la connexion est enregistré de façon privée dans votre compte. Cet onglet mémorise aussi si la présentation a déjà été affichée pendant votre connexion actuelle.
 Santa's Nice List|La liste des enfants sages du père Noël
+Show more names|Afficher plus de prénoms
 Santa's Naughty List|La liste des enfants pas sages du père Noël
 Open Santa's Naughty List|Ouvrir la liste des enfants pas sages du père Noël
 Open Santa's Nice List|Ouvrir la liste des enfants sages du père Noël

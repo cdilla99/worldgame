@@ -929,6 +929,7 @@ Saving your choice…|Guardando tu elección…
 Could not save your choice. Please retry.|No se pudo guardar tu elección. Inténtalo de nuevo.
 Your choice to hide the Santa sign-in introduction is saved privately to your account. This tab also remembers when it has shown the introduction during your current sign-in.|Tu elección de ocultar la presentación de Papá Noel al iniciar sesión se guarda de forma privada en tu cuenta. Esta pestaña también recuerda si ya ha mostrado la presentación durante tu inicio de sesión actual.
 Santa's Nice List|La lista de niños buenos de Papá Noel
+Show more names|Mostrar más nombres
 Santa's Naughty List|La lista de traviesos de Papá Noel
 Open Santa's Naughty List|Abrir la lista de traviesos de Papá Noel
 Open Santa's Nice List|Abrir la lista de niños buenos de Papá Noel

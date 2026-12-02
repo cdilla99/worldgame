@@ -75,6 +75,10 @@
 #santa-scroll-names .santa-scroll-personal { color: #805514; font-size: 1.1875rem; font-weight: 700; }
 .santa-scroll-personal span { flex: none; font-size: .625rem; }
 #santa-scroll-names bdi { min-width: 0; }
+#santa-more-names { display: block; min-height: 44px; max-width: 100%; margin: 12px auto 0; padding: 8px 16px; border: 1px solid #997235; border-radius: 8px; background: #e8c982; color: #4c3923; font: 600 .875rem/1.5 var(--font-body, sans-serif); cursor: pointer; }
+#santa-more-names:hover { background: #f8dda0; }
+#santa-more-names[hidden] { display: none; }
+#santa-more-names:focus-visible, #santa-scroll-names li:focus-visible { outline: 2px solid #526b42; outline-offset: 2px; }
 .santa-scroll-end { padding-top: 10px; text-align: center; color: #8a6527; font-size: .75rem; }
 #explorer-santa-visit .santa-naughty-reveal > summary { background-color: #492e2c; border-color: #b88265; }
 #explorer-santa-visit .santa-naughty-reveal > summary:hover { background-color: #5c3834; border-color: #ffe3a0; }

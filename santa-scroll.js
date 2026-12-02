@@ -1,10 +1,16 @@
 /* Personal names stay in memory and in private account storage, never in analytics or device caches. */
 (function (root) {
   'use strict';
-  // Canadian and US top ten for 2024, plus Bradford (not records of other users).
+  // Selected Canadian and US top-ten names for 2024, plus Bradford (not records of other users).
   // https://www150.statcan.gc.ca/n1/pub/11-627-m/11-627-m2025045-eng.htm
   // https://www.ssa.gov/news/en/press/releases/2025-05-09.html
-  const BACKGROUND_NAMES = Object.freeze(['Noah', 'Olivia', 'Liam', 'Charlotte', 'Theodore', 'Emma', 'Leo', 'Amelia', 'William', 'Sophia', 'Oliver', 'Sofia', 'Lucas', 'Mia', 'James', 'Chloe', 'Benjamin', 'Lily', 'Thomas', 'Ava', 'Elijah', 'Mateo', 'Henry', 'Isabella', 'Evelyn', 'Bradford']);
+  const BACKGROUND_NAMES = Object.freeze(['Noah', 'Liam', 'Charlotte', 'Theodore', 'Emma', 'Leo', 'Amelia', 'William', 'Sophia', 'Oliver', 'Sofia', 'Lucas', 'Mia', 'James', 'Chloe', 'Benjamin', 'Lily', 'Thomas', 'Ava', 'Elijah', 'Mateo', 'Henry', 'Isabella', 'Evelyn', 'Bradford']);
+  // Ontario birth registrations, 2013–2022: 15 most frequent additional names per sex.
+  // Provincial proxy for Toronto children aged roughly 4–13 in 2026; fictional entries only.
+  // Source: Government of Ontario, Open Government Licence – Ontario.
+  // https://data.ontario.ca/dataset/ontario-top-baby-names-female
+  // https://data.ontario.ca/dataset/ontario-top-baby-names-male
+  const MORE_NAMES = Object.freeze(['Abigail', 'Ethan', 'Emily', 'Jack', 'Ella', 'Jacob', 'Avery', 'Logan', 'Hannah', 'Nathan', 'Isla', 'Owen', 'Maya', 'Alexander', 'Aria', 'Mason', 'Mila', 'Daniel', 'Grace', 'Jackson', 'Scarlett', 'Adam', 'Sophie', 'Carter', 'Audrey', 'Gabriel', 'Elizabeth', 'Aiden', 'Claire', 'Ryan']);
   const MAX_NAMES = 12;
   const nameKey = name => name.normalize('NFC').toLowerCase();
   function normalizeNames(values) {
@@ -19,7 +25,7 @@
     return names;
   }
   // A seeded shuffle keeps the surrounding names and their positions consistent across visits/devices.
-  function scrollEntries(personalNames, seed) {
+  function scrollEntries(personalNames, seed, moreCount = 0) {
     const personal = normalizeNames(personalNames);
     const keys = new Set(personal.map(nameKey));
     const entries = BACKGROUND_NAMES.filter(name => !keys.has(nameKey(name))).map(name => ({ name, personal: false }));
@@ -31,6 +37,7 @@
       [entries[i], entries[j]] = [entries[j], entries[i]];
     }
     personal.forEach((name, index) => entries.splice(Math.min(2 + index * 3, entries.length), 0, { name, personal: true }));
+    entries.push(...MORE_NAMES.filter(name => !keys.has(nameKey(name))).slice(0, Math.max(0, Math.min(MORE_NAMES.length, moreCount))).map(name => ({ name, personal: false })));
     return entries;
   }
   root.EarthlingSanta = Object.freeze({ normalizeNames, scrollEntries });
@@ -41,6 +48,7 @@
   const fields = document.getElementById('santa-names-fields');
   const inputs = document.getElementById('santa-name-inputs');
   const list = document.getElementById('santa-scroll-names');
+  const more = document.getElementById('santa-more-names');
   const add = document.getElementById('santa-add-name');
   const retry = document.getElementById('santa-retry');
   const status = document.getElementById('santa-account-status');
@@ -52,12 +60,13 @@
   let loaded = false;
   let pending = false;
   let dirty = false;
+  let moreCount = 0;
   function accountOwner() {
     return root.GeoWarsDB?.isClaimed() ? root.GeoWarsProfiles?.active()?.cloudUserId || null : null;
   }
   function feedback(message) { status.textContent = text(message); }
   function renderScroll() {
-    list.replaceChildren(...scrollEntries(names, owner).map(entry => {
+    list.replaceChildren(...scrollEntries(names, owner, moreCount).map(entry => {
       const item = document.createElement('li');
       if (entry.personal) {
         item.className = 'santa-scroll-personal';
@@ -71,7 +80,19 @@
       item.append(label);
       return item;
     }));
+    if (more) more.hidden = scrollEntries(names, owner, MORE_NAMES.length).length === list.children.length;
   }
+  more?.addEventListener('click', () => {
+    const previousCount = list.children.length;
+    moreCount = Math.min(MORE_NAMES.length, moreCount + 10);
+    renderScroll();
+    const firstNew = list.children[previousCount];
+    if (firstNew) {
+      firstNew.tabIndex = -1;
+      firstNew.focus({ preventScroll: true });
+      firstNew.scrollIntoView({ block: 'nearest' });
+    }
+  });
   function updateAdd() { add.disabled = inputs.children.length >= MAX_NAMES; }
   function addRow(value = '') {
     const row = document.createElement('div');
