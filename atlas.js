@@ -645,9 +645,6 @@
     // First_Load: Explore with Globe (or Shapes if the markup preset it), and
     // Challenge_Panel unavailable.
     setView(screen.dataset.atlasView === 'shapes' ? 'shapes' : 'globe', { announce: false });
-    if (root.matchMedia?.('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches) {
-      setMode('challenge', { focus: false, announce: false });
-    }
     if (isHuntActive()) handleExplorerModeEvent({ mode: 'hunt', summary: false });
 
     root.GeoWars = root.GeoWars || {};

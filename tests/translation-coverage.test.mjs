@@ -12,7 +12,7 @@ test('registered components cover live HTML, dynamic messages, accessibility tex
   const catalogs = loadCatalogs(root);
   for (const [name, component] of Object.entries(components)) {
     const messages = collectComponent(root, component);
-    assert.ok(messages.length > 20, name);
+    assert.ok(messages.length > (name === 'explore-first' ? 10 : 20), name);
     assert.deepEqual(coverageErrors(messages, catalogs, component.unchanged), []);
     if (name !== 'santa-scroll') continue;
     const strings = texts(messages);

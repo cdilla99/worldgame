@@ -1120,7 +1120,15 @@ Return to the EARTHLING home page|Volver al inicio de EARTHLING
 Return to the Earthling Game home page|Volver al inicio de Earthling Game
 I built Earthling for my curious children. They were really interested in geography, the globe and learning more about the world, so I made an app we could explore together.|Creé Earthling para mis hijos curiosos. Les interesaba mucho la geografía y conocer el mundo, así que hice una aplicación que pudiéramos explorar juntos.
 Created by|Creado por
-Quiz|Quiz
+Quiz|Cuestionario
+Daily Quiz|Quiz diario
+Back to Quiz|Volver a los cuestionarios
+Quiz, Country Hunt and Shape Quiz|Cuestionarios de geografía, países y siluetas
+Daily Quiz, today's country|Quiz diario, el país de hoy
+Explore the globe|Explorar el globo
+Learn country shapes|Aprender las siluetas de los países
+Country Hunt quiz|Cuestionario de ubicación de países
+Shape quiz|Cuestionario de siluetas
 Practice|Práctica
 Practise|Practicar
 Challenge|Desafío

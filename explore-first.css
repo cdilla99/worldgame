@@ -1,0 +1,55 @@
+/* Discovery is the primary entry; quiz controls keep their existing handlers. */
+body.activity-navigation .atlas-primary-nav #btn-mode-explore { order: 0; }
+body.activity-navigation .atlas-primary-nav #btn-mode-challenge { order: 1; }
+body.activity-navigation .atlas-primary-nav #btn-open-worldle { order: 2; }
+@media (min-width: 768px) and (max-width: 1100px) {
+  body.activity-navigation #explorer .atlas-header > .atlas-primary-nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: start;
+  }
+}
+body.activity-navigation[data-activity='home'] #atlas-challenge-panel .activity-paths {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) max-content;
+  width: min(100%, 360px);
+  gap: 10px;
+}
+body.activity-navigation[data-activity='home'] #atlas-challenge-panel :is(#btn-explore-hunt, #btn-explore-shapes, #btn-challenge-hunt, #btn-challenge-shapes) {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-control-border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--color-text);
+}
+body.activity-navigation[data-activity='home'] #atlas-challenge-panel :is(#btn-explore-hunt, #btn-explore-shapes) {
+  background: var(--mode-accent, var(--palette-crest));
+  border-color: var(--mode-accent, var(--palette-crest));
+  color: #14251b;
+}
+body.activity-navigation[data-activity='home'] #atlas-challenge-panel .activity-paths .activity-action-label {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.35;
+}
+body.activity-navigation[data-activity='home'] #atlas-challenge-panel .activity-explore-path .activity-action-label { font-weight: 700; }
+body.activity-navigation[data-activity='home'] #atlas-challenge-panel .activity-action-icon { display: none; }
+@media (hover: hover) {
+  body.activity-navigation[data-activity='home'] #atlas-challenge-panel :is(#btn-explore-hunt, #btn-explore-shapes):hover { filter: brightness(1.08); }
+  body.activity-navigation[data-activity='home'] #atlas-challenge-panel :is(#btn-challenge-hunt, #btn-challenge-shapes):hover { background: var(--color-surface-raised); }
+}
+@media (max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse) {
+  body.activity-navigation[data-activity='home'] #atlas-challenge-panel .atlas-challenge-card { grid-template-areas: 'title art' 'actions actions'; }
+  body.activity-navigation[data-activity='home'] #atlas-challenge-panel .activity-paths { width: 100%; }
+  body.activity-navigation > .atlas-primary-nav #btn-mode-challenge { order: 1; }
+}

@@ -1,4 +1,10 @@
 {
+  "explore-first": {
+    "html": [
+      { "file": "index.html", "ids": ["atlas-primary-nav", "btn-explore-hunt", "btn-challenge-hunt", "btn-explore-shapes", "btn-challenge-shapes", "btn-explorer-hunt-free", "btn-feedback-home", "btn-home"] }
+    ],
+    "unchanged": []
+  },
   "santa-scroll": {
     "html": [
       {

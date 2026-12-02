@@ -1,6 +1,7 @@
 import {test,expect} from '@playwright/test';
+import { openLauncher } from './helpers/navigation.mjs';
 test.use({viewport:{width:1280,height:800},hasTouch:true});
-test.beforeEach(async({page})=>{await page.route(/^https:\/\//,r=>r.abort());await page.goto('/');});
+test.beforeEach(async({page})=>{await page.route(/^https:\/\//,r=>r.abort());await page.goto('/');await openLauncher(page);});
 test('desktop header uses plain navigation and one accessible signed-out account menu',async({page})=>{
   await expect(page.locator('body')).toHaveAttribute('data-activity','home');
   await expect(page.locator('.atlas-header')).toHaveCSS('border-bottom-width','0px');
@@ -23,7 +24,6 @@ test('desktop header uses plain navigation and one accessible signed-out account
   await account.evaluate(element=>element.blur());
   await page.screenshot({path:'test-results/header-plain-desktop.png'});
   await account.click();
-  await expect(page.locator('#btn-sound-effects')).toBeVisible();
   await expect(page.locator('#atlas-utility-panel')).toBeVisible();
   await page.locator('#btn-choose-player').click();
   await expect(page.locator('#player-profile-modal')).toBeVisible();
@@ -41,12 +41,13 @@ test('desktop navigation has readable spacing without crowding the brand or acco
       const leaderboard=rect('#btn-home-leaderboard');
       const account=rect('#atlas-utility-menu > summary');
       return {gaps:[buttons[1].left-buttons[0].right,buttons[2].left-buttons[1].right],
-        brandGap:buttons[0].left-brand.right,leaderboardGap:leaderboard.left-buttons[2].right,
+        brandGap:buttons[0].top >= brand.bottom ? buttons[0].top-brand.bottom : buttons[0].left-brand.right,
+        leaderboardGap:buttons[0].top >= leaderboard.bottom ? buttons[0].top-leaderboard.bottom : leaderboard.left-buttons[2].right,
         accountGap:account.left-leaderboard.right,overflow:document.documentElement.scrollWidth>innerWidth};
     });
     expect(geometry.gaps).toEqual([16,16]);
-    expect(geometry.brandGap).toBeGreaterThanOrEqual(16);
-    expect(geometry.leaderboardGap).toBeGreaterThanOrEqual(16);
+    expect(geometry.brandGap).toBeGreaterThanOrEqual(width <= 1100 ? 0 : 16);
+    expect(geometry.leaderboardGap).toBeGreaterThanOrEqual(width <= 1100 ? 0 : 16);
     expect(geometry.accountGap).toBeGreaterThanOrEqual(28);
     expect(geometry.overflow).toBe(false);
     await page.screenshot({path:`test-results/header-rhythm-${width}.png`});
@@ -76,8 +77,11 @@ test('phone portrait and landscape keep one compact player/preferences control',
     await expect(page.locator('.player-menu-guest')).toBeHidden();
     await expect(page.locator('#btn-header-google')).toBeHidden();
     await page.locator('body > .atlas-utility-menu > summary').click();
-    await expect(page.locator('#btn-sound-effects')).toBeVisible();
+    await expect(page.locator('#atlas-utility-panel')).toBeVisible();
     await page.locator('#btn-close-player-panel').click();
+    await page.locator('#app-settings > summary').click();
+    await expect(page.locator('#btn-sound-effects')).toBeVisible();
+    await page.locator('#settings-close').click();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });

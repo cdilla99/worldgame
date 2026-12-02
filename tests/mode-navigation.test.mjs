@@ -84,7 +84,7 @@ const classList = element => (element.attributes.class || '').split(/\s+/).filte
 
 const allIds = () => [...html.matchAll(/\sid="([^"]+)"/g)].map(match => match[1]);
 
-test('Mode_Nav is named "Atlas modes" with Explore, Play, Daily in order', () => {
+test('Mode_Nav is named "Atlas modes" with Explore, Quiz, Daily Quiz in order', () => {
   const nav = elementByOpenTag(html, /<nav\b[^>]*class="atlas-primary-nav"[^>]*>/);
   assert.equal(nav.attributes['aria-label'], 'Atlas modes');
 
@@ -94,7 +94,7 @@ test('Mode_Nav is named "Atlas modes" with Explore, Play, Daily in order', () =>
     'btn-mode-challenge',
     'btn-open-worldle'
   ]);
-  assert.deepEqual(buttons.map(strongLabel), ['Explore', 'Play', 'Daily']);
+  assert.deepEqual(buttons.map(strongLabel), ['Explore', 'Quiz', 'Daily Quiz']);
 
   for (const button of buttons) {
     assert.equal(button.attributes.type, 'button', `${button.attributes.id} is type="button"`);
@@ -113,8 +113,8 @@ test('Mode_Nav is named "Atlas modes" with Explore, Play, Daily in order', () =>
   assert.ok(!classList(challenge).includes('is-active'));
   assert.equal(challenge.attributes['aria-controls'], 'atlas-challenge-panel');
 
-  assert.ok(daily.attributes['aria-label'].includes('Daily Puzzle'));
-  assert.ok(daily.attributes['aria-label'].includes('Worldle'));
+  assert.ok(daily.attributes['aria-label'].includes('Daily Quiz'));
+  assert.ok(daily.attributes['aria-label'].includes("today's country"));
   assert.equal(daily.attributes['aria-pressed'], 'false');
   assert.equal(daily.attributes['aria-controls'], 'worldle-screen');
   assert.ok(classList(daily).includes('atlas-nav-worldle'));

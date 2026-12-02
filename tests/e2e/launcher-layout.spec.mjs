@@ -11,9 +11,13 @@ for(const viewport of [{width:320,height:568},{width:360,height:740},{width:390,
     await expect(page.locator('#btn-preview-motion')).toHaveCount(0);
     await expect(page.locator('#activity-hunt-preview canvas')).toBeVisible();
     await expect(page.locator('#activity-shape-preview svg')).toBeVisible();
-    for(const id of ['btn-explore-hunt','btn-challenge-hunt','btn-explore-shapes','btn-challenge-shapes']) await expect(page.locator('#'+id)).toBeInViewport({ratio:1});
+    for(const id of ['btn-explore-hunt','btn-challenge-hunt','btn-explore-shapes','btn-challenge-shapes']) {
+      await page.locator('#'+id).scrollIntoViewIfNeeded();
+      await expect(page.locator('#'+id)).toBeInViewport({ratio:1});
+    }
     const navigationTop=await page.locator('.atlas-primary-nav').evaluate(nav=>getComputedStyle(nav).position==='fixed' && getComputedStyle(nav).display!=='none' ? nav.getBoundingClientRect().top : innerHeight);
     for (const button of await page.locator('.activity-paths button').all()) {
+      await button.scrollIntoViewIfNeeded();
       const box = await button.boundingBox();
       expect(box.y + box.height).toBeLessThanOrEqual(navigationTop);
     }
@@ -24,22 +28,16 @@ for(const viewport of [{width:320,height:568},{width:360,height:740},{width:390,
     for(const {card,title,art,actions} of cards){
       expect(title.y).toBeGreaterThan(card.y);expect(actions.bottom).toBeLessThan(card.bottom);
       expect(art.right).toBeLessThanOrEqual(card.right);expect(art.y).toBeGreaterThan(card.y);
-      if (viewport.width < 960) expect(actions.right).toBeLessThanOrEqual(art.x);
+      if (viewport.width < 960) expect(actions.y).toBeGreaterThanOrEqual(art.bottom-1);
       else expect(actions.y).toBeGreaterThanOrEqual(art.bottom-1);
     }
     if(viewport.width>=768){expect(Math.abs(cards[0].actions.y-cards[1].actions.y)).toBeLessThan(1);}
-    await expect(page.locator('#btn-explore-hunt .activity-action-label')).toHaveText('Explore');
-    await expect(page.locator('#btn-explore-shapes .activity-action-label')).toHaveText('Learn');
+    await expect(page.locator('#btn-explore-hunt .activity-action-label')).toHaveText('Explore the globe');
+    await expect(page.locator('#btn-explore-shapes .activity-action-label')).toHaveText('Learn country shapes');
     for (const button of await page.locator('.activity-paths button').all()) {
       const box = await button.boundingBox();
-      expect(box.width).toBeLessThan(130);
-      if (viewport.width >= 960) expect(box.height).toBe(22);
-      else expect(box.height).toBeGreaterThanOrEqual(48);
-      if (viewport.width < 960) {
-        const label=button.locator('.activity-action-label');
-        await expect(label).toHaveCSS('font-size','15px');
-        expect((await label.boundingBox()).height).toBeGreaterThanOrEqual(44);
-      }
+      expect(box.width).toBeGreaterThanOrEqual(44);
+      expect(box.height).toBeGreaterThanOrEqual(44);
     }
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:`test-results/launcher-${viewport.width}.png`,scale:'css'});

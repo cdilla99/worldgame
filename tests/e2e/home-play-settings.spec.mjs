@@ -1,5 +1,6 @@
 import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
+import { sampleAccount } from './helpers/santa-account.mjs';
 test.use({ reducedMotion: 'reduce', hasTouch: true });
 test.beforeEach(async ({ page }) => { await page.route(/^https:\/\//, route => route.abort()); });
 
@@ -9,8 +10,8 @@ for (const viewport of [{ width:320,height:568 },{ width:390,height:844 },{ widt
     await page.goto('/');
     await openLauncher(page);
     const phone = viewport.width < 768 || (viewport.width <= 960 && viewport.height <= 500);
-    await expect(page.getByRole('button',{name:'Explore globe',exact:true})).toBeVisible();
-    await expect(page.getByRole('button',{name:'Learn shapes',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Explore the globe',exact:true})).toBeVisible();
+    await expect(page.getByRole('button',{name:'Learn country shapes',exact:true})).toBeVisible();
     await expect(page.locator('#btn-activity-daily')).toBeHidden();
     await expect(page.locator('#btn-open-worldle')).toBeVisible();
     for (const activity of ['hunt','shapes']) {
@@ -53,17 +54,19 @@ for (const viewport of [{ width:320,height:568 },{ width:390,height:844 },{ widt
         await openLauncher(page);
       }
     }
-    await page.getByRole('button',{name:'Explore globe',exact:true}).click();
+    await page.getByRole('button',{name:'Explore the globe',exact:true}).click();
     await expect(page.locator('#activity-settings-dialog')).not.toBeVisible();
-    await expect(page.getByRole('button',{name:'Search',exact:true})).toBeVisible();
+    await expect(page.locator(phone ? '.mobile-search-toggle' : '#explorer-country-search')).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   });
 }
 
 test('personal best uses actual complete local runs with matching settings',async({page})=>{
+  await sampleAccount(page);
   await page.goto('/');
+  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await page.evaluate(()=>{
-    localStorage.setItem('geowars-ranked-history',JSON.stringify([
+    localStorage.setItem('geowars-ranked-history:player:' + GeoWarsProfiles.active().id,JSON.stringify([
       {mode:'hunt',level:'adaptive',region:'all',duration:60,score:14},
       {mode:'hunt',level:'adaptive',region:'all',duration:20,score:99},
       {mode:'sprint',level:'adaptive',region:'all',duration:60,score:40}
@@ -118,13 +121,14 @@ for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844
 test('desktop place details stay in the adjacent panel and leaderboard text is readable', async ({page}) => {
   await page.setViewportSize({width:1440,height:900});
   await page.goto('/');
-  await page.getByRole('button',{name:'Explore globe',exact:true}).click();
+  await openLauncher(page);
+  await page.getByRole('button',{name:'Explore the globe',exact:true}).click();
   await expect(page.locator('#btn-explorer-view-details')).toBeHidden();
   await expect(page.locator('.explorer-info-panel')).toBeVisible();
   await page.evaluate(()=>GeoWars.activities.home());
   await page.locator('#btn-home-leaderboard').click();
   await expect(page.locator('#leaderboard-close svg')).toBeVisible();
-  await expect(page.locator('#leaderboard-name-rule')).toContainText('3 to 20 letters');
+  await expect(page.locator('#leaderboard-name-rule')).toContainText('3–20 letters');
   const html = await page.locator('body').textContent();
   expect(html).not.toMatch(/\u00c3\u2014|\u00e2\u20ac|\u00f0\u0178/);
   await page.locator('#leaderboard-close').click();

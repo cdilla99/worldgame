@@ -8,18 +8,17 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: activity home is centered, scales previews and exposes both paths`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    const phone = viewport.width < 768 || (viewport.width <= 960 && viewport.height <= 500);
-    await expect(page.locator('body')).toHaveAttribute('data-activity', phone ? 'hunt-explore' : 'home');
+    await expect(page.locator('body')).toHaveAttribute('data-activity', 'hunt-explore');
     await openLauncher(page);
     await expect(page.locator('.atlas-primary-nav')).toBeVisible();
     for (const id of ['btn-explore-hunt', 'btn-challenge-hunt', 'btn-explore-shapes', 'btn-challenge-shapes']) await expect(page.locator('#' + id)).toBeVisible();
     await expect(page.locator('#btn-activity-daily')).toBeHidden();
     for (const button of await page.locator('.activity-paths button').all()) {
-      await expect(button).toHaveAccessibleName(/^(Explore globe|Learn shapes|Play Country Hunt|Play Shape Quiz)$/);
+      await expect(button).toHaveAccessibleName(/^(Explore the globe|Learn country shapes|Country Hunt quiz|Shape quiz)$/);
       await expect(button.locator('.activity-action-label')).toBeVisible();
       const box = await button.boundingBox();
       expect(box.width).toBeGreaterThan(40);
-      expect(box.height).toBe(viewport.width >= 960 ? 22 : 48);
+      expect(box.height).toBeGreaterThanOrEqual(44);
     }
     await expect(page.locator('[data-level="cadet"]')).toBeHidden();
     await expect(page.locator('#btn-sprint')).toBeHidden();
@@ -41,15 +40,15 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 test('action labels remain visible on touch and keyboard navigation', async ({ page }) => {
   await page.goto('/');
   await openLauncher(page);
-  const explore = page.getByRole('button', { name: 'Explore globe', exact: true });
+  const explore = page.getByRole('button', { name: 'Explore the globe', exact: true });
   await explore.focus();
   await expect(explore.locator('.activity-action-label')).toBeVisible();
-  await expect(explore.locator('.activity-action-label')).toHaveText('Explore');
+  await expect(explore.locator('.activity-action-label')).toHaveText('Explore the globe');
   await page.keyboard.press('Tab');
-  const challenge = page.getByRole('button', { name: 'Play Country Hunt', exact: true });
+  const challenge = page.getByRole('button', { name: 'Country Hunt quiz', exact: true });
   await expect(challenge).toBeFocused();
   await expect(challenge.locator('.activity-action-label')).toBeVisible();
-  await expect(challenge.locator('.activity-action-label')).toHaveText('Play');
+  await expect(challenge.locator('.activity-action-label')).toHaveText('Quiz');
   await expect(explore.locator('.activity-action-label')).toBeVisible();
 });
 
@@ -104,6 +103,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 test('Country Hunt applies configured difficulty and confirms returning to Play', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-challenge-hunt').click();
   await page.locator('#play-difficulty').selectOption('expert');
   await page.locator('#btn-activity-start').click();
@@ -129,7 +129,7 @@ test('Shape Quiz Explore and Daily Puzzle are reachable from the activity home',
   await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-screen')).toBeVisible();
   await expect(page.locator('#activity-context')).toBeHidden();
-  await page.locator('#btn-explorer-home img').click();
+  await page.locator('#btn-explorer-home').click();
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
 });
 

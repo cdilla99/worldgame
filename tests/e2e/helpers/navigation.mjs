@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
 
-// Phones enter Explore directly. The Play tab opens the shared game launcher.
+// Every screen size enters Explore. The Quiz tab opens the shared launcher.
 export async function openLauncher(page) {
   if (await page.locator('body').getAttribute('data-activity') !== 'home') {
     await page.locator('#btn-mode-challenge').click();

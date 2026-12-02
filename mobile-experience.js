@@ -296,10 +296,6 @@
         if (settings) settings.open = false;
         if (settingsTitle) settingsTitle.textContent = 'Choose a region';
       }
-      const playButton = document.getElementById('btn-mode-challenge');
-      playButton?.setAttribute('aria-label', 'Play, Country Hunt and Shape Quiz');
-      const dailyButton = document.getElementById('btn-open-worldle');
-      dailyButton?.setAttribute('aria-label', phone.matches ? 'Daily, identify the mystery country' : 'Daily Puzzle, identify the mystery country');
       const timedLabel = document.querySelector('#btn-sprint .mode-title');
       if (timedLabel) timedLabel.textContent = phone.matches ? 'Timed' : 'Sprint';
       sync();

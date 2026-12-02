@@ -361,14 +361,10 @@
     try {
       if (!localStorage.getItem('earthling-quiz-preferences')) setup.querySelector('[data-level="adaptive"]')?.click();
     } catch (_) { /* Defaults remain playable if browser storage is blocked. */ }
-    home({ focus: false, announce: false });
+    if (root.location.hash === '#daily') atlas.openDailyPuzzle();
+    else atlas.showExplore({ view: 'globe', focus: false, announce: false });
     sync();
     root.renderPlayerContext?.();
-    if (root.location.hash === '#daily') atlas.openDailyPuzzle();
-    else if (root.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches) {
-      atlas.showExplore({ view: 'globe', focus: false, announce: false });
-      sync();
-    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
