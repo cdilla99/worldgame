@@ -118,3 +118,25 @@ test('starting a new Hunt resets the consumed country deck', () => {
   const picks = Array.from({ length: pool.length }, () => run.next());
   assert.equal(new Set(picks).size, pool.length);
 });
+
+test('Country Hunt applies difficulty boundaries to the full country collection on every refill', () => {
+  for (const level of ['adaptive', 'earthling', 'expert']) {
+    const run = harness('hunt', countries, level, () => 0.999999);
+    run.context.root.GeoWarsDifficulty = ladder;
+    const expected = countries.filter(card => {
+      if (level === 'expert') return card.difficulty === 'hard' || card.difficulty === 'expert';
+      return card.id !== 197;
+    });
+    const eligible = new Set(expected.map(card => card.id));
+    for (let pass = 0; pass < 2; pass++) {
+      const seen = new Set();
+      for (let index = 0; index < expected.length; index++) {
+        const id = run.next();
+        assert.ok(eligible.has(id), `out-of-level Hunt target ${id}`);
+        assert.ok(!seen.has(id), 'no repeats before the eligible pool is exhausted');
+        seen.add(id);
+      }
+      assert.deepEqual(seen, eligible);
+    }
+  }
+});

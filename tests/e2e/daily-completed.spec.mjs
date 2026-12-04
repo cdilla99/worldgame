@@ -6,8 +6,9 @@ for (const viewport of [{width:320,height:568},{width:844,height:390}]) {
       await page.setViewportSize(viewport);
       await page.route(/^https:\/\//,r=>r.abort());
       await page.goto('/');
-      await page.locator('#btn-activity-daily').click();
+      await page.locator('#btn-open-worldle').click();
       await expect(page.locator('#worldle-shape-art svg')).toBeVisible();
+      expect(await page.evaluate(() => GeoWarsDailyWorldle.selectDailyTarget(countryCards, '2026-07-03').id)).not.toBe(197);
       const game=await page.evaluate(()=>{
         const target=GeoWarsDailyWorldle.getDailyGame(countryCards).target;
         return {answer:target.name,wrong:countryCards.filter(c=>c.id!==target.id).slice(0,6).map(c=>c.name)};
@@ -22,8 +23,8 @@ for (const viewport of [{width:320,height:568},{width:844,height:390}]) {
       await expect(page.locator('#worldle-modal')).toBeVisible();
       await expect(page.locator('#worldle-modal-title')).toHaveText(won?'Solved':'Not solved');
       await page.locator('#btn-worldle-modal-close').click();
-      await page.locator('#btn-explorer-home').click();
-      await page.locator('#btn-activity-daily').click();
+      await page.locator('#btn-mode-explore').click();
+      await page.locator('#btn-open-worldle').click();
       await page.clock.install();
       await page.clock.runFor(1200);
       await expect(page.locator('#worldle-modal')).toBeHidden();

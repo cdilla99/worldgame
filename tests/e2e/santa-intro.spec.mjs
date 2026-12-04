@@ -7,6 +7,11 @@ const copies = {
   fr: { title: 'La liste des enfants sages du père Noël', open: 'Le père Noël est là', hide: 'Ne plus afficher', later: 'Pas maintenant', error: 'Impossible d’enregistrer votre choix. Réessayez.' },
   es: { title: 'La lista de niños buenos de Papá Noel', open: 'Papá Noel está aquí', hide: 'No volver a mostrar', later: 'Ahora no', error: 'No se pudo guardar tu elección. Inténtalo de nuevo.' }
 };
+const purposes = {
+  en: "These names will appear on Santa's Nice List at the North Pole.",
+  fr: 'Ces prénoms apparaîtront sur la liste des enfants sages du père Noël au pôle Nord.',
+  es: 'Estos nombres aparecerán en la lista de niños buenos de Papá Noel en el Polo Norte.'
+};
 async function settled(page) {
   await page.evaluate(async () => {
     await window.GeoWarsDB.init();
@@ -26,6 +31,7 @@ for (const language of ['en', 'fr', 'es']) for (const viewport of [{ width: 320,
     const dialog = page.locator('#santa-intro-dialog'), copy = copies[language];
     await expect(dialog).toBeVisible();
     await expect(page.locator('#santa-intro-title')).toHaveText(copy.title);
+    await expect(page.locator('#santa-intro-description')).toHaveText(purposes[language]);
     await expect(page.locator('#santa-intro-open')).toHaveText(copy.open);
     await expect(page.locator('.santa-intro-choice')).toContainText(copy.hide);
     await expect(page.locator('#santa-intro-later')).toHaveText(copy.later);

@@ -10,6 +10,7 @@ const component = JSON.parse(readFileSync(new URL('../../scripts/translation-com
 const english = [...new Set(collectComponent(root, component).map(entry => entry.text))];
 const locales = {
   fr: {
+    purpose: 'Ces prénoms apparaîtront sur la liste des enfants sages du père Noël au pôle Nord.',
     description: 'Dites au père Noël comment s’appellent vos enfants',
     title: 'La liste des enfants sages du père Noël', open: 'Ouvrir la liste des enfants sages du père Noël', place: 'Pôle Nord',
     input: 'Prénom ou surnom', add: 'Ajouter un prénom', save: 'Enregistrer les prénoms', remove: 'Retirer',
@@ -22,6 +23,7 @@ const locales = {
     fact: 'Saint Nicolas était évêque de Myre, dans l’actuelle Turquie, au quatrième siècle.'
   },
   es: {
+    purpose: 'Estos nombres aparecerán en la lista de niños buenos de Papá Noel en el Polo Norte.',
     description: 'Dile a Papá Noel cómo se llaman tus hijos',
     title: 'La lista de niños buenos de Papá Noel', open: 'Abrir la lista de niños buenos de Papá Noel', place: 'Polo Norte',
     input: 'Nombre de pila o apodo', add: 'Añadir nombre', save: 'Guardar nombres', remove: 'Quitar',
@@ -74,6 +76,8 @@ for (const [language, copy] of Object.entries(locales)) for (const viewport of [
     await expect(page.locator('#santa-account summary strong')).toHaveText(copy.title);
     await expect(page.locator('#santa-account summary small')).toHaveText(copy.description);
     await page.locator('#santa-account > summary').click();
+    await expect(page.locator('#santa-names-purpose')).toBeVisible();
+    await expect(page.locator('#santa-names-purpose')).toHaveText(copy.purpose);
     const editor = page.locator('#santa-name-inputs input');
     await expect(editor.first()).toHaveAttribute('placeholder', copy.input);
     await expect(page.locator('#santa-add-name')).toHaveText(copy.add);

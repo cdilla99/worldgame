@@ -52,6 +52,7 @@
   const add = document.getElementById('santa-add-name');
   const retry = document.getElementById('santa-retry');
   const status = document.getElementById('santa-account-status');
+  const visit = document.getElementById('santa-visit-north-pole');
   if (!card || !form || !list) return;
   const text = value => root.EarthlingI18n?.text(value) || value;
   let owner = null;
@@ -64,7 +65,10 @@
   function accountOwner() {
     return root.GeoWarsDB?.isClaimed() ? root.GeoWarsProfiles?.active()?.cloudUserId || null : null;
   }
-  function feedback(message) { status.textContent = text(message); }
+  function feedback(message) {
+    status.textContent = text(message);
+    if (visit) visit.hidden = !owner || !loaded || pending || dirty || !names.length;
+  }
   function renderScroll() {
     list.replaceChildren(...scrollEntries(names, owner, moreCount).map(entry => {
       const item = document.createElement('li');
@@ -104,7 +108,7 @@
     const input = document.createElement('input');
     input.type = 'text'; input.maxLength = 80; input.value = value;
     input.autocomplete = 'off'; input.spellcheck = false;
-    input.setAttribute('aria-describedby', 'santa-names-help');
+    input.setAttribute('aria-describedby', 'santa-names-purpose santa-names-help');
     input.placeholder = text('First name or nickname');
     input.setAttribute('translate', 'no');
     label.append(caption, input);
@@ -159,6 +163,20 @@
   });
   form.addEventListener('input', () => { dirty = true; feedback(''); });
   retry.addEventListener('click', () => { void loadNames(true); });
+  visit?.addEventListener('click', () => {
+    if (!owner || !loaded || pending || dirty || !names.length) return;
+    document.getElementById('btn-close-player-panel')?.click();
+    root.GeoWars.activities.explore('globe');
+    root.requestAnimationFrame(() => {
+      root.GeoWars.explorer.selectCountry(2002, { source: 'santa', animate: true });
+      const reveal = document.getElementById('santa-scroll-reveal');
+      reveal.open = true;
+      root.requestAnimationFrame(() => {
+        reveal.querySelector('summary').focus({ preventScroll: true });
+        reveal.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    });
+  });
   form.addEventListener('submit', async event => {
     event.preventDefault();
     if (!owner || !loaded || pending) return;

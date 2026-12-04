@@ -364,6 +364,7 @@
               <div class="santa-account-body">
                 <p id="santa-signin">Sign in to save names to your account.</p>
                 <form id="santa-names-form" hidden>
+                  <p id="santa-names-purpose">These names will appear on Santa's Nice List at the North Pole.</p>
                   <p id="santa-names-help">First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.</p>
                   <fieldset id="santa-names-fields" disabled>
                     <legend class="sr-only">Names for Santa's Nice List</legend>
@@ -372,6 +373,7 @@
                   </fieldset>
                 </form>
                 <p id="santa-account-status" role="status" aria-live="polite"></p>
+                <button id="santa-visit-north-pole" type="button" hidden>Visit North Pole</button>
                 <button id="santa-retry" type="button" hidden>Retry</button>
               </div>
             </details>
@@ -1177,7 +1179,7 @@
 
     <dialog id="santa-intro-dialog" class="santa-intro-dialog" aria-labelledby="santa-intro-title" aria-describedby="santa-intro-description">
       <header><h2 id="santa-intro-title">Santa's Nice List</h2><button id="santa-intro-close" type="button" aria-label="Close Santa introduction">×</button></header>
-      <p id="santa-intro-description">Tell Santa the names of your kids</p>
+      <p id="santa-intro-description">These names will appear on Santa's Nice List at the North Pole.</p>
       <label class="santa-intro-choice"><input id="santa-intro-hide" type="checkbox"><span>Don't show again</span></label>
       <p id="santa-intro-status" role="status" aria-live="polite"></p>
       <div class="santa-intro-actions"><button id="santa-intro-later" type="button">Not now</button><button id="santa-intro-open" type="button" aria-controls="atlas-utility-menu">Santa is here</button></div>
@@ -1372,17 +1374,17 @@
   <script src="data/countries.js?v=20260831-cy-ps197"></script>
   <script src="data/territories.js?v=20261124-territory-details1"></script>
   <script src="data/geographic-features.js?v=20261201-north-pole4"></script>
-  <script src="french.js?v=20261201-legacy-translations1"></script>
-  <script src="spanish.js?v=20261201-legacy-translations1"></script>
+  <script src="french.js?v=20261203-visit-pole1"></script>
+  <script src="spanish.js?v=20261203-visit-pole1"></script>
   <script src="country-text-fr.js?v=20261128-facts1"></script>
   <script src="country-text-es.js?v=20261128-facts1"></script>
   <script src="i18n.js?v=20261201-legacy-translations1"></script>
-  <script src="difficulty-ladder.js?v=20261115-auto1"></script>
+  <script src="difficulty-ladder.js?v=20261203-expert-pool1"></script>
   <script src="ladder-progress.js?v=20260803-ladder1"></script>
   <script src="player-profiles.js?v=20261117-rankings1"></script>
   <script src="learning-progress.js?v=20261115-auto1"></script>
   <script src="daily-challenge.js?v=20261014-worldle-nav1"></script>
-  <script src="daily-worldle.js?v=20261120-completed-return1"></script>
+  <script src="daily-worldle.js?v=20261203-expert-only1"></script>
   <script src="anthems.js"></script>
   <script src="supabase-client.js?v=20261201-intro1"></script>
   <script src="analytics.js?v=20261120-totals1"></script>
@@ -1396,7 +1398,7 @@
   <script src="shape-geometry.js?v=20261114-compact-outlines3"></script>
   <script src="ad-breaks.js"></script>
   <script src="country-names.js?v=20261128-fr1"></script>
-  <script src="app.js?v=20261129-no-repeat1"></script>
+  <script src="app.js?v=20261203-expert-pool1"></script>
   <script src="assets/globe-data.js?v=20260729-natural-earth"></script>
   <script src="interactive-globe.js?v=20261014-worldle-nav1"></script>
   <script src="geography.js?v=20260730-guidance1"></script>
@@ -1408,7 +1410,7 @@
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
   <script src="leaderboard.js?v=20261128-fr1"></script>
   <script src="player-settings.js"></script>
-  <script src="santa-scroll.js?v=20261201-signed-in-only1"></script>
+  <script src="santa-scroll.js?v=20261203-visit-pole1"></script>
   <script src="santa-portrait.js?v=20261201-portrait1"></script>
   <script src="santa-intro.js?v=20261201-intro1"></script>
   <script src="activities.js?v=20261124-desktop-hunt1"></script>

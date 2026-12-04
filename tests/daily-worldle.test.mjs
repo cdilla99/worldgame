@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { countries } from '../src/data/index.js';
 
 function installStubs() {
   const map = new Map();
@@ -52,6 +53,20 @@ test('selectDailyTarget is deterministic on the same date', () => {
   const targetNextDay = worldle.selectDailyTarget(mockCards, '2026-09-07');
   // It's a seeded selection across 5 items, so across days it should select based on seed
   assert.ok(targetNextDay && targetNextDay.name);
+});
+
+test('Daily excludes Expert-only targets without changing other seeded answers', () => {
+  for (const [day, id] of [['2026-12-03', 2], ['2026-12-04', 143], ['2026-12-05', 19], ['2027-01-01', 103]]) {
+    assert.equal(worldle.selectDailyTarget(countries, day).id, id);
+  }
+  const replacement = worldle.selectDailyTarget(countries, '2026-07-03');
+  assert.notEqual(replacement.id, 197, 'a date that previously chose Palestine receives an eligible replacement');
+  assert.deepEqual(worldle.selectDailyTarget(countries, '2026-07-03'), replacement);
+  for (let day = 0; day < 730; day++) {
+    const key = new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10);
+    assert.notEqual(worldle.selectDailyTarget(countries, key).id, 197, key);
+  }
+  assert.equal(worldle.selectDailyTarget([countries.find(card => card.id === 197)], '2026-07-03'), null);
 });
 
 test('calculateProximityPercent correctly translates distance to percentage', () => {

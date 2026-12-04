@@ -1,8 +1,10 @@
 (function (root, factory) {
-  const api = factory(root);
+  const difficulty = typeof module === 'object' && module.exports
+    ? require('./difficulty-ladder.js') : root.GeoWarsDifficulty;
+  const api = factory(root, difficulty);
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.GeoWarsDailyWorldle = api;
-}(typeof globalThis !== 'undefined' ? globalThis : window, function (root) {
+}(typeof globalThis !== 'undefined' ? globalThis : window, function (root, difficulty) {
   'use strict';
 
   const STORAGE_KEY = 'geowars-daily-worldle';
@@ -86,11 +88,14 @@
   // Pick deterministic target country card for the given day from the countries pool
   function selectDailyTarget(cards, targetDayKey) {
     const pool = Array.isArray(cards) ? cards.filter(c => c && Number.isFinite(Number(c.id))) : [];
-    if (!pool.length) return null;
+    const eligible = difficulty ? pool.filter(c => difficulty.isCountryAllowed('daily', c)) : pool;
+    if (!eligible.length) return null;
     const key = targetDayKey || dayKey();
     const rng = makeRng(hashSeed('worldle-target:' + key));
     const index = Math.floor(rng() * pool.length);
-    return pool[index];
+    // Preserve existing answers except days that selected an Expert-only country.
+    const original = pool[index];
+    return eligible.includes(original) ? original : eligible[Math.floor(rng() * eligible.length)];
   }
 
   // Calculate percentage proximity (100% is exact match, 0% is antipodal)

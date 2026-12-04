@@ -33,7 +33,11 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,
     await page.screenshot({path:`test-results/compact-peek-${test.info().project.name}-${viewport.width}.png`,scale:'css'});
     await page.locator('#country-sheet-toggle').click();
     await expect(page.locator('#explorer-country-population')).toBeVisible();
+    await expect(mac).toBeVisible();
+    await expect(page.locator('#explorer-economics-big-mac')).toBeHidden();
+    await expect(page.locator('#explorer-economics-salary')).toBeVisible();
     await expect(page.locator('.country-sheet-peek')).toHaveText(peekText);
+    await page.screenshot({path:`test-results/expanded-country-${test.info().project.name}-${viewport.width}.png`,scale:'css'});
     await page.locator('#country-sheet-toggle').click();
     for(const name of ['Sri Lanka','Bosnia and Herzegovina','United Arab Emirates']){
       await select(page,name);
@@ -46,6 +50,9 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:430,
     await select(page,'Afghanistan');
     await expect(mac).toBeHidden();
     await expect(page.locator('#explorer-economics-big-mac')).toHaveText("No McDonald's");
+    await page.locator('#country-sheet-toggle').click();
+    await expect(page.locator('#explorer-economics-big-mac')).toBeVisible();
+    await page.locator('#country-sheet-toggle').click();
     await select(page,'Andorra');
     await expect(mac.locator('strong')).toHaveText(/^~\$/);
     await select(page,'Sint Maarten');

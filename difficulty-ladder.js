@@ -14,6 +14,7 @@
   ]);
 
   const LEVEL_ORDER = Object.freeze(['adaptive', 'cadet', 'explorer', 'earthling', 'expert']);
+  const EXPERT_ONLY_COUNTRY_IDS = new Set([197]); // Palestine
 
   const LEVELS = Object.freeze({
     cadet: Object.freeze({
@@ -139,23 +140,28 @@
     return cloneLevel(LEVELS[normalizeLevelId(levelId)]);
   }
 
+  function isCountryAllowed(levelId, country) {
+    return Boolean(country) && (levelId === 'expert' || !EXPERT_ONLY_COUNTRY_IDS.has(Number(country.id)));
+  }
+
   function getLevelPool(levelId, countryIndex) {
     if (!Array.isArray(countryIndex)) {
       throw new TypeError('countryIndex must be an array');
     }
 
     const level = getLevel(levelId);
+    const eligible = countryIndex.filter(country => isCountryAllowed(level.id, country));
     if (level.poolKind === 'curated') {
       const ids = new Set(level.poolIds || []);
-      return countryIndex.filter(country => ids.has(country.id));
+      return eligible.filter(country => ids.has(country.id));
     }
     if (level.poolKind === 'broader') {
-      return countryIndex.filter(country => country && country.difficulty !== 'expert');
+      return eligible.filter(country => country && country.difficulty !== 'expert');
     }
     if (level.poolKind === 'hardest') {
-      return countryIndex.filter(country => country && (country.difficulty === 'hard' || country.difficulty === 'expert'));
+      return eligible.filter(country => country && (country.difficulty === 'hard' || country.difficulty === 'expert'));
     }
-    return [...countryIndex];
+    return eligible;
   }
 
   function applyContinentFilter(pool, continent) {
@@ -192,7 +198,7 @@
     return copy;
   }
 
-  function createChoices(correctCard, pool, choiceCount) {
+  function createChoices(correctCard, pool, choiceCount, levelId) {
     if (!correctCard || typeof correctCard !== 'object') {
       throw new TypeError('correctCard must be an object');
     }
@@ -201,7 +207,7 @@
     }
 
     const count = Math.max(2, Number.isInteger(choiceCount) ? choiceCount : 4);
-    const distractors = uniqueById(pool.filter(country => country.id !== correctCard.id));
+    const distractors = uniqueById(pool.filter(country => country.id !== correctCard.id && isCountryAllowed(levelId, country)));
     const selectedDistractors = shuffle(distractors).slice(0, Math.max(0, count - 1));
     return shuffle([correctCard, ...selectedDistractors]).slice(0, count);
   }
@@ -223,6 +229,7 @@
     LEVELS,
     getLevel,
     listLevels,
+    isCountryAllowed,
     getLevelPool,
     buildLevelDeck,
     createChoices,

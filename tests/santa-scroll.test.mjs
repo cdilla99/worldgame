@@ -137,7 +137,7 @@ function ui() {
     querySelectorAll(tag) { return this.children.flatMap(child => [...(child.tag === tag ? [child] : []), ...child.querySelectorAll(tag)]); }
     focus() {}
   }
-  const ids = ['santa-account', 'santa-names-form', 'santa-names-fields', 'santa-name-inputs', 'santa-scroll-names', 'santa-add-name', 'santa-retry', 'santa-account-status', 'santa-signin', 'explorer-santa-visit'];
+  const ids = ['santa-account', 'santa-names-form', 'santa-names-fields', 'santa-name-inputs', 'santa-scroll-names', 'santa-add-name', 'santa-retry', 'santa-account-status', 'santa-signin', 'explorer-santa-visit', 'santa-visit-north-pole'];
   const nodes = Object.fromEntries(ids.map(id => [id, new Element()]));
   nodes['santa-names-form'].append(nodes['santa-name-inputs']);
   let owner = 'one';
@@ -173,12 +173,15 @@ test('failed loads block edits; retry recovers; failed saves preserve drafts and
   const u = ui(); await u.flush();
   u.requests[0].resolve({ error: 'offline' }); await u.flush();
   assert.equal(u.nodes['santa-names-fields'].disabled, true);
+  assert.equal(u.nodes['santa-visit-north-pole'].hidden, true);
   assert.equal(u.nodes['santa-retry'].hidden, false);
   u.nodes['santa-retry'].listeners.click();
   u.requests[1].resolve({ data: ['Ada'] }); await u.flush();
   assert.equal(u.nodes['santa-names-fields'].disabled, false);
+  assert.equal(u.nodes['santa-visit-north-pole'].hidden, false);
   const input = u.nodes['santa-name-inputs'].querySelectorAll('input')[0];
   input.value = 'Bea'; u.nodes['santa-names-form'].listeners.input();
+  assert.equal(u.nodes['santa-visit-north-pole'].hidden, true, 'unsaved edits must be saved before visiting');
   u.events['geowars:explorer-country']();
   assert.equal(u.requests.length, 2, 'refresh cannot overwrite an unsaved edit');
   const saving = u.nodes['santa-names-form'].listeners.submit({ preventDefault() {} });
@@ -189,6 +192,9 @@ test('failed loads block edits; retry recovers; failed saves preserve drafts and
   assert.deepEqual(plain(u.requests[3].args), { chosen_names: ['Bea'] });
   u.requests[3].resolve({ data: ['Bea'] }); await second;
   assert.equal(JSON.stringify(u.nodes['santa-scroll-names']).includes('Bea'), true);
+  assert.equal(u.nodes['santa-visit-north-pole'].hidden, false);
+  u.owner(null); u.events['geowars:auth-changed']();
+  assert.equal(u.nodes['santa-visit-north-pole'].hidden, true);
 });
 
 test('private transport rejects guests, unknown operations, and responses after player switches', async () => {

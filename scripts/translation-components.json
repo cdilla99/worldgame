@@ -11,6 +11,8 @@
         "file": "index.html",
         "ids": [
           "santa-account",
+          "santa-names-purpose",
+          "santa-visit-north-pole",
           "explorer-santa-visit",
           "santa-intro-dialog"
         ]

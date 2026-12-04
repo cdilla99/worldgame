@@ -15,7 +15,7 @@ export default defineConfig({
   },
   projects: [{
     name: 'webkit-mobile-native',
-    testMatch: ['mobile-native.spec.mjs', 'mobile-refinements.spec.mjs', 'launcher-layout.spec.mjs', 'header-navigation.spec.mjs', 'leaderboard-layout.spec.mjs', 'peru-flag.spec.mjs', 'mobile-control-visibility.spec.mjs', 'app-conventions.spec.mjs', 'nickname-choice.spec.mjs', 'territory-details.spec.mjs', 'landmark-photos.spec.mjs', 'compact-country-peek.spec.mjs', 'desktop-hunt.spec.mjs', 'mobile-hunt-input.spec.mjs', 'desktop-country-details.spec.mjs'],
+    testMatch: ['santa-visit.spec.mjs', 'santa-intro.spec.mjs', 'mobile-native.spec.mjs', 'mobile-refinements.spec.mjs', 'launcher-layout.spec.mjs', 'header-navigation.spec.mjs', 'leaderboard-layout.spec.mjs', 'peru-flag.spec.mjs', 'mobile-control-visibility.spec.mjs', 'app-conventions.spec.mjs', 'nickname-choice.spec.mjs', 'territory-details.spec.mjs', 'landmark-photos.spec.mjs', 'compact-country-peek.spec.mjs', 'desktop-hunt.spec.mjs', 'mobile-hunt-input.spec.mjs', 'desktop-country-details.spec.mjs'],
     use: { ...devices['iPhone 13'] },
   }, {
     name: 'chromium',

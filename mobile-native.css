@@ -315,6 +315,7 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
   body.activity-navigation.mobile-exploring .is-country-sheet :is(.explorer-country-facts, .explorer-more-facts) dd { margin: 0; color: var(--color-text); font-size: .8125rem; font-weight: 500; line-height: 1.4; }
   body.activity-navigation.mobile-exploring .is-country-sheet :is(#explorer-country-languages, #explorer-country-currency) { font-size: .75rem; font-weight: 400; }
   body.mobile-exploring .is-country-sheet .explorer-economics-values > div:has(#explorer-economics-coke) { display: none; }
+  body.mobile-exploring .is-country-sheet:has(.country-peek-big-mac:not([hidden])) .explorer-economics-values > div:has(#explorer-economics-big-mac) { display: none; }
   body.activity-navigation.mobile-exploring .is-country-sheet .explorer-more-details { margin: 0; border: 0; padding: 0; }
   body.activity-navigation.mobile-exploring .is-country-sheet .explorer-landmark-placeholder { margin: 0 0 12px; padding: 8px 0; border: 0; border-radius: 0; background: transparent; }
   body.activity-navigation.mobile-exploring .is-country-sheet .explorer-landmark-placeholder small { color: var(--color-muted); font-size: .6875rem; font-weight: 400; }

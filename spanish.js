@@ -935,6 +935,8 @@ Open Santa's Naughty List|Abrir la lista de traviesos de Papá Noel
 Open Santa's Nice List|Abrir la lista de niños buenos de Papá Noel
 The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories, Santa's workshop is here.|El Polo Norte geográfico está a 90°N, en el océano Ártico. En los cuentos de Navidad, aquí está el taller de Papá Noel.
 Tell Santa the names of your kids|Dile a Papá Noel cómo se llaman tus hijos
+These names will appear on Santa's Nice List at the North Pole.|Estos nombres aparecerán en la lista de niños buenos de Papá Noel en el Polo Norte.
+Visit North Pole|Visitar el Polo Norte
 Sign in to save names to your account.|Inicia sesión para guardar nombres en tu cuenta.
 First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.|Solo nombres de pila o apodos. Hasta 12 nombres, visibles para quienes usen tu cuenta con la sesión iniciada.
 Names for Santa's Nice List|Nombres para la lista de niños buenos de Papá Noel

@@ -1,5 +1,7 @@
 /* Enchanted parchment: scoped so the rest of the Atlas retains its own theme. */
 .santa-account[hidden], #santa-names-form[hidden], #santa-signin[hidden], #santa-retry[hidden] { display: none !important; }
+#santa-visit-north-pole[hidden] { display: none !important; }
+#santa-account #santa-visit-north-pole { margin-top: 12px; }
 #atlas-utility-panel .santa-account { margin: 14px 0; border: 1px solid #bca15c; border-radius: 14px; background: radial-gradient(ellipse at top right, #90712440, transparent 70%), #153f35; color: #fff4d9; overflow: hidden; }
 #santa-account > summary { display: flex; align-items: center; gap: 12px; min-height: 88px; padding: 14px; cursor: pointer; list-style: none; }
 #santa-account > summary::-webkit-details-marker { display: none; }

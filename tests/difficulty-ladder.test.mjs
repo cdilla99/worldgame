@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import test from 'node:test';
 import { createRequire } from 'node:module';
 import { readFile } from 'node:fs/promises';
 import { countries } from '../src/data/index.js';
@@ -52,3 +53,22 @@ assert.match(appSource, /function renderLocalSilhouette\(card\)/, 'remote silhou
 assert.match(appSource, /renderLocalSilhouette\(card\)\.catch\(\(\) => handleSilhouetteAssetFailure\(card\)\)/, 'the recovery panel is shown only after the local fallback also fails');
 
 console.log('difficulty ladder unit tests passed');
+
+test('Palestine is eligible only on Expert, including regional decks and answer options', () => {
+	const palestine = countries.find(card => card.id === 197);
+	assert.equal(palestine.name, 'Palestine');
+	for (const level of ladder.LEVEL_ORDER) {
+		for (const region of ['all', 'Asia']) {
+			const pool = ladder.buildLevelDeck(level, countries, region);
+			assert.equal(pool.some(card => card.id === palestine.id), level === 'expert', `${level} / ${region}`);
+		}
+		assert.equal(ladder.isCountryAllowed(level, palestine), level === 'expert');
+	}
+	for (const level of ['adaptive', 'earthling']) {
+		const correct = countries[0];
+		const choices = ladder.createChoices(correct, countries, countries.length, level);
+		assert.equal(choices.some(card => card.id === palestine.id), false, `${level} answer options`);
+		assert.equal(choices.length, 196);
+	}
+	assert.equal(ladder.buildLevelDeck('expert', countries, 'Europe').some(card => card.id === palestine.id), false);
+});

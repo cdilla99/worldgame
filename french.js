@@ -774,6 +774,8 @@ Santa's Naughty List|La liste des enfants pas sages du père Noël
 Open Santa's Naughty List|Ouvrir la liste des enfants pas sages du père Noël
 Open Santa's Nice List|Ouvrir la liste des enfants sages du père Noël
 Tell Santa the names of your kids|Dites au père Noël comment s’appellent vos enfants
+These names will appear on Santa's Nice List at the North Pole.|Ces prénoms apparaîtront sur la liste des enfants sages du père Noël au pôle Nord.
+Visit North Pole|Visiter le pôle Nord
 Sign in to save names to your account.|Connectez-vous pour enregistrer des prénoms dans votre compte.
 First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.|Prénoms ou surnoms seulement. Jusqu’à 12 noms, visibles par toute personne utilisant votre compte connecté.
 Names for Santa's Nice List|Prénoms pour la liste des enfants sages du père Noël

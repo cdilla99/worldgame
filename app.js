@@ -125,7 +125,7 @@ function filterDeck(levelId) {
 function buildChoices(correctCard, pool) {
   const level = getLevelConfig(state.level);
   if (difficultyLadder && typeof difficultyLadder.createChoices === 'function') {
-    return difficultyLadder.createChoices(correctCard, pool, level.choiceCount);
+    return difficultyLadder.createChoices(correctCard, pool, level.choiceCount, state.level);
   }
 
   let candidates = pool.filter(c => c.continent === correctCard.continent && c.id !== correctCard.id);
@@ -1454,7 +1454,8 @@ function startGame(options) {
 
   if (curatedIds && curatedIds.length) {
     const byId = new Map((window.countryCards || []).map(c => [Number(c.id), c]));
-    const ordered = curatedIds.map(id => byId.get(id)).filter(Boolean);
+    const ordered = curatedIds.map(id => byId.get(id)).filter(country => country
+      && (!difficultyLadder?.isCountryAllowed || difficultyLadder.isCountryAllowed(state.level, country)));
     // nextRound() pops from the end, so reverse to serve in the intended order.
     state.deck = ordered.slice().reverse();
     state.finiteDeck = true;
