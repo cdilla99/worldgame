@@ -30,6 +30,10 @@
 .leaderboard-dialog button:disabled { opacity: 0.5; cursor: default; }
 #leaderboard-dialog :focus-visible { outline: 2px solid var(--palette-mandarin, #f28c28) !important; outline-offset: 2px !important; }
 .leaderboard-filters { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; margin: 16px 0 24px; }
+.leaderboard-metric-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; margin-top: 12px; }
+.leaderboard-metric-switch button[aria-pressed=true] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+#leaderboard-metrics > p { margin: 8px 0 0; color: var(--color-muted); font-size: .8125rem; line-height: 1.45; }
+.leaderboard-game-count { display: block; color: var(--color-muted); font-size: .75rem; }
 .leaderboard-dialog label { display: grid; gap: 5px; font-size: 0.875rem; }
 .leaderboard-period-field { display: grid; align-content: start; gap: 5px; font-size: .875rem; }
 .leaderboard-period-field > span, .leaderboard-filters label { color: var(--color-muted); }
@@ -90,7 +94,11 @@
 .leaderboard-dialog #leaderboard-own-rank:not(:empty) { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin: 0; font-size: .8125rem; }
 .leaderboard-dialog #leaderboard-own-rank > span:not(.sr-only) { min-width: 0; overflow-wrap: anywhere; }
 .leaderboard-dialog #leaderboard-own-rank > strong { flex: none; font-size: 1.125rem; font-variant-numeric: tabular-nums; }
-@media (min-width: 640px) { .leaderboard-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#leaderboard-region-field { grid-column: 1 / -1; }
+@media (min-width: 640px) {
+  .leaderboard-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #leaderboard-region-field { grid-column: auto; }
+}
 .leaderboard-dialog summary::after { content: '+'; margin-left: auto; padding-left: 12px; }
 .leaderboard-dialog details[open] > summary::after { content: '-'; }
 #leaderboard-membership > summary::after { content: none; }

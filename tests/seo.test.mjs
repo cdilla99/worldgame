@@ -7,18 +7,22 @@ import { htmlMessages } from '../scripts/translation-coverage.mjs';
 
 const source = file => readFileSync(new URL('../' + file, import.meta.url), 'utf8');
 
-test('public pages identify the game and creator with distinct titles and consistent canonical and sharing URLs', () => {
+test('public pages use game-focused titles and descriptions with consistent canonical and sharing URLs', () => {
   const titles = new Set();
   for (const [file, canonical] of [['index.html', 'https://earthlinggame.com/'], ['about.html', 'https://earthlinggame.com/about.html'], ['privacy.html', 'https://earthlinggame.com/privacy.html']]) {
     const html = source(file);
     const title = html.match(/<title>([^<]+)<\/title>/)[1];
     titles.add(title);
-    assert.match(title, /Earthling Game/); assert.match(title, /Collin Dillon/);
+    assert.match(title, /Earthling Game/); assert.doesNotMatch(title, /Collin Dillon/);
+    for (const key of ['property="og:title"', 'name="twitter:title"']) {
+      assert.ok(html.includes(`<meta ${key} content="${title}"`));
+    }
     assert.ok(html.includes(`rel="canonical" href="${canonical}"`));
     assert.ok(html.includes(`property="og:url" content="${canonical}"`));
     for (const key of ['name="description"', 'property="og:description"', 'name="twitter:description"']) {
       const description = html.match(new RegExp('<meta ' + key + ' content="([^"]+)"'))[1];
-      for (const word of ['Earthling Game', 'Collin Dillon', 'earthlinggame']) assert.ok(description.includes(word), `${file}: ${word}`);
+      for (const word of ['Earthling Game', 'earthlinggame']) assert.ok(description.includes(word), `${file}: ${word}`);
+      assert.doesNotMatch(description, /Collin Dillon/);
     }
     assert.ok(html.includes('property="og:site_name" content="Earthling Game"'));
     const image = html.match(/property="og:image" content="([^"]+)"/)[1];
@@ -33,7 +37,7 @@ test('creator identity is connected to Toronto and the game without changing the
   assert.doesNotMatch(html, /id="site-creator"|id="site-title"/);
   assert.match(html, /href="\/about.html">About Earthling Game/);
   const about = source('about.html');
-  assert.match(about, /<title>Collin Dillon - Earthling Game Creator, Toronto<\/title>/);
+  assert.match(about, /<title>About Earthling Game<\/title>/);
   assert.match(about, /Created by <span itemprop="name">Collin Dillon<\/span>/);
   assert.match(about, /in Toronto for my curious children/);
   const match = html.match(/<script id="earthling-structured-data" type="application\/ld\+json">([\s\S]*?)<\/script>/);

@@ -56,7 +56,7 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,
     await expect(page.locator('#leaderboard-leave')).toBeHidden();
     await expect(page.locator('#leaderboard-rows tr')).toHaveCount(1);
     await expect(page.locator('#leaderboard-rows td').last()).toHaveText('8');
-    await expect(page.locator('#leaderboard-rows small')).toHaveText('Medium');
+    await expect(page.locator('#leaderboard-rows small')).toHaveText('Medium · Worldwide');
     await expect(page.locator('.leaderboard-you')).toHaveText('You');
     await expect(page.locator('#leaderboard-rows td').first()).toHaveCSS('background-color','rgba(215, 255, 100, 0.12)');
     await expect(page.locator('#leaderboard-rows td').last()).toHaveCSS('color','rgb(241, 238, 229)');
@@ -127,8 +127,8 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,
     await expect(page.locator('#leaderboard-rows td').first()).toHaveCSS('background-color','rgba(184, 174, 255, 0.12)');
     await expect(page.locator('#leaderboard-rows td').last()).toHaveCSS('color','rgb(241, 238, 229)');
     await page.locator('#leaderboard-difficulty').selectOption('explorer');
-    await expect(page.locator('#leaderboard-rows small')).toHaveCount(0);
-    expect(await page.evaluate(()=>__boardCalls.filter(c=>c.method==='get_leaderboard').at(-1).args)).toMatchObject({board_mode:'sprint',board_period:'month',board_level:'explorer',board_region:'all'});
+    await expect(page.locator('#leaderboard-rows small')).toHaveText('Worldwide');
+    expect(await page.evaluate(()=>__boardCalls.filter(c=>c.method==='get_leaderboard').at(-1).args)).toMatchObject({board_mode:'sprint',board_period:'month',board_level:'explorer',board_region:'*'});
     await page.keyboard.press('Escape');
     await expect(page.locator('#leaderboard-dialog')).toBeHidden();
   });

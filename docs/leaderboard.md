@@ -10,6 +10,10 @@ Historical behavior: `20261123000000_readable_leaderboard_nicknames.sql` enabled
 
 Ordinary Play and replay can rank completed timed Country Hunt and Shape Quiz runs, including Auto difficulty. The board labels the difficulty and supports an Auto filter. Practice and partial games remain personal. Previous scores are not backfilled.
 
+The leaderboard defaults to All regions, including saved regional games. A Region filter selects Worldwide or an individual region; Worldwide means games played with the full country pool. Rows show region context when viewing All regions. Regional scores remain saved under their original pool and do not become Worldwide scores.
+
+Best game is the default scoring method. Total points sums eligible completed 60-second runs and displays Games played for the selected game, period, difficulty and region. Country Hunt totals count countries found. Existing eligible history counts, with participation tokens and moderation preserved; partial, unranked and previous-participation runs do not count. Apply `20261207010000_leaderboard_totals.sql` before deploying this UI. The separate totals RPC preserves compatibility with clients using the original best-game RPC.
+
 The leaderboard shows participation and a Turn off leaderboard control. Joining again requires choosing and confirming a nickname. Turning off removes the public profile and records an account-scoped preference; automatic enrollment cannot override it. Turning back on creates a new entry token so previous scores stay hidden. Known previous departures with historical participation tokens are preserved during migration.
 
 `20261121000000_default_leaderboards.sql` adds a private RLS-protected preference table and authenticated enrollment RPC. Enrollment and run-ticket creation share one transaction and account lock. Existing time, payload, rate, overlap and moderation checks remain. No new account IDs, email addresses, or raw sessions are exposed in public responses.

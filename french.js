@@ -23,14 +23,12 @@ Wrong answers, skips and reveals: 0 points.|Erreur, pays passé ou réponse rév
 Edit nickname|Modifier le pseudonyme
 Try another|En proposer un autre
 Other players see this name on the leaderboard.|Les autres joueurs voient ce nom dans le classement.
-Earthling Game by Collin Dillon|Earthling Game de Collin Dillon
-Collin Dillon - Earthling Game Creator, Toronto|Collin Dillon - Créateur d’Earthling Game à Toronto
-Privacy - Earthling Game by Collin Dillon|Confidentialité - Earthling Game de Collin Dillon
-Play Earthling Game (earthlinggame) by Collin Dillon in Toronto. Explore 197 countries, find places on a 3D globe, and test your geography in country and shape quizzes.|Jouez à Earthling Game (earthlinggame) de Collin Dillon à Toronto. Explorez 197 pays, trouvez des lieux sur un globe 3D et testez votre géographie avec des quiz de pays et de silhouettes.
-Meet Collin Dillon, creator of Earthling Game (earthlinggame), a free geography game built in Toronto for curious children and families to explore the world.|Découvrez Collin Dillon, créateur d’Earthling Game (earthlinggame), un jeu de géographie gratuit conçu à Toronto pour les enfants curieux et les familles qui souhaitent explorer le monde.
-Privacy information for Earthling Game (earthlinggame), created by Collin Dillon: sign-in, saved progress, leaderboards and account data.|Informations de confidentialité d’Earthling Game (earthlinggame), créé par Collin Dillon : connexion, progression enregistrée, classements et données du compte.
-Earthling Game by Collin Dillon — orange globe logo on a dark green background|Earthling Game de Collin Dillon — logo de globe orange sur fond vert foncé
-About Earthling Game by Collin Dillon|À propos d’Earthling Game de Collin Dillon
+Earthling Game|Earthling Game
+Privacy - Earthling Game|Confidentialité - Earthling Game
+Play Earthling Game (earthlinggame). Explore 197 countries, find places on a 3D globe, and test your geography in country and shape quizzes.|Jouez à Earthling Game (earthlinggame). Explorez 197 pays, trouvez des lieux sur un globe 3D et testez votre géographie avec des quiz de pays et de silhouettes.
+Learn about Earthling Game (earthlinggame), a free geography game built for curious children and families to explore the world.|Découvrez Earthling Game (earthlinggame), un jeu de géographie gratuit conçu pour les enfants curieux et les familles qui souhaitent explorer le monde.
+Privacy information for Earthling Game (earthlinggame): sign-in, saved progress, leaderboards and account data.|Informations de confidentialité d’Earthling Game (earthlinggame) : connexion, progression enregistrée, classements et données du compte.
+Earthling Game — orange globe logo on a dark green background|Earthling Game — logo de globe orange sur fond vert foncé
 I built Earthling Game (earthlinggame) in Toronto for my curious children. They were really interested in geography, the globe and learning more about the world, so I made an app we could explore together.|J’ai créé Earthling Game (earthlinggame) à Toronto pour mes enfants curieux. Ils s’intéressaient beaucoup à la géographie, au globe et au monde, alors j’ai conçu une application que nous pourrions explorer ensemble.
 Hard unlocked!|Niveau Difficile débloqué !
 Expert unlocked!|Niveau Expert débloqué !
@@ -1106,6 +1104,15 @@ Explorer|Explorateur
 Auto|Auto
 Adjusts as you play.|S’adapte pendant le jeu.
 Region|Région
+All regions|Toutes les régions
+Best game|Meilleure partie
+Total points|Total des points
+Scoring method|Mode de classement
+Your highest score from one completed 60-second game.|Votre meilleur score sur une partie complète de 60 secondes.
+The sum of your completed 60-second scores in the selected period.|La somme de vos scores sur les parties complètes de 60 secondes pendant la période sélectionnée.
+Games played|Parties jouées
+Best game uses your highest completed 60-second score. Total points adds your completed 60-second scores. Both use the selected game, period, difficulty and region. Tied scores share a rank.|Meilleure partie utilise votre meilleur score sur une partie complète de 60 secondes. Total des points additionne vos scores sur les parties complètes de 60 secondes. Les deux utilisent le jeu, la période, la difficulté et la région sélectionnés. Les scores égaux partagent le même rang.
+Your best completed 60-second score ranks within the selected game, period, difficulty and region. Tied scores share a rank. Choose a difficulty and region to compare matching settings.|Votre meilleur score sur une partie complète de 60 secondes est classé selon le jeu, la période, la difficulté et la région sélectionnés. Les scores égaux partagent le même rang. Choisissez une difficulté et une région pour comparer les mêmes paramètres.
 Regions|Régions
 Worldwide|Monde entier
 Africa|Afrique

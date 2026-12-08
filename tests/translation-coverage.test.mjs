@@ -12,7 +12,7 @@ test('registered components cover live HTML, dynamic messages, accessibility tex
   const catalogs = loadCatalogs(root);
   for (const [name, component] of Object.entries(components)) {
     const messages = collectComponent(root, component);
-    assert.ok(messages.length > (name === 'daily-hints' ? 4 : name === 'quiz-scoring' ? 8 : name === 'nickname-suggestion' ? 3 : name === 'quiz-unlock' ? 2 : name === 'explore-first' ? 10 : 20), name);
+    assert.ok(messages.length > (name === 'daily-hints' ? 4 : name === 'quiz-scoring' ? 8 : name === 'nickname-suggestion' ? 3 : name === 'quiz-unlock' ? 2 : ['explore-first', 'leaderboard-regions'].includes(name) ? 10 : 20), name);
     assert.deepEqual(coverageErrors(messages, catalogs, component.unchanged), []);
     if (name !== 'santa-scroll') continue;
     const strings = texts(messages);

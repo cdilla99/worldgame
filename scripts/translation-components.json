@@ -1,4 +1,8 @@
 {
+  "leaderboard-regions": {
+    "html": [{ "file": "index.html", "ids": ["leaderboard-region-field", "leaderboard-ranking-help", "leaderboard-metrics"] }],
+    "unchanged": ["Asia", "Europe"]
+  },
   "daily-hints": {
     "html": [{ "file": "index.html", "ids": ["daily-hints"] }],
     "scripts": ["daily-hints.js", "daily-worldle.js"],
@@ -18,7 +22,7 @@
       { "file": "about.html", "ids": ["seo-metadata", "about-title", "about-introduction"] },
       { "file": "privacy.html", "ids": ["seo-metadata", "privacy-brand-image"] }
     ],
-    "unchanged": []
+    "unchanged": ["Earthling Game"]
   },
   "explore-first": {
     "html": [

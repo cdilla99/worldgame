@@ -187,6 +187,13 @@
     const period = byId('leaderboard-period');
     const boardGame = byId('leaderboard-game');
     const boardDifficulty = byId('leaderboard-difficulty');
+    const boardRegion = byId('leaderboard-region');
+    let boardMetric = 'best';
+    function gameCount(entry) {
+      const label = byId('leaderboard-game-count-template').content.firstElementChild.cloneNode(true);
+      label.querySelector('[data-game-count]').textContent = Number(entry.games_played).toLocaleString();
+      return label;
+    }
     const own = byId('leaderboard-own-rank');
     const save = byId('leaderboard-join');
     const leave = byId('leaderboard-leave');
@@ -223,9 +230,10 @@
       const context = document.createElement('small');
       const levelName = levelNames[row.level] || row.level || '';
       const regionName = regionNames[row.region] || row.region || '';
-      context.textContent = [boardDifficulty.value === '*' ? levelName : '', row.region && row.region !== 'all' ? regionName : ''].filter(Boolean).join(' · ');
+      context.textContent = [boardDifficulty.value === '*' ? levelName : '', boardRegion.value === '*' ? regionName : ''].filter(Boolean).join(' · ');
       player.appendChild(identity);
-      if (context.textContent) player.appendChild(context);
+      if (boardMetric === 'total') player.appendChild(gameCount(row));
+      else if (context.textContent) player.appendChild(context);
       const score = document.createElement('td'); score.textContent = Number(row.score).toLocaleString();
       tr.append(rank, player, score);
       rows.appendChild(tr);
@@ -277,6 +285,8 @@
       if (pending) byId('leaderboard-personal-best').textContent += ` ${pending} ${pending === 1 ? 'run waiting' : 'runs waiting'} to sync.`;
       byId('leaderboard-personal-best').hidden = !byId('leaderboard-personal-best').textContent;
       byId('leaderboard-score-unit').textContent = boardGame.value === 'hunt' ? 'Countries found' : 'Points';
+      byId('leaderboard-best-explanation').hidden = boardMetric !== 'best';
+      byId('leaderboard-total-explanation').hidden = boardMetric !== 'total';
       save.disabled = true; leave.disabled = true;
       try { await root.GeoWarsDB?.init?.(); }
       catch (_) {
@@ -288,7 +298,7 @@
       byId('leaderboard-membership').hidden = !claimed;
       if (!claimed) byId('leaderboard-membership').open = false;
       const [board, profile] = await Promise.all([
-        request('get_leaderboard', { board_mode: boardGame.value, board_level: boardDifficulty.value, board_region: 'all', board_period: period.value }),
+        request(boardMetric === 'total' ? 'get_leaderboard_totals' : 'get_leaderboard', { board_mode: boardGame.value, board_level: boardDifficulty.value, board_region: boardRegion.value, board_period: period.value }),
         claimed ? request('get_leaderboard_profile', {}, true) : Promise.resolve({ data: null })
       ]);
       if (version !== requestVersion || !dialog.open) return;
@@ -337,6 +347,7 @@
         const score = document.createElement('strong'); score.textContent = Number(entry.score).toLocaleString();
         const unit = document.createElement('span'); unit.className = 'sr-only'; unit.textContent = entry.mode === 'sprint' ? 'points' : 'countries';
         own.append(identity, score, unit);
+        if (boardMetric === 'total') own.appendChild(gameCount(entry));
       }
       rows.closest('table').setAttribute('aria-busy', 'false');
       results.setAttribute('aria-busy', 'false');
@@ -369,7 +380,13 @@
     byId('leaderboard-close').addEventListener('click', () => dialog.close());
     byId('leaderboard-not-now').addEventListener('click', () => dialog.close());
     byId('leaderboard-refresh').addEventListener('click', () => { void flush().then(refresh); });
-    [period, boardGame, boardDifficulty].forEach(control => control.addEventListener('change', () => { void refresh(); }));
+    [period, boardGame, boardDifficulty, boardRegion].forEach(control => control.addEventListener('change', () => { void refresh(); }));
+    dialog.querySelectorAll('[data-board-metric]').forEach(button => button.addEventListener('click', () => {
+      if (boardMetric === button.dataset.boardMetric) return;
+      boardMetric = button.dataset.boardMetric;
+      dialog.querySelectorAll('[data-board-metric]').forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+      void refresh();
+    }));
     [['[data-board-game]', boardGame, 'boardGame'], ['[data-board-period]', period, 'boardPeriod']].forEach(([selector, control, property]) => {
       dialog.querySelectorAll(selector).forEach(button => button.addEventListener('click', () => {
         if (control.value === button.dataset[property]) return;

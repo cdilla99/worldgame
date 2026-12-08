@@ -200,16 +200,16 @@ for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844
   });
 }
 
-test('rankings show numeric scores and difficulty without repeating the game and region', async ({page,browserName}) => {
+test('rankings show numeric scores with difficulty and region context', async ({page,browserName}) => {
   await page.setViewportSize({width:390,height:844});
   await fixture(page);
   await page.evaluate(()=>GeoWarsLeaderboard.open());
-  await expect(page.locator('#leaderboard-rows small')).toHaveText('Medium');
+  await expect(page.locator('#leaderboard-rows small')).toHaveText('Medium · Worldwide');
   await expect(page.locator('#leaderboard-rows td').last()).toHaveText('5');
   await page.screenshot({path:`test-results/leaderboard-top-users-${browserName}.png`});
   await expect(page.locator('#leaderboard-mode')).toHaveCount(0);
   const calls = await page.evaluate(()=>window.__rankCalls.filter(c=>c.name==='get_leaderboard'));
-  expect(calls.at(-1).args).toEqual({board_mode:'hunt',board_level:'*',board_region:'all',board_period:'all'});
+  expect(calls.at(-1).args).toEqual({board_mode:'hunt',board_level:'*',board_region:'*',board_period:'all'});
   await expect(page.locator('#leaderboard-extra-filters')).toHaveCount(0);
   await page.locator('[data-board-period=month]').click();
   await expect.poll(()=>page.evaluate(()=>window.__rankCalls.filter(c=>c.name==='get_leaderboard').at(-1).args.board_period)).toBe('month');

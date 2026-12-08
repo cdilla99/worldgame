@@ -5,7 +5,7 @@ import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 test.use({ hasTouch: true, reducedMotion: 'reduce' });
 const sizes = [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }];
 
-for (const viewport of sizes) for (const language of ['en', 'fr', 'es']) test(`${language} ${viewport.width}: unchanged game masthead, Toronto metadata and playable navigation`, async ({ page }) => {
+for (const viewport of sizes) for (const language of ['en', 'fr', 'es']) test(`${language} ${viewport.width}: game-focused metadata and playable navigation`, async ({ page }) => {
   await page.setViewportSize(viewport);
   await sampleAccount(page, { signedIn: false, language });
   const violations = [];
@@ -16,9 +16,9 @@ for (const viewport of sizes) for (const language of ['en', 'fr', 'es']) test(`$
   await page.goto('/');
   await expect(page.locator('#btn-explorer-home')).toBeVisible();
   await expect(page.locator('#site-creator, #site-title')).toHaveCount(0);
-  await expect(page).toHaveTitle(await page.evaluate(() => EarthlingI18n.text('Earthling Game by Collin Dillon')));
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Earthling Game.*earthlinggame.*Collin Dillon|Earthling Game.*Collin Dillon.*earthlinggame/);
-  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Toronto/);
+  await expect(page).toHaveTitle('Earthling Game');
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /Earthling Game.*earthlinggame/);
+  await expect(page.locator('meta[name="description"]')).not.toHaveAttribute('content', /Collin Dillon|Toronto/);
   expect(await page.evaluate(() => JSON.parse(document.getElementById('earthling-structured-data').textContent)['@graph'][0].name)).toBe('Earthling Game');
   violations.push(...await page.evaluate(() => __seoViolations));
   expect(violations.filter(event => event.uri === 'inline')).toEqual([]);
@@ -40,10 +40,9 @@ for (const language of ['en', 'fr', 'es']) test(`${language}: public about and p
   for (const path of ['about.html', 'privacy.html']) {
     await page.goto('/' + path);
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page).toHaveTitle(/Earthling Game.*Collin Dillon|Collin Dillon.*Earthling Game/);
+    await expect(page).toHaveTitle(await page.evaluate(title => EarthlingI18n.text(title), path === 'about.html' ? 'About Earthling Game' : 'Privacy - Earthling Game'));
     await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /earthlinggame/);
     if (path === 'about.html') {
-      await expect(page).toHaveTitle(/Toronto/);
       await expect(page.locator('.about-creator')).toContainText('Collin Dillon');
       await expect(page.locator('.about-creator')).toContainText('Toronto');
       await expect(page.locator('#about-introduction')).toContainText('Toronto');
