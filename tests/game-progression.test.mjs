@@ -200,7 +200,13 @@ test('achievement database rejects unstarted results and scopes confirmed runs',
       create function earthling_private.consume_upload(text) returns void language sql as $$select$$;
       grant usage on schema public,auth to anon,authenticated; grant execute on all functions in schema auth to anon,authenticated;`);
     await db.exec(readFileSync(new URL('../supabase/migrations/20261202010000_game_progression.sql', import.meta.url), 'utf8'));
+    const legacy = [run(90)];
+    await db.query('insert into auth.users values($1)', [one]);
+    await db.query('insert into earthling_private.game_progression(owner_id,runs) values($1,$2::jsonb)', [one, JSON.stringify(legacy)]);
+    await db.exec(readFileSync(new URL('../supabase/migrations/20261206000000_progression_server_runs.sql', import.meta.url), 'utf8'));
     await db.exec(readFileSync(new URL('../supabase/migrations/20261207000000_progression_learning_unlocks.sql', import.meta.url), 'utf8'));
+    assert.deepEqual((await db.query('select runs from earthling_private.game_progression where owner_id=$1', [one])).rows[0].runs, legacy);
+    await db.query('delete from auth.users where id=$1', [one]);
     await db.query('insert into auth.users values($1),($2)', [one, two]);
     async function actor(user, anonymous = false) {
       await db.exec('reset role');
@@ -214,6 +220,7 @@ test('achievement database rejects unstarted results and scopes confirmed runs',
     await actor(null); await assert.rejects(get(), /permission denied/);
     await actor(one, true); await assert.rejects(get(), /Sign in/);
     await actor(one);
+    await assert.rejects(db.query("select public.sync_game_progression('[]'::jsonb)"), /permission denied/);
     assert.deepEqual(await get(), []);
     await assert.rejects(finish(id(1)), /not found/);
     await start(id(1));
