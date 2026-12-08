@@ -27,6 +27,12 @@ The issue affects a signed-in user's own private progression. It does not expose
 
 ## Recommended Remediation
 
+Disposition (2026-12-07): accepted for casual private game progression. Scores are
+client-reported and saved by the server; they are not verified gameplay. Stronger
+anti-cheat is deferred unless achievements acquire competitive or monetary value.
+Account isolation and private-data protections remain required. The measures
+below describe a future authoritative scoring system, not a release prerequisite.
+
 Bind each progression completion to authoritative server-observed gameplay data or server-recorded answer events. At minimum:
 
 1. Derive completion from a server-controlled run state rather than client-supplied aggregate results.

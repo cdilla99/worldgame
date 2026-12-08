@@ -256,6 +256,11 @@
     if (language === 'en') return;
     translateNode(root.document.body);
     root.document.title = text(root.document.title);
+    root.document.querySelectorAll('meta[name="description"], meta[property="og:title"], meta[property="og:description"], meta[property="og:image:alt"], meta[name="twitter:title"], meta[name="twitter:description"], meta[name="twitter:image:alt"]').forEach(meta => {
+      meta.content = text(meta.content);
+    });
+    const socialLocale = root.document.querySelector('meta[property="og:locale"]');
+    if (socialLocale) socialLocale.content = language === 'fr' ? 'fr_CA' : 'es_ES';
     const observer = new MutationObserver(records => {
       for (const record of records) {
         if (record.type === 'childList') for (const node of record.addedNodes) translateNode(node);

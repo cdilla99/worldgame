@@ -70,6 +70,19 @@ body.activity-navigation #game { max-width: none; }
 #activity-settings-slot .setup-group[hidden] { display: none; }
 #activity-settings-dialog[data-section='difficulty'] .game-setup-wrap { display: none; }
 #activity-settings-slot { margin-top: 18px; }
+#btn-quiz-unlock { min-height: 44px; }
+#progression-settings { margin-top: 12px; font-size: .875rem; line-height: 1.45; }
+#progression-settings p, .result-progression p { margin: 5px 0; }
+#progression-game-picker { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+#progression-game-picker[hidden] { display: none; }
+#progression-game { min-height: 44px; max-width: 100%; padding: 6px 10px; border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: inherit; font: inherit; }
+[data-game-progression] h3 { margin: 10px 0 4px; font-size: 1rem; }
+[data-game-progression] p:empty { display: none; }
+.result-progression { margin: 12px 0; font-size: .875rem; }
+.result-progression[hidden] { display: none; }
+.result-progression strong { display: block; color: var(--color-text); font-size: 1rem; }
+.result-progression button { min-height: 44px; margin-top: 6px; max-width: 100%; }
+[data-game-locked='true']::after { content: ' 🔒'; font-size: .75em; }
 body.activity-navigation button:focus-visible { outline: 3px solid #c5a5ff; outline-offset: 3px; }
 body.activity-navigation .results-stats { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .challenge-next-difficulty { min-width: 0; margin: 20px 0; padding: 0; border: 0; text-align: left; }
@@ -121,6 +134,20 @@ body.activity-navigation .results-stats { grid-template-columns: repeat(4, minma
   body.activity-navigation .game-hud { grid-area: hud; justify-content: space-between; min-width: 0; }
 }
 @media (max-height: 500px) and (min-width: 600px) {
+  body.activity-navigation #results .results-card { padding: 16px 24px; }
+  body.activity-navigation.has-hunt-results #explorer-hunt-summary { min-height: 0; align-content: start; gap: 4px; }
+  body.activity-navigation #results .results-heading h2,
+  body.activity-navigation #explorer-hunt-summary h2 { margin: 0 0 4px; }
+  body.activity-navigation #results .results-summary,
+  body.activity-navigation #results .result-primary { padding: 4px 0; }
+  body.activity-navigation #results .result-primary strong,
+  body.activity-navigation.has-hunt-results #explorer-hunt-summary #explorer-hunt-final-score { font-size: 2.5rem; }
+  body.activity-navigation #explorer-hunt-summary > p { margin: 4px 0; }
+  body.activity-navigation .result-progression { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; margin: 8px 0; }
+  body.activity-navigation #hunt-result-progression { justify-content: flex-start; }
+  body.activity-navigation .result-progression[hidden] { display: none; }
+  body.activity-navigation .result-progression p,
+  body.activity-navigation .result-progression button { margin: 0; }
   body.activity-navigation .app { padding: 10px 16px 20px; }
   body.activity-navigation .atlas-header { min-height: 48px; padding-bottom: 10px; }
   body.activity-navigation #atlas-challenge-panel .atlas-challenge-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }

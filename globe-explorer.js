@@ -1594,7 +1594,7 @@
         territoryStatus.classList.toggle('hidden', !isTerritory && !isContinent && !isPole);
       }
       const detailsSummary = details?.querySelector('summary');
-      if (detailsSummary) detailsSummary.textContent = 'See more';
+      if (detailsSummary) detailsSummary.textContent = details.open ? 'See less' : 'See more';
       flag.replaceChildren();
       flag.hidden = isContinent || isPole;
       flag.classList.remove('is-flag-code');
@@ -1629,18 +1629,23 @@
       );
       setDetailValue(landmark, country.landmarks?.[0]);
       setDetailValue(fact, country.fun_facts?.[0] || country.built_in_clue);
+      if (fact) fact.hidden = isPole && !country.fun_facts?.[0] && !country.built_in_clue;
       hideLandmarkMedia();
       pendingLandmarkCountry = options.landmarkMedia === false || isPole ? null : country;
-      details.open = false;
+      loadPendingLandmark();
+    }
+
+    function loadPendingLandmark() {
+      if (!details?.open || !pendingLandmarkCountry) return;
+      const country = pendingLandmarkCountry;
+      pendingLandmarkCountry = null;
+      loadLandmarkMedia(country);
     }
 
     details?.addEventListener('toggle', () => {
       const summary = details.querySelector('summary');
       if (summary) summary.textContent = details.open ? 'See less' : 'See more';
-      if (!details.open || !pendingLandmarkCountry) return;
-      const country = pendingLandmarkCountry;
-      pendingLandmarkCountry = null;
-      loadLandmarkMedia(country);
+      loadPendingLandmark();
     });
 
     // Hunt lifecycle signal for the Atlas mode controller. Guarded so harnesses
@@ -1805,7 +1810,7 @@
       const unasked = huntDeck.filter(country => country.id !== lastHuntTargetId);
       const candidates = unasked.length ? unasked : huntDeck;
       const next = options?.level === 'adaptive' && root.GeoWarsLearning?.selectAdaptiveCountry
-        ? root.GeoWarsLearning.selectAdaptiveCountry(candidates, lastHuntTargetId)
+        ? (huntAutoSession?.select(candidates, lastHuntTargetId) || root.GeoWarsLearning.selectAdaptiveCountry(candidates, lastHuntTargetId))
         : candidates[Math.floor(Math.random() * candidates.length)];
       huntDeck.splice(huntDeck.findIndex(country => country.id === next.id), 1);
       huntTargetId = next.id;
@@ -1834,15 +1839,21 @@
       if (huntTimeLeft <= 0) endHunt(true);
     }
 
+    let huntAutoSession = null;
     function startHunt() {
+      const chosenOptions = root.GeoWars?.activities?.getHuntOptions?.();
+      if (root.GeoWars?.gameAccess?.isLocked(chosenOptions?.level || 'adaptive', 'hunt')) {
+        root.GeoWars.gameAccess.request('hunt', chosenOptions?.level || 'adaptive');
+        return;
+      }
       if (huntActive && huntDeadline) {
         void root.GeoWarsLeaderboard?.finishRun(huntLeaderboardRun, {
           score: huntScore, correct: huntScore, total: huntGuesses, duration: 60 - huntTimeLeft
         });
       }
       huntLeaderboardRun = null;
-      const chosenOptions = root.GeoWars?.activities?.getHuntOptions?.();
       huntRunOptions = { level: chosenOptions?.level || 'adaptive', continent: chosenOptions?.continent || 'all' };
+      huntAutoSession = huntRunOptions.level === 'adaptive' ? root.GeoWarsLearning?.createAdaptiveSession?.() : null;
       clearHuntTimers();
       const sessionId = ++huntSessionId;
       stopAnimation();
@@ -1873,6 +1884,12 @@
       setStatus('Loading your first country…');
       loadGeometry().then(loadedCountries => {
         if (!huntActive || sessionId !== huntSessionId || loadedCountries.length < cards.length) return;
+        // Geometry may finish loading after the player has signed out.
+        if (root.GeoWars?.gameAccess?.isLocked(huntRunOptions.level, 'hunt')) {
+          endHunt(false);
+          root.GeoWars.gameAccess.request('hunt', huntRunOptions.level);
+          return;
+        }
         huntDeadline = Date.now() + 60000;
         root.EarthlingUsage?.count('game_start');
         huntLeaderboardRun = root.GeoWarsLeaderboard?.beginRun({ mode: 'hunt', level: huntRunOptions.level, region: huntRunOptions.continent });
@@ -1977,7 +1994,9 @@
       selectedCountryId = country.id;
       hoveredCountryId = country.id;
       huntGuesses += 1;
-      if (root.GeoWars?.activities?.getHuntOptions?.().level === 'adaptive') {
+      if (huntRunOptions?.level === 'adaptive') {
+        huntAutoSession?.record(target.id, country.id === target.id);
+        root.GeoWarsGameProgression?.answer?.(huntLeaderboardRun, target, country.id === target.id);
         root.GeoWarsLearning?.record(target.id, country.id === target.id);
       }
       if (country.id === target.id) {
@@ -2126,6 +2145,7 @@
         renderMusicControl(false);
         return Promise.resolve(false);
       }
+      if (music.isPlaying?.()) { renderMusicControl(true); return Promise.resolve(true); }
       if (musicButtonLabel) musicButtonLabel.textContent = 'Music';
       try {
         return Promise.resolve(music.start()).then(playing => {
@@ -2136,6 +2156,11 @@
         renderMusicControl(false);
         return Promise.resolve(false);
       }
+    }
+
+    function stopExplorerMusic() {
+      try { root.BackgroundMusic?.stop?.(); } catch (_) { /* Music never blocks navigation. */ }
+      renderMusicControl(false);
     }
 
     function toggleExplorerMusic() {
@@ -2532,6 +2557,8 @@
     root.GeoWars.explorer = {
       open: openExplorer,
       close: returnHome,
+      startMusic: startExplorerMusic,
+      stopMusic: stopExplorerMusic,
       renderCountry,
       selectCountry,
       focusSelectedCountry,

@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import { startLauncherGame } from './helpers/navigation.mjs';
 test.use({isMobile:true,hasTouch:true,reducedMotion:'reduce'});
 test.beforeEach(async({page})=>{
   await page.route(/^https:\/\//,route=>route.abort());
@@ -28,7 +29,9 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
     await page.setViewportSize(viewport); await page.goto('/');
     await page.evaluate(async()=>{await GeoWarsDB.init();dispatchEvent(new Event('geowars:auth-changed'));});
     const dialog=page.locator('#leaderboard-dialog'), input=page.locator('#leaderboard-nickname');
-    await expect(dialog).toBeVisible(); await expect(input).toHaveValue('');
+    await expect(dialog).toBeVisible(); await expect(input).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
+    const suggestion = await input.inputValue();
+    await expect(page.locator('#leaderboard-name-visibility')).toBeVisible();
     await expect(page.locator('#leaderboard-title')).toHaveText('Choose your nickname');
     await expect(input).toBeInViewport({ratio:1});
     await expect(page.locator('#leaderboard-join')).toBeInViewport({ratio:1});
@@ -36,10 +39,12 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
     await page.screenshot({path:`test-results/nickname-start-${viewport.width}.png`,scale:'css'});
     await expect(page.locator('#leaderboard-membership')).toBeVisible();
     await expect(page.locator('#leaderboard-join')).toHaveText('Use this name');
+    await expect(page.locator('#leaderboard-join')).toBeFocused();
     await page.evaluate(async()=>{const run=GeoWarsLeaderboard.beginRun({mode:'hunt',level:'cadet',region:'all'});await run.ticket;});
     expect(await page.evaluate(()=>__nicknameCalls.some(c=>['set_leaderboard_profile','ensure_leaderboard_profile','begin_leaderboard_run'].includes(c.name)))).toBe(false);
     await page.locator('#leaderboard-generate-name').click();
     await expect(input).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
+    await expect(input).not.toHaveValue(suggestion);
     expect(await page.evaluate(()=>__nickname)).toBeNull();
     await input.fill('Taken'); await page.locator('#leaderboard-join').click();
     await expect(page.locator('#leaderboard-status')).toContainText('nickname is taken');
@@ -60,6 +65,83 @@ test('Not now leaves the player unnamed and scores personal',async({page})=>{
   await page.locator('#leaderboard-not-now').click();
   expect(await page.evaluate(()=>__nickname)).toBeNull();
   expect(await page.evaluate(()=>__nicknameCalls.some(c=>c.name==='set_leaderboard_profile'))).toBe(false);
+  await page.evaluate(()=>dispatchEvent(new Event('geowars:auth-changed')));
+  await expect(page.locator('#leaderboard-dialog')).toBeHidden();
+});
+
+test('a suggested nickname is saved only after Use this name, and an edited draft survives reopening', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => { await GeoWarsDB.init(); dispatchEvent(new Event('geowars:auth-changed')); });
+  const input = page.locator('#leaderboard-nickname');
+  await expect(input).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
+  const suggestion = await input.inputValue();
+  expect(await page.evaluate(() => __nicknameCalls.some(call => call.name === 'set_leaderboard_profile'))).toBe(false);
+  await page.locator('#leaderboard-join').click();
+  expect(await page.evaluate(() => __nickname.nickname)).toBe(suggestion);
+  await page.locator('#leaderboard-close').click();
+  await page.evaluate(() => { __nickname = null; GeoWarsLeaderboard.open({ chooseNickname: true }); });
+  await input.fill('MyDraft42');
+  await page.locator('#leaderboard-not-now').click();
+  await page.evaluate(() => GeoWarsLeaderboard.open({ chooseNickname: true }));
+  await expect(input).toHaveValue('MyDraft42');
+  await expect(input).not.toHaveValue('PrivateAccountName');
+});
+
+for (const [language, viewport] of [['en', { width: 320, height: 568 }], ['fr', { width: 844, height: 390 }], ['es', { width: 1280, height: 800 }]]) {
+  test(`${language}: player panel shows the public nickname and an explicit edit action`, async ({ page, browserName }) => {
+    await page.setViewportSize(viewport);
+    await page.addInitScript(language => localStorage.setItem('earthling.language', language), language);
+    await page.goto('/');
+    await page.evaluate(async () => { await GeoWarsDB.init(); __nickname = { nickname: 'ExistingFox42' }; });
+    await page.evaluate(() => openPlayerModal());
+    await expect(page.locator('#player-public-name')).toHaveText('ExistingFox42');
+    const edit = page.locator('#btn-edit-nickname');
+    await expect(edit).toBeVisible();
+    await expect(edit).toHaveText(await page.evaluate(() => EarthlingI18n.text('Edit nickname')));
+    await expect(page.locator('#player-switch-options')).not.toHaveAttribute('open', '');
+    await page.screenshot({ path: `test-results/nickname-panel-${language}-${browserName}.png` });
+    await edit.click();
+    await expect(page.locator('#player-profile-modal')).toBeHidden();
+    await expect(page.locator('#leaderboard-dialog')).toBeVisible();
+    await expect(page.locator('#leaderboard-title')).toHaveText(await edit.textContent());
+    await expect(page.locator('#leaderboard-nickname')).toHaveValue('ExistingFox42');
+    await expect(page.locator('#leaderboard-generate-name')).toHaveText(await page.evaluate(() => EarthlingI18n.text('Try another')));
+    await expect(page.locator('#leaderboard-name-visibility')).toHaveText(await page.evaluate(() => EarthlingI18n.text('Other players see this name on the leaderboard.')));
+    await page.locator('#leaderboard-nickname').fill('RenamedFox42');
+    expect(await page.evaluate(() => __nickname.nickname)).toBe('ExistingFox42');
+    await page.locator('#leaderboard-join').click();
+    expect(await page.evaluate(() => __nickname.nickname)).toBe('RenamedFox42');
+    await page.locator('#leaderboard-close').click();
+    await page.evaluate(() => openPlayerModal());
+    await expect(page.locator('#player-public-name')).toHaveText('RenamedFox42');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.screenshot({ path: `test-results/nickname-edit-${language}-${browserName}.png` });
+  });
+}
+
+test('guest player panel keeps public nickname controls hidden', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(async () => { await GeoWarsDB.init(); GeoWarsDB.isClaimed = () => false; await openPlayerModal(); });
+  await expect(page.locator('#player-public-nickname')).toBeHidden();
+  expect(await page.evaluate(() => __nicknameCalls.some(call => call.name === 'set_leaderboard_profile'))).toBe(false);
+});
+
+for (const game of ['shapes', 'hunt']) test(`${game}: nickname prompt waits for game results and retains the selected settings`, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.evaluate(() => GeoWarsDB.init());
+  await startLauncherGame(page, game);
+  const options = await page.evaluate(() => GeoWars.activities.getHuntOptions());
+  await page.evaluate(() => dispatchEvent(new Event('geowars:auth-changed')));
+  await expect(page.locator('#leaderboard-dialog')).toBeHidden();
+  // Wait for the async nickname eligibility response without changing the run.
+  await expect.poll(() => page.evaluate(() => __nicknameCalls.filter(call => call.name === 'get_leaderboard_profile').length)).toBeGreaterThan(1);
+  await page.evaluate(game => game === 'hunt' ? GeoWars.explorer.endHunt(true) : endGame(), game);
+  await expect(page.locator('#leaderboard-dialog')).toBeVisible();
+  await expect(page.locator('#leaderboard-nickname')).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
+  await page.locator('#leaderboard-not-now').click();
+  expect(await page.evaluate(() => GeoWars.activities.getHuntOptions())).toEqual(options);
+  expect(await page.evaluate(() => __nickname)).toBeNull();
 });
 test('existing nicknames survive sign-in and leaving requires a new explicit choice to rejoin',async({page})=>{
   await page.goto('/');
@@ -71,7 +153,7 @@ test('existing nicknames survive sign-in and leaving requires a new explicit cho
   await page.locator('#leaderboard-membership > summary').click();
   await expect(page.locator('#leaderboard-nickname')).toHaveValue('ExistingFox42');
   await page.locator('#leaderboard-leave').click();
-  await expect(page.locator('#leaderboard-nickname')).toHaveValue('');
+  await expect(page.locator('#leaderboard-nickname')).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
   await expect(page.locator('#leaderboard-join')).toHaveText('Use this name');
   expect(await page.evaluate(()=>__nickname)).toBeNull();
   expect(await page.evaluate(()=>__nicknameCalls.some(c=>c.name==='ensure_leaderboard_profile'))).toBe(false);

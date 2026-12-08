@@ -1,4 +1,25 @@
 {
+  "daily-hints": {
+    "html": [{ "file": "index.html", "ids": ["daily-hints"] }],
+    "scripts": ["daily-hints.js", "daily-worldle.js"],
+    "unchanged": []
+  },
+  "quiz-scoring": {
+    "html": [{ "file": "index.html", "ids": ["quiz-scoring", "btn-i-know", "btn-show-options", "btn-bail"] }],
+    "unchanged": []
+  },
+  "nickname-suggestion": {
+    "html": [{ "file": "index.html", "ids": ["player-public-nickname", "leaderboard-name-visibility", "leaderboard-generate-name"] }],
+    "unchanged": []
+  },
+  "seo": {
+    "html": [
+      { "file": "index.html", "ids": ["seo-metadata"] },
+      { "file": "about.html", "ids": ["seo-metadata", "about-title", "about-introduction"] },
+      { "file": "privacy.html", "ids": ["seo-metadata", "privacy-brand-image"] }
+    ],
+    "unchanged": []
+  },
   "explore-first": {
     "html": [
       { "file": "index.html", "ids": ["atlas-primary-nav", "btn-explore-hunt", "btn-challenge-hunt", "btn-explore-shapes", "btn-challenge-shapes", "btn-explorer-hunt-free", "btn-feedback-home", "btn-home"] }
@@ -20,12 +41,14 @@
       {
         "file": "privacy.html",
         "ids": [
-          "santa-intro-privacy"
+          "santa-intro-privacy",
+          "santa-names-privacy"
         ]
       }
     ],
     "scripts": [
       "santa-scroll.js",
+      "santa-naughty.js",
       "santa-portrait.js",
       "santa-intro.js"
     ],
@@ -1017,5 +1040,27 @@
       "earthling",
       "Date · UTC"
     ]
+  },
+  "quiz-unlock": {
+    "html": [
+      {
+        "file": "index.html",
+        "ids": [
+          "quiz-unlock-notice",
+          "progression-settings",
+          "auto-difficulty-help",
+          "player-free-account-note",
+          "btn-save-with-google"
+        ]
+      },
+      { "file": "privacy.html", "ids": ["game-progression-privacy"] }
+    ],
+    "scripts": ["game-progression.js"],
+    "unchanged": []
+  },
+  "result-progression": {
+    "html": [{ "file": "index.html", "ids": ["quiz-result-progression", "hunt-result-progression", "results-title", "explorer-hunt-summary-title", "hunt-result-score"] }],
+    "scripts": ["game-progression.js"],
+    "unchanged": []
   }
 }

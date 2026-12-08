@@ -89,7 +89,7 @@ function createCanvasContext() {
   });
 }
 
-function createHarness({ includePlaces = false, geometryReady = false, northPole = false, reducedMotion = false } = {}) {
+function createHarness({ includePlaces = false, geometryReady = false, northPole = false, reducedMotion = false, atlas = false } = {}) {
   const elements = new Map();
   const homeButtons = [];
   const getElement = id => {
@@ -137,7 +137,10 @@ function createHarness({ includePlaces = false, geometryReady = false, northPole
   const poleCard = featureContext.window.GeoWarsExplorerFeatures?.find(place => place.id === 2002);
   const root = {
     document,
-    ...(geometryReady ? { GeoWarsGlobeCountries: [{ i: country.id, c: 'XX', x: 0, y: 0, s: 0, p: [] }], GeoWarsGlobeTerritories: [] } : {}),
+    ...(geometryReady ? { GeoWarsGlobeCountries: [
+      { i: country.id, c: 'XX', x: 0, y: 0, s: 0, p: [] },
+      ...(atlas ? [{ i: 43, c: 'XY', x: -74, y: 4, s: 0, p: [] }] : [])
+    ], GeoWarsGlobeTerritories: [] } : {}),
     GeoWarsExplorerTerritories: includePlaces ? [{
       ...country, id: 1014, name: 'Greenland', kind: 'territory', capital: 'Nuuk',
       status: 'Self-governing territory', flagNote: 'Greenland flag', aliases: ['Kalaallit Nunaat']
@@ -166,9 +169,13 @@ function createHarness({ includePlaces = false, geometryReady = false, northPole
     dispatchEvent(event) { events.push(event); },
     GeoWars: { navigate: { showHome() {}, showExplorer() {} } }
   };
-  const sandbox = { window: root, document, countryCards: [country], ResizeObserver, CustomEvent, console };
+  const studyCountry = { ...country, id: 43, name: 'Study Country' };
+  const sandbox = { window: root, document, countryCards: atlas ? [country, studyCountry] : [country], ResizeObserver, CustomEvent, console };
   vm.runInNewContext(explorerSource, sandbox, { filename: 'globe-explorer.js' });
+  if (atlas) vm.runInNewContext(fs.readFileSync(new URL('../atlas.js', import.meta.url), 'utf8'), sandbox, { filename: 'atlas.js' });
   return {
+    atlas: root.GeoWars.atlas,
+    studyCountry,
     explorer: root.GeoWars.explorer,
     country,
     events,
@@ -207,6 +214,38 @@ function modeEvents(events) {
 test('the country card markup includes a Zoom to country control', () => {
   assert.match(indexHtml, /id="btn-explorer-focus-country"/);
   assert.match(indexHtml, /Zoom to country/);
+});
+
+test('returning from Shapes selects and locates the studied country on the Globe', async () => {
+  const h = createHarness({ atlas: true, geometryReady: true, reducedMotion: true });
+  await new Promise(setImmediate);
+  h.flushFrames();
+  h.explorer.selectCountry(h.country.id);
+  h.atlas.showShapes({ focus: false });
+  h.atlas.selectCountry(h.studyCountry.id);
+  assert.equal(h.countryName.textContent, h.studyCountry.name);
+  assert.equal(h.explorer.getState().selectedCountryId, h.country.id, 'Shapes previews leave the hidden globe unchanged');
+  h.atlas.showGlobe({ focus: false });
+  assert.equal(h.explorer.getState().selectedCountryId, h.studyCountry.id);
+  assert.equal(h.searchInput.value, h.studyCountry.name);
+  assert.equal(h.countryName.textContent, h.studyCountry.name);
+  assert.equal(h.explorer.getState().longitude, -74);
+  assert.equal(h.explorer.getState().latitude, 4);
+  h.explorer.selectCountry(h.country.id);
+  h.atlas.showGlobe({ focus: false });
+  assert.equal(h.explorer.getState().selectedCountryId, h.country.id, 'reopening Globe does not restore an old shape selection');
+});
+
+test('returning from Shapes makes countries visible when the Globe had a regions filter', () => {
+  const h = createHarness({ atlas: true, includePlaces: true });
+  h.explorer.setPlaceFilter('regions');
+  h.atlas.showShapes({ focus: false });
+  h.atlas.selectCountry(h.studyCountry.id);
+  h.atlas.showGlobe({ focus: false });
+  assert.equal(h.explorer.getState().placeFilter, 'countries');
+  assert.equal(h.explorer.getState().selectedCountryId, h.studyCountry.id);
+  assert.equal(h.searchInput.value, h.studyCountry.name);
+  assert.equal(h.countryName.textContent, h.studyCountry.name);
 });
 
 test('Santa marker and search select North Pole, focus reaches 90N, and country filters hide it', async () => {

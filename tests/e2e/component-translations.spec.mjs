@@ -145,7 +145,7 @@ for (const [language, copy] of Object.entries(locales)) for (const viewport of [
     await expect(naughty.locator('summary')).toHaveText(new RegExp(copy.naughtyOpen));
     await naughty.locator('summary').click();
     await expect(page.locator('#santa-naughty-title')).toHaveText(copy.naughtyTitle);
-    await expect(naughty.locator('li')).toHaveText(['Olivia', 'Justin', 'Mark']);
+    await expect(naughty.locator('li')).toHaveText(['Amelia', 'Arjun', 'Chloe', 'Ethan', 'Justin', 'Liam', 'Mark', 'Maya', 'Noah', 'Olivia', 'Sofia', 'Zara']);
     await expect(page.locator('#santa-scroll-names bdi').filter({ hasText: /^Olivia$/ })).toHaveCount(0);
     await expectLocalized(page, '#santa-naughty-reveal');
     expect(await naughty.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);

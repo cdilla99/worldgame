@@ -25,29 +25,33 @@ test('home is silent until activation and gives one cue per keyboard or pointer 
   test.skip(!await page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext)), 'This browser build does not expose Web Audio; fallback navigation is tested separately.');
   await page.waitForLoadState('networkidle');
   expect(await page.evaluate(() => soundStarts)).toBe(0);
-  await page.locator('#btn-challenge-shapes').hover();
+  await page.locator('#btn-mode-challenge').hover();
   expect(await page.evaluate(() => soundStarts)).toBe(0);
-  await page.locator('#btn-challenge-shapes').focus();
+  await page.locator('#btn-mode-challenge').focus();
   await page.keyboard.press('Enter');
+  await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
+  expect(await page.evaluate(() => soundStarts)).toBe(0);
+  await page.locator('#btn-challenge-shapes').click();
   await expect(page.locator('#activity-settings-dialog')).toBeVisible();
   expect(await page.evaluate(() => soundStarts)).toBe(1);
   await page.locator('#btn-close-activity-settings').click();
   expect(await page.evaluate(() => soundStarts)).toBe(2);
-  await page.locator('#btn-explore-shapes').click();
+  await page.locator('#btn-mode-explore').click();
   expect(await page.evaluate(() => soundStarts)).toBe(3);
-  expect(music).toEqual([]);
+  await expect.poll(() => music.length).toBeGreaterThan(0);
+  expect(music.every(url => /\/sounds\/Soup(?:%20| )[123]\.ogg$/.test(url))).toBe(true);
 });
 
 test('sound-effects preference persists and is shared with the game mute control', async ({ page }) => {
   await page.goto('/');
   const supportsAudio = await page.evaluate(() => !!(window.AudioContext || window.webkitAudioContext));
-  await page.locator('#atlas-utility-menu > summary').click();
+  await page.locator('#app-settings > summary').click();
   const effects = page.getByRole('switch', { name: 'Sound effects', exact: true });
   await expect(effects).toHaveAttribute('aria-checked', 'true');
   await effects.click();
   await expect(effects).toHaveAttribute('aria-checked', 'false');
   const before = await page.evaluate(() => soundStarts);
-  await page.locator('#btn-close-player-panel').click();
+  await page.locator('#settings-close').click();
   await page.evaluate(() => GeoWars.activities.openSettings('difficulty'));
   expect(await page.evaluate(() => soundStarts)).toBe(before);
   await page.reload();
@@ -60,7 +64,7 @@ test('sound-effects preference persists and is shared with the game mute control
   await expect(page.locator('#btn-mute')).toHaveAccessibleName('Mute sound effects');
   await page.evaluate(() => endGame());
   await page.locator('#btn-home').click();
-  await page.locator('#atlas-utility-menu > summary').click();
+  await page.locator('#app-settings > summary').click();
   await expect(effects).toHaveAttribute('aria-checked', 'true');
 });
 
@@ -72,7 +76,7 @@ test('navigation works when Web Audio is unavailable', async ({ page }) => {
   await page.evaluate(() => GeoWars.activities.openSettings('region'));
   await expect(page.locator('#activity-settings-dialog')).toBeVisible();
   await page.locator('#btn-close-activity-settings').click();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-screen')).toBeVisible();
   expect(errors).toEqual([]);
 });

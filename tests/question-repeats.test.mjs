@@ -27,7 +27,7 @@ function harness(mode, pool, level = 'adaptive', random = () => 0) {
     learningProgress: adaptive, filterDeck: () => pool.slice(), shuffle: cards => cards,
     updateHUD() { throw rendered; }, endGame() { context.ended = true; },
   } : {
-    cards: pool, huntActive: true, huntRunOptions: { level, continent: 'all' },
+    cards: pool, huntActive: true, huntRunOptions: { level, continent: 'all' }, huntAutoSession: null,
     huntDeck: [], lastHuntTargetId: null, huntTargetId: null,
     root: { GeoWarsLearning: adaptive },
     renderHuntTarget() { throw rendered; },
@@ -91,6 +91,30 @@ test('Auto still opens with the easiest remaining countries', () => {
   }
 });
 
+test('Country Hunt applies difficulty boundaries to the full country collection on every refill', () => {
+  for (const level of ladder.LEVEL_ORDER) {
+    const run = harness('hunt', countries, level, () => 0.999999);
+    run.context.root.GeoWarsDifficulty = ladder;
+    const expected = countries.filter(card => {
+      if (level === 'cadet') return card.id >= 1 && card.id <= 25;
+      if (level === 'explorer') return card.difficulty === 'easy' || card.difficulty === 'medium';
+      if (level === 'expert') return card.difficulty === 'hard' || card.difficulty === 'expert';
+      return card.id !== 197;
+    });
+    const eligible = new Set(expected.map(card => card.id));
+    for (let pass = 0; pass < 2; pass++) {
+      const seen = new Set();
+      for (let index = 0; index < expected.length; index++) {
+        const id = run.next();
+        assert.ok(eligible.has(id), `out-of-level Hunt target ${id}`);
+        assert.ok(!seen.has(id), 'no repeats before the eligible pool is exhausted');
+        seen.add(id);
+      }
+      assert.deepEqual(seen, eligible);
+    }
+  }
+});
+
 test('curated Shape sessions preserve their explicit order and end instead of refilling', () => {
   const run = harness('shape', countries.slice(0, 4));
   run.context.state.finiteDeck = true;
@@ -117,26 +141,4 @@ test('starting a new Hunt resets the consumed country deck', () => {
   assert.equal(run.context.lastHuntTargetId, null);
   const picks = Array.from({ length: pool.length }, () => run.next());
   assert.equal(new Set(picks).size, pool.length);
-});
-
-test('Country Hunt applies difficulty boundaries to the full country collection on every refill', () => {
-  for (const level of ['adaptive', 'earthling', 'expert']) {
-    const run = harness('hunt', countries, level, () => 0.999999);
-    run.context.root.GeoWarsDifficulty = ladder;
-    const expected = countries.filter(card => {
-      if (level === 'expert') return card.difficulty === 'hard' || card.difficulty === 'expert';
-      return card.id !== 197;
-    });
-    const eligible = new Set(expected.map(card => card.id));
-    for (let pass = 0; pass < 2; pass++) {
-      const seen = new Set();
-      for (let index = 0; index < expected.length; index++) {
-        const id = run.next();
-        assert.ok(eligible.has(id), `out-of-level Hunt target ${id}`);
-        assert.ok(!seen.has(id), 'no repeats before the eligible pool is exhausted');
-        seen.add(id);
-      }
-      assert.deepEqual(seen, eligible);
-    }
-  }
 });

@@ -19,7 +19,7 @@
     capital: null, population_hint: 'No permanent population', area_hint: null,
     main_languages: [], currency: null, neighbors: [],
     landmarks: [],
-    fun_facts: ['Unlike the South Pole, the North Pole is on shifting sea ice above an ocean, rather than on a continent.'],
+    fun_facts: [],
     // Christmas-story figures, never part of the country economics dataset.
     workshop: Object.freeze({
       estimatedElves: 12000, annualSalaryUsd: 999999, bigMacPrice: 'Free', cocaColaPrice: 'Free',

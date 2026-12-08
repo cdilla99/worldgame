@@ -45,6 +45,9 @@ export function htmlMessages(html, ids, file = 'component.html') {
     if (['script', 'style', 'code', 'pre', 'textarea'].includes(node.tag) || node.attrs?.translate === 'no' || node.attrs?.['aria-hidden'] === 'true') return;
     if (node.text !== undefined) { const entry = message(node.text, node.source); if (entry) messages.push(entry); }
     for (const [key, value] of Object.entries(node.attrs || {})) if (attributes.has(key)) { const entry = message(value, node.source); if (entry) messages.push(entry); }
+    if (node.tag === 'meta' && /^(?:description|og:(?:title|description|image:alt)|twitter:(?:title|description|image:alt))$/.test(node.attrs.name || node.attrs.property || '')) {
+      const entry = message(node.attrs.content || '', node.source); if (entry) messages.push(entry);
+    }
     node.children?.forEach(visit);
   }
   for (const id of ids) {

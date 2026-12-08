@@ -4,11 +4,12 @@ import vm from 'node:vm';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
 
-function harness() {
+function harness(progression) {
   const data = new Map(); let owner = null; let signedIn = false; let offline = false;
   const starts = []; const finishes = [];
   const rejectedRuns = new Map();
   const root = {
+    GeoWarsGameProgression: progression,
     crypto: { randomUUID }, localStorage: { getItem: k => data.get(k) || null, setItem: (k,v) => data.set(k,v) },
     GeoWarsProfiles: { active: () => owner ? {id: owner} : null },
     GeoWarsDB: { init: async () => {}, isClaimed: () => signedIn, leaderboardRequest: async (method,args) => {
@@ -29,6 +30,16 @@ function harness() {
 }
 const options = {mode:'hunt',level:'cadet',region:'all'};
 const result = {score:3,correct:3,total:5,duration:60};
+
+test('new games clear the previous unlock celebration, including prepared ranked games', async () => {
+  const rounds = [], h = harness({ beginRound: mode => rounds.push(mode) });
+  h.select('Ada', true);
+  h.api.beginRun(options);
+  await h.api.prepareRanked(options);
+  const prepared = h.api.beginRun(options);
+  assert.ok(prepared);
+  assert.deepEqual(rounds, ['hunt', 'hunt', 'hunt']);
+});
 
 test('guest Country Hunt results do not persist best scores or contact the cloud', async () => {
   const h = harness(); const run = h.api.beginRun(options);

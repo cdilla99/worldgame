@@ -18,6 +18,7 @@
   let preparedRun = null;
   let personalNext = false;
   function beginRun(options) {
+    root.GeoWarsGameProgression?.beginRound(options.mode);
     if (preparedRun && preparedRun.owner === profileId() && options.mode === preparedRun.mode && options.level === preparedRun.level && options.region === preparedRun.region) {
       const ready = preparedRun; preparedRun = null; personalNext = false; return ready;
     }
@@ -25,9 +26,10 @@
     personalNext = false;
     if (!modes.includes(options.mode)) return null;
     const run = {
-      id: root.crypto.randomUUID(), owner: profileId(), mode: options.mode,
+      id: root.crypto.randomUUID(), owner: profileId(), account: root.GeoWarsDB?.getPlayer?.()?.id || null, mode: options.mode,
       level: options.level || 'adaptive', region: options.region || 'all', finished: false, trackScores: Boolean(root.GeoWarsDB?.isClaimed?.())
     };
+    run.progressionTicket = root.GeoWarsGameProgression?.begin?.(run) || Promise.resolve(false);
     run.ticket = Promise.resolve(root.GeoWarsDB?.init?.()).then(async () => {
       if (personal || profileId() !== run.owner || !root.GeoWarsDB?.isClaimed?.()) return false;
       const profile = await request('get_leaderboard_profile', {}, true);
@@ -70,6 +72,7 @@
       score: result.score, correct: result.correct, total: result.total,
       duration: Math.max(0, Math.min(60, Math.floor(result.duration))), endedAt: Date.now() };
     if (![saved.score, saved.correct, saved.total, saved.duration].every(Number.isFinite)) return;
+    root.GeoWarsGameProgression?.record(run, saved);
     try {
       const history = read('geowars-ranked-history', run.owner);
       if (!history.some(item => item.id === saved.id)) write('geowars-ranked-history', run.owner, [...history, saved].slice(-200));
@@ -196,6 +199,8 @@
     let requestVersion = 0;
     let opener = null;
     let requestNickname = false;
+    let nicknameDraftReady = false;
+    let playerNicknameVersion = 0;
     const levelNames = { adaptive: 'Auto', cadet: 'Easy', explorer: 'Medium', earthling: 'Hard', expert: 'Expert' };
     const regionNames = { all: 'Worldwide', 'North America': 'Americas' };
     function appendRow(row) {
@@ -227,6 +232,29 @@
     }
     function preview() {
       byId('leaderboard-name-preview').textContent = nickname.value.trim() || (root.EarthlingI18n?.text('Your nickname') || 'Your nickname');
+    }
+    function suggestNickname() {
+      const adjectives = ['Bright','Brave','Calm','Clever','Cosmic','Curious','Gentle','Golden','Happy','Lucky','Nimble','Quiet','Silver','Sunny','Swift'];
+      const animals = ['Badger','Dolphin','Falcon','Finch','Fox','Gecko','Heron','Koala','Lemur','Lynx','Otter','Owl','Panda','Puffin','Robin','Seal','Tiger','Turtle'];
+      const values = new Uint32Array(3); root.crypto.getRandomValues(values);
+      const words = adjectives[values[0] % adjectives.length] + animals[values[1] % animals.length];
+      let number = 10 + values[2] % 9990;
+      if (words + number === nickname.value) number = 10 + (number - 9) % 9990;
+      nickname.value = words + number;
+      preview();
+    }
+    async function refreshPlayerNickname() {
+      const version = ++playerNicknameVersion;
+      const panel = byId('player-public-nickname');
+      const name = byId('player-public-name');
+      panel.hidden = !root.GeoWarsDB?.isClaimed?.();
+      name.textContent = ''; name.hidden = true;
+      if (panel.hidden) return;
+      const owner = profileId(), account = root.GeoWarsDB.getPlayer?.()?.id;
+      const profile = await request('get_leaderboard_profile', {}, true);
+      if (version !== playerNicknameVersion || owner !== profileId() || account !== root.GeoWarsDB.getPlayer?.()?.id || !root.GeoWarsDB.isClaimed()) return;
+      name.textContent = !profile.error ? profile.data?.nickname || '' : '';
+      name.hidden = !name.textContent;
     }
     async function refresh() {
       const version = ++requestVersion;
@@ -266,14 +294,15 @@
       if (version !== requestVersion || !dialog.open) return;
       if (owner !== profileId()) { status.textContent = 'Player changed. Refresh the leaderboard.'; return; }
       enrolled = profile.error ? null : profile.data;
-      const choosing = requestNickname && claimed && !enrolled && !profile.error;
+      const choosing = requestNickname && claimed && !profile.error;
       dialog.classList.toggle('is-choosing-nickname', Boolean(choosing));
       if (choosing) hideRankingHelp();
-      byId('leaderboard-title').textContent = choosing ? 'Choose your nickname' : 'Leaderboard';
+      byId('leaderboard-title').textContent = choosing ? enrolled ? byId('btn-edit-nickname').textContent : 'Choose your nickname' : 'Leaderboard';
       const nameChanged = selectedOwner !== owner;
-      if (nameChanged) nickname.value = '';
+      if (nameChanged) { nickname.value = ''; nicknameDraftReady = false; }
       selectedOwner = owner;
-      if (enrolled) nickname.value = enrolled.nickname;
+      if (enrolled) { nickname.value = enrolled.nickname; nicknameDraftReady = true; }
+      else if (claimed && !profile.error && !nicknameDraftReady) { suggestNickname(); nicknameDraftReady = true; }
       byId('leaderboard-participation').hidden = !claimed;
       byId('leaderboard-participation').textContent = profile.error ? 'Leaderboard settings unavailable.' : enrolled
         ? `Leaderboard on as ${enrolled.nickname}. Completed scores are public.`
@@ -281,7 +310,7 @@
       byId('leaderboard-membership-label').textContent = enrolled ? `Playing as ${enrolled.nickname}` : 'Choose your nickname';
       dialog.querySelector('.leaderboard-membership-action').hidden = !enrolled;
       byId('leaderboard-membership').hidden = !claimed || Boolean(profile.error);
-      if (claimed && !enrolled && !profile.error) byId('leaderboard-membership').open = true;
+      if (claimed && (!enrolled || choosing) && !profile.error) byId('leaderboard-membership').open = true;
       save.textContent = enrolled ? 'Save nickname' : 'Use this name';
       save.disabled = !claimed || Boolean(profile.error);
       leave.hidden = !claimed || !enrolled; leave.disabled = !claimed || Boolean(profile.error);
@@ -329,7 +358,12 @@
         dialog.showModal();
         dialog.querySelector('.leaderboard-content').scrollTop = 0;
       }
-      void refresh().then(() => { if (dialog.open && !enrolled && !byId('leaderboard-membership').hidden) nickname.focus({ preventScroll: true }); });
+      void refresh().then(() => {
+        if (dialog.open && !byId('leaderboard-membership').hidden) {
+          if (!enrolled) save.focus({ preventScroll: true });
+          else if (requestNickname) nickname.focus({ preventScroll: true });
+        }
+      });
     }
     dialog.addEventListener('close', () => { requestVersion++; hideRankingHelp(); opener?.focus({ preventScroll: true }); });
     byId('leaderboard-close').addEventListener('click', () => dialog.close());
@@ -344,25 +378,43 @@
       }));
     });
     const promptedOwners = new Set();
+    let pendingNicknamePrompt = null;
+    function showPendingNickname() {
+      const pending = pendingNicknamePrompt;
+      if (!pending) return;
+      if (pending.owner !== profileId() || pending.account !== root.GeoWarsDB?.getPlayer?.()?.id || !root.GeoWarsDB?.isClaimed?.()) {
+        pendingNicknamePrompt = null; return;
+      }
+      // A sign-in return or a running game takes priority. Offer the optional
+      // nickname when the player reaches results or returns to the launcher.
+      if (root.GeoWars?.explorer?.getState?.().huntActive || !byId('game')?.classList.contains('hidden') || document.querySelector('dialog[open]')) return;
+      pendingNicknamePrompt = null;
+      promptedOwners.add(pending.owner);
+      root.closePlayerModal?.();
+      open({ chooseNickname: true });
+    }
+    new MutationObserver(showPendingNickname).observe(document.body, { attributes: true, attributeFilter: ['class', 'data-activity'] });
+    root.addEventListener('geowars:explorer-mode', showPendingNickname);
     root.addEventListener('geowars:auth-changed', async () => {
+      void refreshPlayerNickname();
+      if (!root.GeoWarsDB?.isClaimed?.()) { nickname.value = ''; nicknameDraftReady = false; pendingNicknamePrompt = null; }
       byId('leaderboard-membership').hidden = !root.GeoWarsDB?.isClaimed?.();
       if (dialog.open) void refresh();
       else if (root.GeoWarsDB?.isClaimed?.()) {
-        const owner = profileId();
+        const owner = profileId(), account = root.GeoWarsDB.getPlayer?.()?.id;
         const profile = await request('get_leaderboard_profile', {}, true);
-        if (!profile.error && !profile.data && owner === profileId() && root.GeoWarsDB?.isClaimed?.() && !promptedOwners.has(owner)) {
-          promptedOwners.add(owner);
-          root.closePlayerModal?.();
-          open({ chooseNickname: true });
+        if (!profile.error && !profile.data && owner === profileId() && account === root.GeoWarsDB.getPlayer?.()?.id && root.GeoWarsDB?.isClaimed?.() && !promptedOwners.has(owner)) {
+          pendingNicknamePrompt = { owner, account };
+          showPendingNickname();
         }
       }
     });
     byId('leaderboard-generate-name').addEventListener('click', () => {
-      const adjectives = ['Bright','Brave','Calm','Clever','Cosmic','Curious','Gentle','Golden','Happy','Lucky','Nimble','Quiet','Silver','Sunny','Swift'];
-      const animals = ['Badger','Dolphin','Falcon','Finch','Fox','Gecko','Heron','Koala','Lemur','Lynx','Otter','Owl','Panda','Puffin','Robin','Seal','Tiger','Turtle'];
-      const values = new Uint32Array(3); root.crypto.getRandomValues(values);
-      nickname.value = adjectives[values[0] % adjectives.length] + animals[values[1] % animals.length] + (10 + values[2] % 9990);
-      preview(); nickname.focus({ preventScroll: true });
+      suggestNickname(); nickname.focus({ preventScroll: true });
+    });
+    byId('btn-edit-nickname').addEventListener('click', () => {
+      root.closePlayerModal?.();
+      open({ chooseNickname: true });
     });
     nickname.addEventListener('input', preview);
     reportOpen.addEventListener('click', () => {
@@ -410,12 +462,13 @@
       const result = await request('set_leaderboard_profile', { public_nickname: '', participate: false }, true);
       if (version !== requestVersion || owner !== profileId() || !dialog.open) return;
       if (result.error) { status.textContent = result.error; leave.disabled = false; save.disabled = false; return; }
-      nickname.value = '';
+      nickname.value = ''; nicknameDraftReady = false;
       await refresh();
       status.textContent = 'Leaderboard off. Your personal progress is unchanged.';
     });
     document.querySelectorAll('[data-leaderboard-open]').forEach(button => button.addEventListener('click', open));
     root.GeoWarsLeaderboard.open = open;
+    root.GeoWarsLeaderboard.refreshPlayerNickname = refreshPlayerNickname;
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });
   else initialize();

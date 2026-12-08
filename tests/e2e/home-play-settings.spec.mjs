@@ -62,7 +62,9 @@ for (const viewport of [{ width:320,height:568 },{ width:390,height:844 },{ widt
 }
 
 test('personal best uses actual complete local runs with matching settings',async({page})=>{
+  await page.setViewportSize({ width: 1440, height: 900 });
   await sampleAccount(page);
+  await page.addInitScript(() => localStorage.setItem('earthling-quiz-preferences', JSON.stringify({ level: 'adaptive', mode: 'sprint', continent: 'all' })));
   await page.goto('/');
   await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await page.evaluate(()=>{
@@ -86,7 +88,10 @@ test('personal best uses actual complete local runs with matching settings',asyn
 
 for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1440,height:900}]) {
  test(`${viewport.width}: results emphasize score and replay while retaining details`,async({page,browserName})=>{
+  await sampleAccount(page);
+  await page.addInitScript(() => localStorage.setItem('earthling-quiz-preferences', JSON.stringify({ level: 'adaptive', mode: 'sprint', continent: 'all' })));
   await page.setViewportSize(viewport);await page.goto('/');
+  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await startLauncherGame(page, 'shapes');
   await page.evaluate(()=>{
     const cards = countryCards.slice(0, 12);

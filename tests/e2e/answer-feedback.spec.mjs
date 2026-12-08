@@ -1,4 +1,4 @@
-import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
+import { startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, reducedMotion: 'no-preference' });
@@ -63,10 +63,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 844, height: 390 }
 }
 
 test('typed answers produce one cue without a second submit sound', async ({ page }) => {
-  await page.locator('#btn-challenge-shapes').click();
-
-  await page.locator('#play-difficulty').selectOption('cadet');
-  await page.locator('#btn-activity-start').click();
+  await startLauncherGame(page, 'shapes');
   await expect(page.locator('#silhouette-img')).toBeVisible();
   // Use the existing typed-answer path even when this difficulty starts with choices.
   const result = await page.evaluate(() => {

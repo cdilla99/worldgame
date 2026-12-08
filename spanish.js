@@ -2,6 +2,75 @@
 (function (root) {
   'use strict';
   const entries = `
+Show continent|Mostrar continente
+Hints used|Pistas usadas
+Unknown hint.|Pista desconocida.
+Reveal the continent first.|Muestra primero el continente.
+Could not save your hint. Please retry.|No se pudo guardar la pista. Inténtalo de nuevo.
+Starts easy and adapts as you play.|Empieza fácil y se adapta mientras juegas.
+Medium: 5+ correct in 60s|Medio: 5 o más aciertos en 60 s
+Auto: 5+ Medium-or-harder correct, 80% accuracy in 60s|Auto: 5 aciertos de nivel Medio o superior, 80 % de precisión en 60 s
+Auto: 5+ Hard-or-harder correct, 80% accuracy in 60s|Auto: 5 aciertos de nivel Difícil o superior, 80 % de precisión en 60 s
+points if correct|puntos si aciertas
+Scoring · hints are free|Puntuación · pistas gratis
+Each country star is worth 1 base point.|Cada estrella del país vale 1 punto base.
+Exact typed answer: 3× base points.|Nombre exacto escrito: 3× los puntos base.
+Close spelling: 2× base points.|Ortografía aproximada: 2× los puntos base.
+Switch from typing to options: 2× base points.|Pasar de escribir a las opciones: 2× los puntos base.
+Choose options directly: 1× base points.|Elegir opciones directamente: 1× los puntos base.
+Flag and region hints do not reduce points.|Las pistas de bandera y región no reducen los puntos.
+Wrong answers, skips and reveals: 0 points.|Errores, países saltados y respuestas reveladas: 0 puntos.
+Edit nickname|Editar apodo
+Try another|Probar otro
+Other players see this name on the leaderboard.|Los demás jugadores ven este nombre en la clasificación.
+Earthling Game by Collin Dillon|Earthling Game de Collin Dillon
+Collin Dillon - Earthling Game Creator, Toronto|Collin Dillon - Creador de Earthling Game en Toronto
+Privacy - Earthling Game by Collin Dillon|Privacidad - Earthling Game de Collin Dillon
+Play Earthling Game (earthlinggame) by Collin Dillon in Toronto. Explore 197 countries, find places on a 3D globe, and test your geography in country and shape quizzes.|Juega a Earthling Game (earthlinggame), de Collin Dillon en Toronto. Explora 197 países, encuentra lugares en un globo 3D y pon a prueba tu geografía con quizzes de países y siluetas.
+Meet Collin Dillon, creator of Earthling Game (earthlinggame), a free geography game built in Toronto for curious children and families to explore the world.|Conoce a Collin Dillon, creador de Earthling Game (earthlinggame), un juego de geografía gratuito creado en Toronto para que niños curiosos y familias exploren el mundo.
+Privacy information for Earthling Game (earthlinggame), created by Collin Dillon: sign-in, saved progress, leaderboards and account data.|Información de privacidad de Earthling Game (earthlinggame), creado por Collin Dillon: inicio de sesión, progreso guardado, clasificaciones y datos de la cuenta.
+Earthling Game by Collin Dillon — orange globe logo on a dark green background|Earthling Game de Collin Dillon — logotipo de globo naranja sobre fondo verde oscuro
+About Earthling Game by Collin Dillon|Acerca de Earthling Game de Collin Dillon
+I built Earthling Game (earthlinggame) in Toronto for my curious children. They were really interested in geography, the globe and learning more about the world, so I made an app we could explore together.|Creé Earthling Game (earthlinggame) en Toronto para mis hijos curiosos. Les interesaban mucho la geografía, el globo y conocer el mundo, así que hice una aplicación que pudiéramos explorar juntos.
+Hard unlocked!|¡Nivel Difícil desbloqueado!
+Expert unlocked!|¡Nivel Experto desbloqueado!
+Play Hard|Jugar en Difícil
+Play Expert|Jugar en Experto
+Play Medium to unlock Hard.|Juega en Medio para desbloquear Difícil.
+Unlock Hard: {count}/3 games|Desbloquear Difícil: {count}/3 partidas
+Unlock Expert: {count}/3 games|Desbloquear Experto: {count}/3 partidas
+Medium: 4+ countries in 60s|Medio: 4 o más países en 60 s
+Medium: 20+ points in 60s|Medio: 20 o más puntos en 60 s
+Hard: 5+ countries in 60s|Difícil: 5 o más países en 60 s
+Hard: 25+ points in 60s|Difícil: 25 o más puntos en 60 s
+Sign in free|Iniciar sesión gratis
+Sign in free to play Medium and Auto.|Inicia sesión gratis para jugar en Medio y Auto.
+Your account is free. Save your progress across devices.|Tu cuenta es gratis. Guarda tu progreso en todos tus dispositivos.
+Earned difficulties are saved privately to your account and kept until your account is deleted. Qualifying game results sync across devices.|Los niveles obtenidos se guardan de forma privada en tu cuenta hasta que se elimine. Los resultados que cumplen los requisitos se sincronizan entre dispositivos.
+Earn this difficulty through completed games.|Desbloquea este nivel completando partidas.
+Sign in for free to play Medium and Auto. Earn Hard and Expert as you play.|Inicia sesión gratis para jugar en Medio y Auto. Desbloquea Difícil y Experto mientras juegas.
+Starts fresh each run and adjusts as you play.|Empieza de cero en cada partida y se adapta mientras juegas.
+Novice|Principiante
+Navigator|Navegante
+Cartographer|Cartógrafo
+Qualify in three completed games to earn the next difficulty.|Cumple los requisitos en tres partidas completas para desbloquear el siguiente nivel.
+Hard: {count}/3 qualifying Medium games.|Difícil: {count}/3 partidas Medio que cumplen los requisitos.
+Expert: {count}/3 qualifying Hard games.|Experto: {count}/3 partidas Difícil que cumplen los requisitos.
+All levels unlocked.|Todos los niveles están desbloqueados.
+Find 4+ countries in a completed 60-second Medium Hunt.|Encuentra al menos 4 países en una búsqueda Medio de 60 segundos completada.
+Score 20+ in a completed 60-second Medium Quiz.|Consigue al menos 20 puntos en un quiz Medio de 60 segundos completado.
+Find 5+ countries in a completed 60-second Hard Hunt.|Encuentra al menos 5 países en una búsqueda Difícil de 60 segundos completada.
+Score 25+ in a completed 60-second Hard Quiz.|Consigue al menos 25 puntos en un quiz Difícil de 60 segundos completado.
+Progress sync unavailable. Retry sync.|Sincronización no disponible. Vuelve a intentarlo.
+Loading saved achievements…|Cargando logros guardados…
+Retry sync|Reintentar sincronización
+Edit Naughty List|Editar la lista de traviesos
+Names for Santa's Naughty List|Nombres para la lista de traviesos de Papá Noel
+Names saved.|Nombres guardados.
+Santa's Nice List and optional Naughty List save first names or nicknames privately to your account in Supabase. They appear at the North Pole for anyone using your signed-in account. Other accounts cannot see them. You can edit or remove them in the player account menu. The surrounding names are fictional entries drawn from popular first names, not other players' records.|La lista de buenos de Papá Noel y la lista opcional de traviesos guardan nombres de pila o apodos de forma privada en tu cuenta de Supabase. Aparecen en el Polo Norte para cualquiera que use tu cuenta con la sesión iniciada. Otras cuentas no pueden verlos. Puedes editarlos o eliminarlos en el menú de tu cuenta de jugador. Los nombres que los rodean son ejemplos ficticios tomados de nombres populares, no datos de otros jugadores.
+Sign in to unlock Medium, Hard, Expert, and Auto.|Inicia sesión para desbloquear los niveles Medio, Difícil, Experto y Auto.
+Sign in to unlock|Iniciar sesión para desbloquear
+Sign in to unlock this difficulty.|Inicia sesión para desbloquear este nivel.
 6 guesses left|6 intentos restantes
 Round 1|Ronda 1
 Streak 0|Racha 0
@@ -1543,7 +1612,6 @@ Geographic North Pole · 90°N|Polo Norte geográfico · 90°N
 Geographic South Pole · 90°S|Polo Sur geográfico · 90°S
 No permanent population|Sin población permanente
 The North Pole is a geographic point, not a country.|El Polo Norte es un punto geográfico, no un país.
-Unlike the South Pole, the North Pole is on shifting sea ice above an ocean, rather than on a continent.|A diferencia del Polo Sur, el Polo Norte está sobre hielo marino en movimiento, encima de un océano y no sobre un continente.
 The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories, Santa's workshop is here. The North Pole is a geographic point, not a country.|El Polo Norte geográfico está a 90°N, en el océano Ártico. En los cuentos de Navidad, aquí está el taller de Papá Noel. El Polo Norte es un punto geográfico, no un país.
 The geographic South Pole is where every line of longitude meets in the Southern Hemisphere.|El Polo Sur geográfico es donde se unen todos los meridianos en el hemisferio sur.
 A continent governed through the Antarctic Treaty System. Antarctica has no national flag.|Un continente regido por el Sistema del Tratado Antártico. La Antártida no tiene bandera nacional.

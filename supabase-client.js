@@ -602,9 +602,21 @@
     } catch (_) { return { error: "Couldn't load the leaderboard." }; }
   }
 
+  async function progressionRequest(method, args) {
+    if (!['start_game_progression', 'finish_game_progression', 'get_game_progression'].includes(method)) return { error: 'Unknown progress operation.' };
+    try {
+      await init();
+      if (!supabase || !isClaimed()) return { error: 'Sign in to save achievements.' };
+      var userId = currentUser.id, profileId = profiles()?.active()?.id;
+      var result = await supabase.rpc(method, args || {});
+      if (userId !== currentUser?.id || profileId !== profiles()?.active()?.id || !isClaimed()) return { error: 'Player changed.' };
+      return result.error ? { error: 'Progress sync unavailable.' } : { data: result.data };
+    } catch (_) { return { error: 'Progress sync unavailable.' }; }
+  }
+
   // No owner ID is accepted: the database always scopes this private data to auth.uid().
   async function santaRequest(method, args) {
-    if (!['get_santa_names', 'set_santa_names', 'get_santa_intro_preference', 'set_santa_intro_preference'].includes(method)) return { error: 'Unknown Santa operation.' };
+    if (!['get_santa_names', 'set_santa_names', 'get_santa_naughty_names', 'set_santa_naughty_names', 'get_santa_intro_preference', 'set_santa_intro_preference'].includes(method)) return { error: 'Unknown Santa operation.' };
     try {
       await init();
       if (!supabase || !ready || !isClaimed()) return { error: 'Sign in to save names to your account.' };
@@ -653,6 +665,7 @@
   }
 
   window.GeoWarsDB = {
+    progressionRequest: progressionRequest,
     santaRequest: santaRequest,
     countUsage: countUsage,
     analyticsRequest: analyticsRequest,

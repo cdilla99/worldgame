@@ -54,7 +54,6 @@
     document.getElementById('btn-close-player-panel')?.addEventListener('click', closePlayerMenu);
     playerBackdrop?.addEventListener('click', closePlayerMenu);
     let expanded = false;
-    let lastMode = '';
     let dragStart = null;
     let dragClickUntil = 0;
     const nav = document.querySelector('.atlas-primary-nav');
@@ -272,9 +271,8 @@
       const eligible = phone.matches && mode === 'explore' && ['globe', 'shapes'].includes(view)
         && card && !card.classList.contains('hidden');
       panel?.classList.toggle('is-country-sheet', Boolean(eligible));
-      if (lastMode !== `${mode}:${view}` || !eligible) expandSheet(false);
+      if (!eligible) expandSheet(false);
       else if (placeDetails && expanded !== placeDetails.open) expandSheet(placeDetails.open);
-      lastMode = `${mode}:${view}`;
     }
 
     function syncLayout() {
@@ -333,7 +331,6 @@
     function handlePlaceSelection() {
       if (phone.matches) closeSearch();
       panel?.classList.remove('is-dismissed');
-      expandSheet(false);
       sync();
       // The workshop is above the ordinary details toggle. Leaving its sheet
       // collapsed clips both the content and the control needed to reveal it.

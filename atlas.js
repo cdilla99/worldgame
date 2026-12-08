@@ -322,12 +322,12 @@
       if (target === 'daily') {
         openDailyPuzzle({ opener: pending.opener, confirmedEndHunt: true });
       } else if (target === 'shapes') {
-        setView('shapes', { focus: true, confirmedEndHunt: true });
+        setView('shapes', { focus: true, confirmedEndHunt: true, music: true });
       } else if (target === 'home') {
         setMode('challenge', { focus: true, confirmedEndHunt: true });
       } else {
         // target === 'explore': return to Explore with the remembered view.
-        setMode('explore', { focus: true, confirmedEndHunt: true });
+        setMode('explore', { focus: true, confirmedEndHunt: true, music: true });
       }
     }
 
@@ -348,6 +348,7 @@
       var explore = modeState.mode === 'explore';
       var challenge = modeState.mode === 'challenge';
       var daily = modeState.mode === 'daily';
+      if (!explore) root.GeoWars?.explorer?.stopMusic?.();
       var showShapes = explore && modeState.exploreView === 'shapes';
       var showGlobe = (explore && modeState.exploreView === 'globe') ||
         (challenge && modeState.challengeStage !== 'panel');
@@ -411,6 +412,7 @@
     function setView(view, options) {
       options = options || {};
       var showShapes = view === 'shapes';
+      var leavingShapes = screen.dataset.atlasView === 'shapes' && !showShapes;
       if (showShapes && isHuntActive() && !options.confirmedEndHunt) {
         // A hunt is in progress. Don't switch silently; ask first (unless the
         // caller already confirmed and ended the hunt on the player's behalf).
@@ -428,6 +430,15 @@
       // Globe -> exit a running hunt silently (showGlobe contract).
       if (isHuntActive()) endHuntQuietly();
       applyLayout();
+      // Shapes renders the shared card without changing the globe selection.
+      // Carry the studied country into the globe when returning to locate it.
+      if (leavingShapes && cards[currentIndex]) {
+        if (root.GeoWars?.explorer?.getState?.().placeFilter === 'regions') {
+          root.GeoWars.explorer.setPlaceFilter?.('countries');
+        }
+        root.GeoWars?.explorer?.selectCountry?.(cards[currentIndex].id, { animate: true, source: 'atlas-shapes' });
+      }
+      if (options.music) void root.GeoWars?.explorer?.startMusic?.();
       if (options.focus) focusHeading(exploreHeading(modeState.exploreView));
       if (options.announce !== false) announce(showShapes ? 'Country shapes view.' : 'Interactive globe view.');
       return true;
@@ -466,7 +477,7 @@
         requestHuntSwitch('explore', options.opener || null);
         return false;
       }
-      if (!setView(view, { announce: false, confirmedEndHunt: options.confirmedEndHunt })) return false;
+      if (!setView(view, { announce: false, confirmedEndHunt: options.confirmedEndHunt, music: options.music })) return false;
       if (options.focus) focusHeading(exploreHeading(view));
       if (scrollTop) root.scrollTo?.({ top: 0, left: 0, behavior: 'auto' });
       if (options.announce !== false) announce(exploreModeMessage(view));
@@ -608,10 +619,10 @@
     shapesWorkspace.addEventListener('click', stopDemoOnInteraction);
     shapesWorkspace.addEventListener('keydown', stopDemoOnInteraction);
 
-    globeButton.addEventListener('click', function () { setView('globe', { focus: true }); });
-    shapesButton.addEventListener('click', function () { setView('shapes', { focus: true }); });
+    globeButton.addEventListener('click', function () { setView('globe', { focus: true, music: true }); });
+    shapesButton.addEventListener('click', function () { setView('shapes', { focus: true, music: true }); });
     exploreModeButton?.addEventListener('click', function () {
-      setMode('explore', { view: modeState.exploreView, focus: true, opener: exploreModeButton });
+      setMode('explore', { view: modeState.exploreView, focus: true, opener: exploreModeButton, music: true });
     });
     challengeModeButton?.addEventListener('click', function () {
       setMode('challenge', { focus: true });

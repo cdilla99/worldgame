@@ -25,6 +25,19 @@ function installStubs() {
 const clock = installStubs();
 const learning = (await import('../learning-progress.js')).default;
 
+test('each Auto session starts easy despite saved learning, can reach Expert, and never shares run state', () => {
+  learning.reset();
+  const cards = ['easy', 'medium', 'hard', 'expert'].map((difficulty, index) => ({ id: index + 1, difficulty }));
+  for (let i = 10; i < 22; i++) learning.record(i, true);
+  const before = localStorage.getItem('geowars-learning');
+  const session = learning.createAdaptiveSession();
+  assert.equal(session.select(cards, null, () => .999).difficulty, 'easy');
+  for (let i = 0; i < 8; i++) session.record(i % 4 + 1, true);
+  assert.equal(session.select(cards, null, () => .999).difficulty, 'expert');
+  assert.equal(learning.createAdaptiveSession().select(cards, null, () => .999).difficulty, 'easy');
+  assert.equal(localStorage.getItem('geowars-learning'), before, 'the transient selector does not change learning records');
+});
+
 test('adaptive selection grows harder, eases after misses, and follows the active profile', () => {
   let profile = 'adaptive-a';
   globalThis.GeoWarsProfiles = { storageKey: key => `${profile}:${key}` };

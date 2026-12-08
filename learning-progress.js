@@ -172,8 +172,8 @@
 
   // Mix attainable questions, review and stretch questions without repeating
   // the last country. Read the active profile on every round, including switches.
-  function selectAdaptiveCountry(cards, previousId, random = Math.random) {
-    const state = readState();
+  function selectAdaptiveCountry(cards, previousId, random = Math.random, sessionState = null) {
+    const state = sessionState || readState();
     const recent = Object.values(state).filter(entry => entry && entry.seen > 0)
       .sort((a, b) => b.last - a.last).slice(0, 12);
     const wins = recent.filter(entry => entry.box > 0).length;
@@ -200,6 +200,22 @@
     return (weighted.find(item => (remaining -= item.weight) < 0) || weighted.at(-1)).card;
   }
 
+  // Auto begins independently on every run; persistent learning remains untouched.
+  function createAdaptiveSession() {
+    const state = {};
+    let sequence = 0;
+    return {
+      record(id, correct) {
+        const old = state[id] || { seen: 0, correct: 0 };
+        state[id] = { seen: old.seen + 1, correct: old.correct + (correct ? 1 : 0), box: correct ? 1 : 0, last: ++sequence };
+      },
+      select(cards, previousId, random = Math.random) {
+        const choose = globalThis.GeoWarsLearning?.selectAdaptiveCountry || selectAdaptiveCountry;
+        return choose(cards, previousId, random, state);
+      }
+    };
+  }
+
   // Clear all learning history. Device-local only.
   function reset() {
     const store = getStore();
@@ -215,6 +231,7 @@
   return {
     record: record,
     selectAdaptiveCountry: selectAdaptiveCountry,
+    createAdaptiveSession: createAdaptiveSession,
     selectStudyBatch: selectStudyBatch,
     getSummary: getSummary,
     reset: reset,

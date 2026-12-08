@@ -3,21 +3,19 @@ import { expect, test } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
   await page.route(/^https:\/\//, route => route.abort());
   await page.goto('/');
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-shape-art svg')).toBeVisible();
 });
 
-test('home identifies an unfinished daily puzzle and resumes its saved guesses', async ({ page }) => {
+test('Daily tab resumes its saved guesses', async ({ page }) => {
   const wrong = await page.evaluate(() => {
     const target = GeoWarsDailyWorldle.getDailyGame(countryCards).target;
     return countryCards.find(card => card.id !== target.id).name;
   });
   await page.locator('#worldle-guess-input').fill(wrong);
   await page.locator('#worldle-guess-submit').click();
-  await page.locator('#btn-explorer-home').click();
-  await expect(page.locator('#activity-daily-status')).toHaveText('In progress · 1 guess');
-  await expect(page.locator('#btn-activity-daily')).toHaveAccessibleName(/1 guess made\. Continue/);
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-mode-explore').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-shape-art svg')).toBeVisible();
   expect(await page.evaluate(() => GeoWarsDailyWorldle.getDailyGame(countryCards).guesses.length)).toBe(1);
 });
@@ -69,7 +67,7 @@ test('real guesses give geographic hints, survive reload, and complete the puzzl
   await expect(rows.nth(1)).toContainText(countries.wrong[1]);
 
   await page.reload();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(rows.first().locator('.worldle-guess-distance')).toHaveText(expected.displayDistance);
   await expect(rows.nth(1)).toContainText(countries.wrong[1]);
   await input.fill(countries.target);
@@ -91,7 +89,7 @@ test('Daily opening panel fits its content on desktop', async ({ page }) => {
   expect(panel - guidance).toBeLessThan(50);
 });
 
-test('Daily uses the logo to return home and shows geographic guidance without slogans', async ({ page }) => {
+test('Daily uses shared navigation and shows geographic guidance without slogans', async ({ page }) => {
   for (const width of [390, 768, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(page.locator('.worldle-guess-row')).toHaveCount(0);
@@ -101,12 +99,12 @@ test('Daily uses the logo to return home and shows geographic guidance without s
     await expect(page.locator('#worldle-guess-input')).toBeVisible();
     await expect(page.locator('#worldle-day-label')).toHaveText(/^#\d+$/);
     await expect(page.locator('#activity-context')).toBeHidden();
-    await expect(page.locator('#btn-explorer-home')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#btn-mode-challenge')).toBeInViewport({ ratio: 1 });
     expect(await page.locator('#worldle-screen').innerText()).not.toMatch(/Daily discovery|Trust your first instinct|Your adventure starts here/);
     await page.screenshot({ path: `test-results/daily-home-guidance-${width}.png`, fullPage: true });
-    await page.locator('#btn-explorer-home').click();
+    await page.locator('#btn-mode-challenge').click();
     await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
   }
 });
 
@@ -140,7 +138,7 @@ test('real guesses turn the compass, celebrate getting warmer and retain the clo
   await expect(page.locator('.worldle-guess-row')).toHaveCount(3);
   await expect(page.locator('.worldle-guess-row.is-empty')).toHaveCount(0);
   await page.reload();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-closest-label')).toHaveText(route.near.hint.displayDistance);
   await expect(page.locator('.worldle-guess-row')).toHaveCount(3);
 });
@@ -171,7 +169,7 @@ test('puzzle uses SVG controls and flag images with an offline fallback', async 
 
   await page.unroute('https://flagcdn.com/*.svg');
   await page.reload();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const offlineFlag = page.locator('.worldle-guess-row:not(.is-empty) .worldle-guess-flag');
   await expect(offlineFlag.locator('[data-asset-fallback="flag"]')).toBeVisible();
   await expect(offlineFlag.locator('.asset-fallback__code')).toHaveText(/^[A-Z]{2}$/);
@@ -188,7 +186,7 @@ test('previously recorded placeholder hints are corrected without erasing progre
     return card.name;
   });
   await page.reload();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const first = page.locator('.worldle-guess-row').first();
   await expect(first).toContainText(wrong);
   await expect(first.locator('.worldle-guess-distance')).not.toHaveText('0 km');

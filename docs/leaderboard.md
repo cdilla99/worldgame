@@ -1,6 +1,6 @@
 # Leaderboards
 
-Current behavior: new signed-in players choose a public nickname or use Generate a name, then confirm with Use this name. Generating only fills the editable field; nothing is saved or published until confirmation. Not now keeps progress personal. Existing public nicknames stay unchanged. Google names and email addresses are never used as public aliases. Guests remain local.
+Current behavior: new signed-in players receive an editable suggested public nickname, with Try another and Use this name actions. Nothing is saved or published until confirmation. Not now keeps progress personal. Existing public nicknames stay unchanged. The player panel shows Public nickname and a visible Edit nickname action for signed-in players. Google names and email addresses are never used as public aliases. Guests remain local. The optional first-sign-in prompt waits until a running game ends or sign-in return setup is finished.
 
 Migration `20261123010000_choose_public_nickname.sql` was applied to production with the mobile design release. It stops automatic enrollment and rejects blank nicknames while preserving existing names, scores, moderation, quotas, and participation tokens.
 

@@ -22,6 +22,38 @@
     let rankedIntent = false;
     let personalPlay = false;
     let launchingHunt = false;
+    let settingsMode = 'hunt';
+    const defaultLevel = () => root.GeoWarsDB?.isClaimed?.() ? 'explorer' : 'cadet';
+    const signInIntentKey = 'earthling-game-sign-in';
+    let signInIntent = null;
+    function clearSignInIntent() {
+      signInIntent = null;
+      try { root.sessionStorage.removeItem(signInIntentKey); } catch (_) { /* Navigation still works without storage. */ }
+    }
+    function rememberSignIn(mode, level) {
+      signInIntent = { mode, level, region: selectedRegion(), createdAt: Date.now() };
+      try { root.sessionStorage.setItem(signInIntentKey, JSON.stringify(signInIntent)); } catch (_) { /* The account dialog remains usable. */ }
+    }
+    async function restoreSignInIntent() {
+      await root.GeoWarsDB?.init?.();
+      if (!root.GeoWarsDB?.isClaimed?.()) return;
+      let intent = signInIntent;
+      try { intent = intent || JSON.parse(root.sessionStorage.getItem(signInIntentKey) || 'null'); } catch (_) { /* Ignore malformed navigation state. */ }
+      clearSignInIntent();
+      if (!intent || !['hunt', 'sprint'].includes(intent.mode) || !root.GeoWarsDifficulty.listLevels().some(level => level.id === intent.level) ||
+          !Number.isFinite(intent.createdAt) || Date.now() - intent.createdAt < 0 || Date.now() - intent.createdAt > 30 * 60 * 1000) return;
+      await root.GeoWarsGameProgression.sync();
+      home({ announce: false });
+      Array.from(setup.querySelectorAll('[data-continent]')).find(button => button.dataset.continent === intent.region)?.click();
+      if (root.GeoWars.gameAccess.isLocked(intent.level, intent.mode)) {
+        openSettings('difficulty', byId('btn-home-difficulty'), intent.mode);
+        byId('game-progression-panel').focus();
+      } else {
+        setup.querySelector(`[data-level="${intent.level}"]`)?.click();
+        rankedIntent = false; personalPlay = false; pendingPlay = intent.mode;
+        openSettings('play', byId(intent.mode === 'hunt' ? 'btn-challenge-hunt' : 'btn-challenge-shapes'));
+      }
+    }
     body.classList.add('activity-navigation');
     // Capture the originating home action before navigation changes the screen.
     // Native keyboard activation also produces a trusted click; hover and script
@@ -52,6 +84,7 @@
     function text(element, value) { if (element && element.textContent !== value) element.textContent = value; }
 
     function createReplayDifficulty(id, replayId, defaultLabel) {
+      const mode = id === 'hunt-next-difficulty' ? 'hunt' : 'sprint';
       const group = byId(id);
       const replay = byId(replayId);
       const label = replay.querySelector('span') || replay;
@@ -64,12 +97,24 @@
         button.type = 'button';
         button.dataset.nextLevel = level.id;
         button.textContent = level.name;
-        button.addEventListener('click', () => { nextLevel = level.id; render(); });
+        button.addEventListener('click', () => {
+          if (root.GeoWars.gameAccess.isLocked(level.id, mode)) {
+            root.GeoWars.gameAccess.request(mode, level.id);
+            return;
+          }
+          nextLevel = level.id; render();
+        });
         group.querySelector('.next-difficulty-options').append(button);
         return button;
       });
       function render() {
-        buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.nextLevel === nextLevel)));
+        buttons.forEach(button => {
+          button.setAttribute('aria-pressed', String(button.dataset.nextLevel === nextLevel));
+          const locked = root.GeoWars.gameAccess.isLocked(button.dataset.nextLevel, mode);
+          button.dataset.gameLocked = String(locked);
+          if (locked) button.title = root.GeoWarsDB?.isClaimed?.() ? byId('game-progression-panel').title : byId('quiz-unlock-notice').title;
+          else button.removeAttribute('title');
+        });
         text(label, nextLevel === sourceLevel ? defaultLabel : 'Play ' + root.GeoWarsDifficulty.getLevelLabel(nextLevel));
       }
       // Keep finished stats attached to their original level. Apply the next
@@ -146,6 +191,10 @@
       text(homeRegionValue, setup.querySelector(`[data-continent="${homeRegion}"]`)?.textContent.trim() || 'Worldwide');
       syncQuizReplay(!byId('results').classList.contains('hidden') && state.sessionKind === 'standard' && state.mode === 'sprint');
       syncHuntReplay(current.mode === 'challenge' && current.challengeStage === 'summary');
+      const quizProgress = byId('quiz-result-progression'), huntProgress = byId('hunt-result-progression');
+      isHidden(quizProgress, byId('quiz-next-difficulty').hidden);
+      quizProgress.dataset.resultLevel = huntProgress.dataset.resultLevel = selectedLevel();
+      root.GeoWarsGameProgression.paint();
     }
     function scheduleSync() { if (!frame) frame = root.requestAnimationFrame(sync); }
 
@@ -157,15 +206,18 @@
       return opened;
     }
     function explore(view) {
-      atlas.showExplore({ view: view === 'shapes' ? 'shapes' : 'globe', focus: true });
+      atlas.showExplore({ view: view === 'shapes' ? 'shapes' : 'globe', focus: true, music: true });
       scheduleSync();
     }
     function startQuiz(mode = 'sprint') {
+      // Saved advanced choices fall back to Easy for guests on a fresh launch.
+      if (root.GeoWars.gameAccess.isLocked(selectedLevel(), 'sprint')) setup.querySelector(`[data-level="${defaultLevel()}"]`)?.click();
       byId(mode === 'sprint' ? 'btn-sprint' : 'btn-showoff').click();
       byId('btn-start-game').click();
       scheduleSync();
     }
     function startHunt() {
+      if (root.GeoWars.gameAccess.isLocked(selectedLevel(), 'hunt')) setup.querySelector(`[data-level="${defaultLevel()}"]`)?.click();
       launchingHunt = true;
       try { byId('btn-challenge-hunt').click(); } finally { launchingHunt = false; }
       scheduleSync();
@@ -175,9 +227,18 @@
       else startHunt();
     }
 
-    function openSettings(section = 'difficulty', trigger = document.activeElement) {
+    function openSettings(section = 'difficulty', trigger = document.activeElement, modeOverride = null) {
       if (dialog.open) return;
       opener = trigger;
+      settingsMode = modeOverride || pendingPlay || (quizActive() || atlas.getState().view === 'shapes' ? 'sprint' : 'hunt');
+      dialog.dataset.gameMode = settingsMode;
+      byId('progression-game').value = settingsMode;
+      byId('progression-game-picker').hidden = Boolean(modeOverride || pendingPlay || quizActive() || root.GeoWars.explorer?.getState?.().huntActive);
+      byId('game-progression-panel').dataset.gameProgression = settingsMode;
+      root.GeoWarsGameProgression.paint();
+      if (!quizActive() && !root.GeoWars.explorer?.getState?.().huntActive && root.GeoWars.gameAccess.isLocked(selectedLevel(), settingsMode)) {
+        setup.querySelector(`[data-level="${defaultLevel()}"]`)?.click();
+      }
       settingsSnapshot = {
         level: selectedLevel(), region: selectedRegion(), quiz: quizActive(),
         hunt: atlas.getState().mode === 'challenge' && atlas.getState().challengeStage !== 'panel',
@@ -189,12 +250,14 @@
       dialog.dataset.section = section;
       difficultyGroup.hidden = section === 'region';
       regionGroup.hidden = section === 'difficulty';
-      text(byId('activity-settings-title'), section === 'region' ? 'Region' : 'Difficulty');
+      text(byId('activity-settings-title'), section === 'region' ? 'Region' : !byId('progression-game-picker').hidden ? 'Difficulty' : settingsMode === 'hunt' ? 'Country Hunt' : 'Shape Quiz');
       byId('btn-close-activity-settings').setAttribute('aria-label', `Close ${section} settings`);
       text(byId('activity-settings-description'), settingsSnapshot.quiz || settingsSnapshot.hunt ? 'Changing this starts a new game.' : '');
       setup.querySelectorAll('[data-continent]').forEach(button => {
         button.disabled = root.GeoWarsDifficulty.buildLevelDeck(selectedLevel(), root.countryCards || [], button.dataset.continent).length === 0;
       });
+      dialog.dataset.gameAccess = 'true';
+      refreshGameAccess();
       dialog.showModal();
       isHidden(byId('activity-play-fields'), section !== 'play');
       isHidden(byId('activity-play-options'), section !== 'play');
@@ -220,6 +283,7 @@
       pendingPlay = null;
       settingsSnapshot = null;
       dialog.close();
+      delete dialog.dataset.gameAccess;
       if (apply && nextGame) nextGame === 'hunt' ? startHunt() : startQuiz();
       else if (apply && previous.quiz) startQuiz(typeof state !== 'undefined' ? state.mode : 'sprint');
       else if (apply && previous.hunt) startHunt();
@@ -231,12 +295,44 @@
       scheduleSync();
     }
 
+    function refreshGameAccess() {
+      isHidden(byId('quiz-unlock-notice'), Boolean(root.GeoWarsDB?.isClaimed?.()));
+      setup.querySelectorAll('[data-level]').forEach(button => {
+        const locked = root.GeoWars.gameAccess.isLocked(button.dataset.level, settingsMode);
+        button.dataset.gameLocked = String(locked);
+        if (locked) button.setAttribute('title', root.GeoWarsDB?.isClaimed?.() ? byId('game-progression-panel').title : byId('quiz-unlock-notice').title);
+        else button.removeAttribute('title');
+      });
+    }
+    byId('progression-game').addEventListener('change', () => {
+      settingsMode = byId('progression-game').value;
+      dialog.dataset.gameMode = settingsMode;
+      if (dialog.dataset.section === 'difficulty') text(byId('activity-settings-title'), !byId('progression-game-picker').hidden ? 'Difficulty' : settingsMode === 'hunt' ? 'Country Hunt' : 'Shape Quiz');
+      byId('game-progression-panel').dataset.gameProgression = settingsMode;
+      if (root.GeoWars.gameAccess.isLocked(selectedLevel(), settingsMode)) setup.querySelector(`[data-level="${defaultLevel()}"]`)?.click();
+      refreshGameAccess(); root.GeoWarsGameProgression.paint();
+    });
+    root.addEventListener('geowars:progression-changed', () => {
+      refreshGameAccess();
+      if (dialog.open && pendingPlay) refreshPlayFields();
+      scheduleSync();
+    });
+    byId('btn-quiz-unlock').addEventListener('click', () => root.GeoWars.gameAccess.signIn(settingsMode, 'explorer'));
+    root.addEventListener('geowars:auth-changed', () => {
+      refreshGameAccess();
+      if (dialog.open && pendingPlay) refreshPlayFields();
+      scheduleSync();
+    });
+
     function refreshPlayFields() {
       if (rankedIntent && selectedRegion() !== 'all') rankedIntent = false;
       const best = root.GeoWarsLeaderboard?.personalBest({ mode: pendingPlay, level: selectedLevel(), region: selectedRegion() });
       isHidden(byId('play-personal-best'), !Number.isFinite(best) || best <= 0);
       text(byId('play-personal-best'), `Your best: ${best} ${pendingPlay === 'hunt' ? 'countries' : 'points'}`);
       byId('play-difficulty').value = selectedLevel();
+      Array.from(byId('play-difficulty').options).forEach(option => {
+        option.disabled = root.GeoWars.gameAccess.isLocked(option.value, pendingPlay || settingsMode);
+      });
       byId('play-region').value = selectedRegion();
       Array.from(byId('play-region').options).forEach(option => {
         option.disabled = root.GeoWarsDifficulty.buildLevelDeck(selectedLevel(), root.countryCards || [], option.value).length === 0;
@@ -250,6 +346,10 @@
       text(byId('activity-settings-description'), empty ? 'No countries. Change difficulty or region.' : (rankedIntent ? 'Finish this run to submit your score. Connection checked when you start.' : ''));
     }
     function openRankedChallenge(options, trigger = document.activeElement) {
+      if (['hunt', 'sprint'].includes(options.mode) && root.GeoWars.gameAccess.isLocked(options.level, options.mode)) {
+        root.GeoWars.gameAccess.request(options.mode, options.level);
+        return;
+      }
       if (!['hunt', 'sprint'].includes(options.mode) || home({ opener: trigger }) === false) return;
       pendingPlay = options.mode;
       rankedIntent = true;
@@ -356,15 +456,24 @@
     new MutationObserver(scheduleSync).observe(body, { subtree: true, attributes: true, attributeFilter: ['class', 'data-atlas-mode', 'data-atlas-view'] });
     root.GeoWars.activities = Object.freeze({
       home, explore, startQuiz, startHunt, openSettings, openRankedChallenge,
+      rememberSignIn, clearSignInIntent,
+      playEarned(mode, level) {
+        if (root.GeoWars.gameAccess.isLocked(level, mode)) { root.GeoWars.gameAccess.request(mode, level); return; }
+        const group = byId(mode === 'hunt' ? 'hunt-next-difficulty' : 'quiz-next-difficulty');
+        if (group.hidden) return;
+        group.querySelector(`[data-next-level="${level}"]`)?.click();
+        byId(mode === 'hunt' ? 'btn-explorer-hunt-again' : 'btn-again').click();
+      },
       getHuntOptions: () => ({ level: selectedLevel(), continent: selectedRegion() })
     });
     try {
-      if (!localStorage.getItem('earthling-quiz-preferences')) setup.querySelector('[data-level="adaptive"]')?.click();
+      if (!localStorage.getItem('earthling-quiz-preferences')) setup.querySelector(root.GeoWarsDB?.isClaimed?.() ? '[data-level="adaptive"]' : '[data-level="cadet"]')?.click();
     } catch (_) { /* Defaults remain playable if browser storage is blocked. */ }
     if (root.location.hash === '#daily') atlas.openDailyPuzzle();
     else atlas.showExplore({ view: 'globe', focus: false, announce: false });
     sync();
     root.renderPlayerContext?.();
+    void restoreSignInIntent();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initialize, { once: true });

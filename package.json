@@ -8,6 +8,8 @@
     "check:translations": "node scripts/check-translations.mjs",
     "test:e2e:translations": "npm run build && playwright test tests/e2e/component-translations.spec.mjs tests/e2e/legacy-translations.spec.mjs --project=chromium --workers=1",
     "preview": "vite preview",
+    "review:local": "npm run build && node scripts/local-review.mjs",
+    "test:local-review": "npm run build && playwright test --config scripts/local-review/playwright.config.mjs",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test tests/*.test.mjs",
     "test:e2e": "npm run build && playwright test",

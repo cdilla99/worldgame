@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Earthling local review</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; height: 100dvh; display: flex; flex-direction: column; background: #eef1ed; color: #182620; font: 14px/1.5 system-ui, sans-serif; }
+    header { padding: 10px 20px; background: #182620; color: #f1eee5; }
+    h1 { margin: 0; font-size: 20px; } header p { margin: 2px 0 0; font-size: 13px; }
+    form { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; padding: 12px 20px; background: #fff; max-height: 38dvh; overflow: auto; flex-shrink: 0; }
+    label { display: grid; gap: 4px; font-weight: 600; }
+    select, button { min-height: 44px; padding: 8px 12px; border: 1px solid #728578; border-radius: 8px; font: inherit; }
+    button { background: #f28c28; color: #171b14; font-weight: 600; cursor: pointer; }
+    .sync-control { display: flex; align-items: center; align-self: center; gap: 8px; font-weight: 400; }
+    .sync-control input { width: 20px; height: 20px; }
+    #status, #sample-note { margin: 0; padding: 5px 20px; } #status { font-weight: 600; }
+    #help { padding: 0 20px; flex-shrink: 0; } #help summary { min-height: 34px; cursor: pointer; }
+    #sample-note { padding: 4px 0 10px; }
+    #open-sample { display: inline-flex; min-height: 44px; align-items: center; color: #1b4d3e; font-weight: 600; }
+    #viewport { flex: 1; min-height: 120px; padding: 12px 24px; overflow: auto; display: flex; justify-content: center; align-items: flex-start; }
+    #preview-size { flex-shrink: 0; }
+    iframe { display: block; transform-origin: top left; border: 0; background: #101a18; box-shadow: 0 0 0 1px #728578; }
+    :focus-visible { outline: 3px solid #b85a00; outline-offset: 3px; }
+  </style>
+  <script src="/__review/controls.js" defer></script>
+</head>
+<body>
+  <header><h1>Earthling local review</h1><p>Sample accounts · Disposable progress · Production connections blocked</p></header>
+  <form id="review-controls">
+    <label>Sample state<select id="scenario">
+      <option value="guest">Guest · Easy only</option>
+      <option value="new-account">Signed in · No earned levels</option>
+      <option value="near-hard">Hard · 2/3 Medium games</option>
+      <option value="near-expert">Expert · 2/3 Hard games</option>
+      <option value="hard-unlocked">New Hard unlock · Sample result</option>
+      <option value="expert-unlocked">New Expert unlock · Sample result</option>
+      <option value="all-earned">All levels earned</option>
+      <option value="sync-error">Progress sync unavailable</option>
+    </select></label>
+    <label>Game<select id="game"><option value="sprint">Shape Quiz</option><option value="hunt">Country Hunt</option></select></label>
+    <label>Language<select id="language"><option value="en">English</option><option value="fr">Français</option><option value="es">Español</option></select></label>
+    <label>Screen<select id="screen"><option value="390x844">Phone portrait</option><option value="844x390">Phone landscape</option><option value="1440x900">Desktop</option></select></label>
+    <button type="submit">Reset sample</button>
+    <a id="open-sample" target="_blank" rel="noopener">Open sample full size</a>
+    <label class="sync-control"><input id="sync-error" type="checkbox">Simulate progress sync failure</label>
+  </form>
+  <p id="status" role="status">Loading local sample…</p>
+  <details id="help"><summary>How to use samples</summary><p id="sample-note">Choose 2/3 progress and finish one qualifying 60-second game to test a real local unlock. Sample-result presets simulate a completed round. Google sign-in uses a fake account. Public flag images are allowed; external photos and production services remain blocked. Screen sizes do not emulate touch or a phone keyboard. The preview scales to fit; open the sample full size to play in a fresh sample tab.</p></details>
+  <main id="viewport"><div id="preview-size"><iframe id="game-preview" title="Earthling game preview" sandbox="allow-scripts allow-same-origin allow-forms" allow="autoplay"></iframe></div></main>
+</body>
+</html>

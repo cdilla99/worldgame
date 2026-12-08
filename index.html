@@ -1,29 +1,76 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
+<head id="seo-metadata">
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="theme-color" content="#101a18" />
-  <title>Earthling Game | World Geography Game</title>
+  <title>Earthling Game by Collin Dillon</title>
   <meta name="author" content="Collin Dillon">
   <link rel="canonical" href="https://earthlinggame.com/">
-  <meta name="description" content="Explore countries, territories and geographic regions on an interactive globe, then play country and shape quizzes with EARTHLING." />
+  <meta name="description" content="Play Earthling Game (earthlinggame) by Collin Dillon in Toronto. Explore 197 countries, find places on a 3D globe, and test your geography in country and shape quizzes." />
   <meta name="robots" content="index, follow" />
   <link rel="icon" href="assets/earthling-icon.svg?v=20261124-atlas1" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="assets/earthling-icon-180.png?v=20261124-atlas1" />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content="EARTHLING" />
-  <meta property="og:title" content="EARTHLING | World Geography Game" />
-  <meta property="og:description" content="Explore countries, territories and geographic regions on an interactive globe, then play country and shape quizzes." />
-  <meta property="og:image" content="assets/geowars-logo.svg" />
+  <meta property="og:site_name" content="Earthling Game" />
+  <meta property="og:title" content="Earthling Game by Collin Dillon" />
+  <meta property="og:description" content="Play Earthling Game (earthlinggame) by Collin Dillon in Toronto. Explore 197 countries, find places on a 3D globe, and test your geography in country and shape quizzes." />
+  <meta property="og:url" content="https://earthlinggame.com/" />
+  <meta property="og:locale" content="en_CA" />
+  <meta property="og:image" content="https://earthlinggame.com/assets/earthling-game-collin-dillon.png" />
+  <meta property="og:image:width" content="512" />
+  <meta property="og:image:height" content="512" />
+  <meta property="og:image:alt" content="Earthling Game by Collin Dillon — orange globe logo on a dark green background" />
 
   <!-- Twitter -->
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="EARTHLING | World Geography Game" />
-  <meta name="twitter:description" content="Explore countries, territories and geographic regions on an interactive globe, then play country and shape quizzes." />
-  <meta name="twitter:image" content="assets/geowars-logo.svg" />
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Earthling Game by Collin Dillon" />
+  <meta name="twitter:description" content="Play Earthling Game (earthlinggame) by Collin Dillon in Toronto. Explore 197 countries, find places on a 3D globe, and test your geography in country and shape quizzes." />
+  <meta name="twitter:image" content="https://earthlinggame.com/assets/earthling-game-collin-dillon.png" />
+  <meta name="twitter:image:alt" content="Earthling Game by Collin Dillon — orange globe logo on a dark green background" />
+
+  <!-- sameAs: add additional verified social profile URLs here when available. -->
+  <script id="earthling-structured-data" type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoGame",
+      "@id": "https://earthlinggame.com/#game",
+      "name": "Earthling Game",
+      "alternateName": "earthlinggame",
+      "url": "https://earthlinggame.com/",
+      "description": "Earthling Game by Collin Dillon is a free browser geography game with an interactive globe, country hunts and country-outline quizzes.",
+      "image": "https://earthlinggame.com/assets/earthling-game-collin-dillon.png",
+      "gamePlatform": "Web browser",
+      "applicationCategory": "GameApplication",
+      "genre": ["Educational", "Geography"],
+      "inLanguage": ["en", "fr", "es"],
+      "isAccessibleForFree": true,
+      "author": { "@type": "Person", "@id": "https://earthlinggame.com/about.html#collin-dillon", "name": "Collin Dillon" },
+      "creator": { "@type": "Person", "@id": "https://earthlinggame.com/about.html#collin-dillon", "name": "Collin Dillon" }
+    },
+    {
+      "@type": "Person",
+      "@id": "https://earthlinggame.com/about.html#collin-dillon",
+      "name": "Collin Dillon",
+      "homeLocation": { "@type": "City", "name": "Toronto" },
+      "url": "https://earthlinggame.com/about.html",
+      "sameAs": ["https://www.linkedin.com/in/collinedwarddillon/"]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://earthlinggame.com/#website",
+      "name": "Earthling Game",
+      "alternateName": "earthlinggame",
+      "url": "https://earthlinggame.com/",
+      "creator": { "@id": "https://earthlinggame.com/about.html#collin-dillon" }
+    }
+  ]
+}
+  </script>
 
   <link rel="stylesheet" href="styles.css?v=20261108-flagcover1" />
   <link rel="stylesheet" href="ux-polish.css?v=20261115-startup1" />
@@ -33,8 +80,8 @@
   <link rel="stylesheet" href="worldle.css?v=20261108-layout2" />
   <link rel="stylesheet" href="theme.css?v=20261107-clean2" />
   <link rel="stylesheet" href="mobile.css?v=20261117-details-access1" />
-  <link rel="stylesheet" href="activities.css?v=20261115-pickers1" />
-  <link rel="stylesheet" href="app-design.css?v=20261123-controls2" />
+  <link rel="stylesheet" href="activities.css?v=20261202-results1" />
+  <link rel="stylesheet" href="app-design.css?v=20261207-daily-hints1" />
   <link rel="stylesheet" href="retro-theme.css?v=20261123-views3" />
   <link rel="stylesheet" href="leaderboard.css?v=20261124-subtle-rows1" />
   <link rel="stylesheet" href="screen-polish.css?v=20261120-screens1" />
@@ -42,7 +89,7 @@
   <link rel="stylesheet" href="mobile-native.css?v=20261126-account-controls2">
   <link rel="stylesheet" href="explore-first.css?v=20261201-entry1">
   <link rel="stylesheet" href="player-settings.css?v=20261128-language-label4">
-  <link rel="stylesheet" href="santa-scroll.css?v=20261201-intro1">
+  <link rel="stylesheet" href="santa-scroll.css?v=20261207-columns1">
 </head>
 <body class="is-explorer-active">
   <script>if (new URLSearchParams(location.search).get('design') === 'atlas') document.body.classList.add('design-review');</script>
@@ -375,6 +422,19 @@
                 <p id="santa-account-status" role="status" aria-live="polite"></p>
                 <button id="santa-visit-north-pole" type="button" hidden>Visit North Pole</button>
                 <button id="santa-retry" type="button" hidden>Retry</button>
+                <details id="santa-naughty-editor" class="santa-naughty-editor" hidden>
+                  <summary>Edit Naughty List</summary>
+                  <form id="santa-naughty-form" hidden>
+                    <p id="santa-naughty-help">First names or nicknames only. Up to 12 names, visible to anyone using your signed-in account.</p>
+                    <fieldset id="santa-naughty-fields" disabled>
+                      <legend class="sr-only">Names for Santa's Naughty List</legend>
+                      <div id="santa-naughty-inputs"></div>
+                      <div class="santa-account-actions"><button id="santa-naughty-add" type="button">Add name</button><button type="submit">Save names</button></div>
+                    </fieldset>
+                  </form>
+                  <p id="santa-naughty-editor-status" role="status" aria-live="polite"></p>
+                  <button id="santa-naughty-retry" type="button" hidden>Retry</button>
+                </details>
               </div>
             </details>
             <div id="atlas-stats-slot" class="atlas-stats-slot" hidden></div>
@@ -424,7 +484,6 @@
                         <button type="button" class="diff-btn" data-level="earthling" aria-pressed="false">Hard <em>Earthling</em></button>
                         <button type="button" class="diff-btn" data-level="expert" aria-pressed="false">Expert <em>Verification</em></button>
                       </div>
-                      <p id="auto-difficulty-help" class="auto-difficulty-help">Adjusts as you play.</p>
                     </fieldset>
                     <fieldset class="setup-group">
                       <legend>Region</legend>
@@ -695,13 +754,16 @@
           </section>
           <section id="explorer-hunt-summary" class="explorer-hunt-summary hidden" aria-labelledby="explorer-hunt-summary-title">
             <p class="explorer-country-kicker sr-only">Country Hunt complete</p>
-            <h2 id="explorer-hunt-summary-title" tabindex="-1">Results</h2>
-            <p><strong id="explorer-hunt-final-score">0</strong> found</p>
+            <h2 id="explorer-hunt-summary-title" tabindex="-1">Country Hunt</h2>
+            <section id="hunt-result-score" class="results-summary" aria-label="Countries found">
+              <div class="result-primary"><strong id="explorer-hunt-final-score">0</strong><span>found</span></div>
+            </section>
+            <section id="hunt-result-progression" data-game-progression="hunt" class="result-progression" aria-live="polite"></section>
             <div class="explorer-hunt-summary-actions">
               <button id="btn-explorer-hunt-again" class="explorer-practice-action" type="button">Play again</button>
               <button id="btn-explorer-hunt-free" class="explorer-home-action" type="button">Back to Quiz</button>
-              <button class="leaderboard-open" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog">Leaderboard</button>
             </div>
+            <button class="leaderboard-open" type="button" data-leaderboard-open aria-haspopup="dialog" aria-controls="leaderboard-dialog">Leaderboard</button>
             <details id="hunt-result-details" class="result-details"><summary>Game details</summary>
             <p id="explorer-hunt-avg-guesses" class="explorer-hunt-avg-guesses hidden"></p>
             <fieldset id="hunt-next-difficulty" class="challenge-next-difficulty" hidden>
@@ -753,7 +815,7 @@
                 <summary><span>Open Santa's Naughty List</span><span aria-hidden="true">✧</span></summary>
                 <section class="santa-naughty-list" aria-labelledby="santa-naughty-title">
                   <h4 id="santa-naughty-title">Santa's Naughty List</h4>
-                  <ol translate="no"><li><bdi>Olivia</bdi></li><li><bdi>Justin</bdi></li><li><bdi>Mark</bdi></li></ol>
+                  <ol id="santa-naughty-names" translate="no"><li><bdi>Amelia</bdi></li><li><bdi>Arjun</bdi></li><li><bdi>Chloe</bdi></li><li><bdi>Ethan</bdi></li><li><bdi>Justin</bdi></li><li><bdi>Liam</bdi></li><li><bdi>Mark</bdi></li><li><bdi>Maya</bdi></li><li><bdi>Noah</bdi></li><li><bdi>Olivia</bdi></li><li><bdi>Sofia</bdi></li><li><bdi>Zara</bdi></li></ol>
                 </section>
               </details>
               <h4>Workshop facts</h4>
@@ -970,12 +1032,12 @@
           <button id="btn-i-know" class="answer-path-btn know-btn" type="button">
             <span class="answer-path-icon" aria-hidden="true"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" focusable="false"><use href="assets/geowars-icons.svg#icon-mode-practice"></use></svg></span>
             <span class="answer-path-copy"><strong>Type answer</strong></span>
-            <span class="answer-path-reward"><strong>3×</strong><small>points</small></span>
+            <span class="answer-path-reward"><strong>3</strong><small>points if correct</small></span>
           </button>
           <button id="btn-show-options" class="answer-path-btn options-btn" type="button">
             <span class="answer-path-icon" aria-hidden="true"><svg class="icon" width="22" height="22" viewBox="0 0 24 24" focusable="false"><use href="assets/geowars-icons.svg#icon-next"></use></svg></span>
             <span class="answer-path-copy"><strong>Show options</strong></span>
-            <span class="answer-path-reward"><strong>1×</strong><small>points</small></span>
+            <span class="answer-path-reward"><strong>1</strong><small>points if correct</small></span>
           </button>
         </div>
 
@@ -1015,6 +1077,19 @@
             <button id="btn-show-region" class="hint-btn" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-region"></use></svg><span>Show region</span></button>
           </div>
         </div>
+
+        <details id="quiz-scoring" class="quiz-scoring">
+          <summary>Scoring · hints are free</summary>
+          <p>Each country star is worth 1 base point.</p>
+          <ul>
+            <li>Exact typed answer: 3× base points.</li>
+            <li>Close spelling: 2× base points.</li>
+            <li>Switch from typing to options: 2× base points.</li>
+            <li>Choose options directly: 1× base points.</li>
+            <li>Flag and region hints do not reduce points.</li>
+            <li>Wrong answers, skips and reveals: 0 points.</li>
+          </ul>
+        </details>
 
         <button id="btn-reveal" class="reveal-btn hidden" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-flag"></use></svg><span>Reveal answer</span></button>
         <button id="btn-skip" class="bail-btn hidden" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-next"></use></svg><span>Skip country</span></button>
@@ -1071,13 +1146,14 @@
         <header class="results-heading">
           <div id="results-discovery-mark" class="results-discovery-mark" hidden aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2"><circle cx="24" cy="24" r="19"/><path d="m15 24 6 6 13-13"/></svg></div>
           <p id="results-status" class="results-status sr-only" role="status" aria-live="polite" tabindex="-1">Complete.</p>
-          <h2 id="results-title" tabindex="-1">Done.</h2>
+          <h2 id="results-title" tabindex="-1">Shape Quiz</h2>
         </header>
         <section class="results-summary" aria-labelledby="results-summary-title">
           <h3 id="results-summary-title" class="sr-only">Score</h3>
           <div class="result-primary"><strong id="res-score">0</strong><span>Score</span></div>
         </section>
 
+        <section id="quiz-result-progression" data-game-progression="sprint" class="result-progression" aria-live="polite" hidden></section>
         <div class="results-actions" aria-label="Next actions">
           <button id="btn-again" class="cta" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-retry"></use></svg><span>Play again</span></button>
           <button id="btn-home" class="ghost-sm" type="button"><svg class="icon" width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/geowars-icons.svg#icon-geowars-mark"></use></svg><span>Back to Quiz</span></button>
@@ -1098,7 +1174,7 @@
         <!-- Save progress prompt (shown for anonymous users) -->
         <section id="save-progress" class="save-progress hidden" aria-labelledby="save-progress-title">
           <h3 id="save-progress-title" class="save-prompt">Save progress</h3>
-          <button id="btn-save-with-google" class="profile-submit" type="button">Sign in</button>
+          <button id="btn-save-with-google" class="profile-submit" type="button">Sign in free</button>
           <form id="claim-form" class="claim-form" hidden>
             <input id="claim-name" type="text" placeholder="Nickname" autocomplete="nickname" maxlength="20" />
             <input id="claim-email" type="email" placeholder="your@email.com" autocomplete="email" required />
@@ -1149,9 +1225,10 @@
       <p id="leaderboard-participation" hidden></p>
       <form id="leaderboard-profile-form" class="leaderboard-profile-form">
         <label for="leaderboard-nickname">Public nickname</label>
-        <input id="leaderboard-nickname" type="text" autocomplete="nickname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" aria-describedby="leaderboard-name-rule" required>
+        <input id="leaderboard-nickname" type="text" autocomplete="nickname" minlength="3" maxlength="20" pattern="[A-Za-z0-9_]{3,20}" aria-describedby="leaderboard-name-visibility leaderboard-name-rule" required>
+        <small id="leaderboard-name-visibility">Other players see this name on the leaderboard.</small>
         <small id="leaderboard-name-rule">3–20 letters, numbers or underscores. Unique, ignoring case.</small>
-        <button id="leaderboard-generate-name" type="button">Generate a name</button>
+        <button id="leaderboard-generate-name" type="button">Try another</button>
         <div class="leaderboard-preview" aria-label="Public nickname preview"><span id="leaderboard-name-preview">Your nickname</span></div>
         <p>Only new completed games can rank. Changing your public nickname updates existing ranking rows. Leaving removes you from public rankings. Personal progress stays saved.</p>
         <div class="leaderboard-actions"><button id="leaderboard-join" type="submit" disabled>Join leaderboard</button><button id="leaderboard-not-now" type="button">Not now</button></div>
@@ -1188,6 +1265,15 @@
     <dialog id="activity-settings-dialog" class="activity-settings-dialog" aria-labelledby="activity-settings-title">
       <header><h2 tabindex="-1" id="activity-settings-title">Play settings</h2><button id="btn-close-activity-settings" type="button" aria-label="Close difficulty settings">×</button></header>
       <p id="activity-settings-description" role="status" aria-live="polite"></p>
+      <div id="quiz-unlock-notice" title="Sign in free to play Medium and Auto." hidden>
+        <p>Sign in for free to play Medium and Auto. Earn Hard and Expert as you play.</p>
+        <button id="btn-quiz-unlock" class="ghost-sm" type="button">Sign in free</button>
+      </div>
+      <div id="progression-settings">
+        <div id="progression-game-picker"><label for="progression-game">Game</label><select id="progression-game"><option value="hunt">Country Hunt</option><option value="sprint">Shape Quiz</option></select></div>
+        <section id="game-progression-panel" data-game-progression="hunt" tabindex="-1" title="Earn this difficulty through completed games." aria-live="polite"></section>
+        <p id="auto-difficulty-help" class="auto-difficulty-help" hidden>Starts easy and adapts as you play.</p>
+      </div>
       <div id="activity-settings-slot"></div>
       <div id="activity-play-options" class="play-options" hidden>
       <div id="activity-play-fields" class="activity-play-fields" hidden><div><label for="play-difficulty">Difficulty</label><select id="play-difficulty"></select></div><div><label for="play-region">Region</label><select id="play-region"></select></div></div>
@@ -1204,12 +1290,17 @@
         <p id="player-profile-description" class="profile-modal-description sr-only">Choose a saved player or create one.</p>
         <div id="player-chooser-step">
         <div class="current-player-card"><strong id="chooser-current-name">Guest</strong><span id="chooser-current-status">On this device</span></div>
+        <div id="player-public-nickname" class="player-public-nickname" hidden>
+          <span>Public nickname</span><strong id="player-public-name" translate="no" hidden></strong>
+          <button id="btn-edit-nickname" class="ghost-sm" type="button">Edit nickname</button>
+        </div>
         <details id="player-switch-options"><summary>Switch player</summary>
         <h3 class="device-player-heading sr-only">On this device</h3>
         <div id="device-player-list" class="device-player-list" aria-label="Players on this device"></div>
         <button id="btn-add-device-player" class="add-device-player" type="button">+ Add a device player</button>
         </details>
         <details id="player-cloud-options" class="player-google-options" aria-labelledby="player-google-title"><summary id="player-google-title">Save across devices</summary>
+          <p id="player-free-account-note" class="leaderboard-signin-note">Your account is free. Save your progress across devices.</p>
           <div id="player-google-button" class="google-signin-container" tabindex="-1" aria-label="Google sign-in"></div>
           <p class="leaderboard-signin-note">After signing in, choose your public nickname or generate one. Confirm it to join the leaderboard.</p>
           <button id="btn-player-google" class="google-signin-button" type="button" hidden>
@@ -1295,6 +1386,15 @@
             </div>
             <p id="worldle-toast" class="worldle-copied-toast" role="status" aria-live="polite"></p>
           </div>
+          <section id="daily-hints" class="daily-hints" aria-labelledby="daily-hints-title">
+            <h3 id="daily-hints-title">Hints</h3>
+            <div class="daily-hint-options">
+              <div><button id="btn-daily-hint-continent" class="ghost-sm" type="button" aria-controls="daily-hint-continent">Show continent</button><p id="daily-hint-continent" hidden></p></div>
+              <div><button id="btn-daily-hint-region" class="ghost-sm" type="button" aria-controls="daily-hint-region" disabled>Show region</button><p id="daily-hint-region" hidden></p></div>
+            </div>
+            <p id="daily-hints-used" hidden><span>Hints used</span>: <strong id="daily-hints-count">0</strong></p>
+            <p id="daily-hint-status" role="status" aria-live="polite"></p>
+          </section>
           <section id="worldle-guidance" class="worldle-guidance" data-state="ready" aria-label="Your next bearing" role="status" aria-live="polite" aria-atomic="true">
             <div class="worldle-compass" aria-hidden="true">
               <svg viewBox="0 0 100 100" fill="none">
@@ -1373,46 +1473,49 @@
 
   <script src="data/countries.js?v=20260831-cy-ps197"></script>
   <script src="data/territories.js?v=20261124-territory-details1"></script>
-  <script src="data/geographic-features.js?v=20261201-north-pole4"></script>
-  <script src="french.js?v=20261203-visit-pole1"></script>
-  <script src="spanish.js?v=20261203-visit-pole1"></script>
+  <script src="data/geographic-features.js?v=20261207-explore-music1"></script>
+  <script src="french.js?v=20261207-explore-music1"></script>
+  <script src="spanish.js?v=20261207-explore-music1"></script>
   <script src="country-text-fr.js?v=20261128-facts1"></script>
   <script src="country-text-es.js?v=20261128-facts1"></script>
-  <script src="i18n.js?v=20261201-legacy-translations1"></script>
+  <script src="i18n.js?v=20261203-seo2"></script>
   <script src="difficulty-ladder.js?v=20261203-expert-pool1"></script>
   <script src="ladder-progress.js?v=20260803-ladder1"></script>
   <script src="player-profiles.js?v=20261117-rankings1"></script>
-  <script src="learning-progress.js?v=20261115-auto1"></script>
+  <script src="learning-progress.js?v=20261207-auto-credit1"></script>
   <script src="daily-challenge.js?v=20261014-worldle-nav1"></script>
-  <script src="daily-worldle.js?v=20261203-expert-only1"></script>
+  <script src="daily-worldle.js?v=20261207-daily-hints1"></script>
   <script src="anthems.js"></script>
-  <script src="supabase-client.js?v=20261201-intro1"></script>
+  <script src="supabase-client.js?v=20261207-auto-credit1"></script>
   <script src="analytics.js?v=20261120-totals1"></script>
   <script src="google-signin.js?v=20261109-google-direct1"></script>
   <script src="audio-engine.js?v=20261124-balanced-taps1"></script>
   <script src="haptics.js?v=20260802-hunt-resilience1"></script>
   <script src="particles.js"></script>
   <script src="celebration-text.js"></script>
-  <script src="background-music.js?v=20261115-lazy1"></script>
+  <script src="background-music.js?v=20261207-explore-music1"></script>
   <script src="asset-fallbacks.js?v=20261124-peru-emblem1"></script>
   <script src="shape-geometry.js?v=20261114-compact-outlines3"></script>
   <script src="ad-breaks.js"></script>
+  <script src="game-progression.js?v=20261202-results1"></script>
   <script src="country-names.js?v=20261128-fr1"></script>
-  <script src="app.js?v=20261203-expert-pool1"></script>
+  <script src="app.js?v=20261207-explore-music1"></script>
   <script src="assets/globe-data.js?v=20260729-natural-earth"></script>
   <script src="interactive-globe.js?v=20261014-worldle-nav1"></script>
   <script src="geography.js?v=20260730-guidance1"></script>
-  <script src="globe-explorer.js?v=20261201-north-pole4"></script>
-  <script src="atlas.js?v=20261108-approx1"></script>
-  <script src="worldle.js?v=20261128-fr1"></script>
+  <script src="globe-explorer.js?v=20261207-explore-music1"></script>
+  <script src="atlas.js?v=20261207-explore-music1"></script>
+  <script src="daily-hints.js?v=20261207-hints1"></script>
+  <script src="worldle.js?v=20261207-hints1"></script>
   <script src="challenge-previews.js?v=20261114-preview-cadence1"></script>
-  <script src="mobile-experience.js?v=20261128-language2"></script>
+  <script src="mobile-experience.js?v=20261207-auto-credit1"></script>
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
-  <script src="leaderboard.js?v=20261128-fr1"></script>
+  <script src="leaderboard.js?v=20261203-nickname1"></script>
   <script src="player-settings.js"></script>
   <script src="santa-scroll.js?v=20261203-visit-pole1"></script>
+  <script src="santa-naughty.js?v=20261207-default-names1"></script>
   <script src="santa-portrait.js?v=20261201-portrait1"></script>
   <script src="santa-intro.js?v=20261201-intro1"></script>
-  <script src="activities.js?v=20261124-desktop-hunt1"></script>
+  <script src="activities.js?v=20261207-explore-music1"></script>
 </body>
 </html>

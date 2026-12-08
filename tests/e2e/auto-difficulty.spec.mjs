@@ -13,7 +13,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await page.goto('/');
     await page.evaluate(() => GeoWars.activities.openSettings('difficulty'));
     await expect(page.locator('[data-level="adaptive"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.locator('#auto-difficulty-help')).toHaveText('Adjusts as you play.');
+    await expect(page.locator('#auto-difficulty-help')).toHaveText('Starts easy and adapts as you play.');
     await page.screenshot({ path: `test-results/auto-settings-${viewport.width}.png` });
     await page.locator('[data-level="cadet"]').click();
     await expect(page.locator('#activity-settings-dialog')).toBeHidden();

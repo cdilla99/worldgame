@@ -189,6 +189,7 @@
       const emptyHint = document.getElementById('worldle-empty-hint');
       if (emptyHint) emptyHint.hidden = guesses.length > 0;
       updateGuidance(game);
+      root.GeoWarsDailyHints?.paint(game);
       const completed = document.getElementById('worldle-completed');
       completed?.classList.toggle('hidden', !game.completed);
       input.closest('.worldle-input-section')?.classList.toggle('hidden', game.completed);

@@ -2,7 +2,7 @@
 (function () {
   'use strict';
 
-  var TRACKS = ['Dune 1.ogg', 'Dune 2.ogg', 'Soup 1.ogg', 'Soup 2.ogg', 'Soup 3.ogg'];
+  var TRACKS = ['Soup 1.ogg', 'Soup 2.ogg', 'Soup 3.ogg'];
   var VOLUME = 0.12;
   var currentAudio = null;
   var preparedAudio = null;
@@ -12,11 +12,9 @@
   function chooseTrackIndex() {
     if (TRACKS.length < 2) return 0;
 
-    var index = Math.floor(Math.random() * TRACKS.length);
-    while (index === lastTrackIndex) {
-      index = Math.floor(Math.random() * TRACKS.length);
-    }
-    return index;
+    var available = TRACKS.map(function (_, index) { return index; })
+      .filter(function (index) { return index !== lastTrackIndex; });
+    return available[Math.floor(Math.random() * available.length)];
   }
 
   function createAudio(track) {

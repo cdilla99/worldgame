@@ -40,6 +40,39 @@ test('North Pole is an exact Explorer point with Santa aliases and no invented c
   assert.equal(geometry.m, 1); assert.equal(geometry.p.length, 0);
   assert.equal(context.testCountries.length, 197);
   assert.ok(!context.testCountries.some(country => country.id === pole.id));
+  assert.deepEqual(Array.from(pole.fun_facts), []);
+});
+
+test('background music loops Soup tracks and avoids repeating the last choice without retry loops', async () => {
+  const recordings = [];
+  class Audio {
+    paused = true;
+    currentTime = 10;
+    constructor(src) { this.src = src; recordings.push(this); }
+    addEventListener() {}
+    load() {}
+    pause() { this.paused = true; }
+    play() { this.paused = false; return Promise.resolve(); }
+  }
+  const math = Object.create(Math);
+  math.random = () => 0;
+  const context = { window: { Audio }, Math: math };
+  vm.runInNewContext(readFileSync('background-music.js', 'utf8'), context);
+  const music = context.window.BackgroundMusic;
+  for (let i = 0; i < 4; i++) {
+    assert.equal(await music.start(), true);
+    assert.match(recordings[i].src, /^sounds\/Soup%20[123]\.ogg$/);
+    assert.equal(recordings[i].loop, true);
+    if (i) {
+      assert.notEqual(recordings[i].src, recordings[i - 1].src);
+      assert.equal(recordings[i - 1].paused, true);
+      assert.equal(recordings[i - 1].currentTime, 0);
+    }
+  }
+  music.setMuted(true);
+  assert.equal(recordings.at(-1).muted, true);
+  music.stop();
+  assert.equal(music.isPlaying(), false);
 });
 
 test('background music creates no audio or network work until start is requested', async () => {

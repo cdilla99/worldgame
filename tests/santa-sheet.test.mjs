@@ -7,9 +7,9 @@ const source = readFileSync(new URL('../mobile-experience.js', import.meta.url),
 const handler = source.match(/function handlePlaceSelection\(\) \{[\s\S]*?\n    \}/)?.[0];
 assert.ok(handler);
 
-test('selecting Santa opens the scrollable phone sheet while ordinary place selection keeps its compact state', () => {
-  for (const phone of [true, false]) for (const workshop of [true, false]) {
-    let expanded = null, dismissed = true;
+test('selecting Santa opens its phone sheet while ordinary places preserve the current disclosure state', () => {
+  for (const phone of [true, false]) for (const workshop of [true, false]) for (const initial of [false, true]) {
+    let expanded = initial, dismissed = true;
     const context = {
       phone: { matches: phone }, closeSearch() {},
       panel: { classList: { remove: () => { dismissed = false; } } },
@@ -18,7 +18,7 @@ test('selecting Santa opens the scrollable phone sheet while ordinary place sele
       root: { requestAnimationFrame: callback => callback() }
     };
     vm.runInNewContext('(' + handler + ')()', context);
-    assert.equal(expanded, phone && workshop, `phone=${phone}, workshop=${workshop}`);
+    assert.equal(expanded, phone && workshop ? true : initial, `phone=${phone}, workshop=${workshop}, initial=${initial}`);
     assert.equal(dismissed, false);
   }
 });

@@ -77,7 +77,7 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,
     await page.locator('#leaderboard-leave').tap();
     await expect(page.locator('#leaderboard-status')).toContainText('Leaderboard off');
     await expect(page.locator('#leaderboard-leave')).toBeHidden();
-    await expect(page.locator('#leaderboard-nickname')).toHaveValue('');
+    await expect(page.locator('#leaderboard-nickname')).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
     await page.locator('#leaderboard-close').tap();
     await expect(dialog).not.toBeVisible();
     expect(await page.evaluate(()=>window.__publicProfile)).toBeNull();

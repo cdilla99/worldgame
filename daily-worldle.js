@@ -91,11 +91,26 @@
     const eligible = difficulty ? pool.filter(c => difficulty.isCountryAllowed('daily', c)) : pool;
     if (!eligible.length) return null;
     const key = targetDayKey || dayKey();
-    const rng = makeRng(hashSeed('worldle-target:' + key));
-    const index = Math.floor(rng() * pool.length);
-    // Preserve existing answers except days that selected an Expert-only country.
-    const original = pool[index];
-    return eligible.includes(original) ? original : eligible[Math.floor(rng() * eligible.length)];
+    const ordinal = Math.floor(Date.parse(key + 'T00:00:00Z') / 86400000);
+    if (!Number.isFinite(ordinal)) return eligible[Math.floor(makeRng(hashSeed('worldle-target:' + key))() * eligible.length)];
+    // Six Easy and three Medium days before each stretch day. Two of the ten
+    // stretch days per cycle are Expert; adjacent stretch days cannot occur.
+    // Walk this ten-day block so consecutive Easy days cannot repeat a country.
+    // The preceding block ends on a different difficulty in the canonical pool.
+    const blockStart = ordinal - ((ordinal % 10) + 10) % 10;
+    let target = null;
+    for (let day = blockStart; day <= ordinal; day++) {
+      const slot = ((day % 100) + 100) % 100;
+      const level = slot % 10 === 9 ? (slot === 49 || slot === 99 ? 'expert' : 'hard')
+        : [1, 4, 7].includes(slot % 10) ? 'medium' : 'easy';
+      const matching = eligible.filter(card => card.difficulty === level).sort((a, b) => Number(a.id) - Number(b.id));
+      let choices = matching.length ? matching : eligible;
+      if (choices.length > 1) choices = choices.filter(card => card.id !== target?.id);
+      const date = new Date(day * 86400000).toISOString().slice(0, 10);
+      const rng = makeRng(hashSeed('worldle-target:' + date));
+      target = choices[Math.floor(rng() * choices.length)];
+    }
+    return target;
   }
 
   // Calculate percentage proximity (100% is exact match, 0% is antipodal)
@@ -151,8 +166,17 @@
   function getDailyGame(cards) {
     const today = dayKey();
     const state = readState();
-    const dayHistory = state.days && state.days[today] ? state.days[today] : null;
-    const target = selectDailyTarget(cards, today);
+    let dayHistory = state.days && state.days[today] ? state.days[today] : null;
+    const target = (Array.isArray(cards) ? cards : []).find(card => Number(card.id) === Number(dayHistory?.targetId))
+      || selectDailyTarget(cards, today);
+    // Pin the target on first open, not just the first guess. Older saved
+    // targets remain authoritative when the selection schedule changes.
+    if (!dayHistory && target) {
+      dayHistory = { dayKey: today, targetId: target.id, guesses: [], completed: false, won: false, hints: [] };
+      state.days ||= {};
+      state.days[today] = dayHistory;
+      writeState(state);
+    }
 
     return {
       dayKey: today,
@@ -161,6 +185,7 @@
       guesses: dayHistory ? (dayHistory.guesses || []) : [],
       completed: dayHistory ? Boolean(dayHistory.completed) : false,
       won: dayHistory ? Boolean(dayHistory.won) : false,
+      hints: ['continent', 'region'].filter(hint => Array.isArray(dayHistory?.hints) && dayHistory.hints.includes(hint)),
       maxGuesses: MAX_GUESSES
     };
   }
@@ -168,7 +193,7 @@
   function submitGuess(guessedCard, cards, geographyApi) {
     if (!guessedCard) return { error: 'Invalid guess' };
     const today = dayKey();
-    const target = selectDailyTarget(cards, today);
+    const target = getDailyGame(cards).target;
     if (!target) return { error: 'No target available' };
 
     const state = readState();
@@ -262,6 +287,23 @@
     };
   }
 
+  function revealHint(hint, cards) {
+    if (!['continent', 'region'].includes(hint)) return { error: 'Unknown hint.' };
+    const game = getDailyGame(cards);
+    if (!game.target || game.completed) return { game };
+    if (hint === 'region' && !game.hints.includes('continent')) return { error: 'Reveal the continent first.' };
+    if (game.hints.includes(hint)) return { game };
+    const state = readState();
+    state.days ||= {};
+    const history = state.days[game.dayKey] || {
+      dayKey: game.dayKey, targetId: game.target.id, guesses: [], completed: false, won: false
+    };
+    history.hints = [...game.hints, hint];
+    state.days[game.dayKey] = history;
+    if (!writeState(state)) return { error: 'Could not save your hint. Please retry.' };
+    return { game: getDailyGame(cards) };
+  }
+
   function generateShareData(game) {
     if (!game?.completed || !Array.isArray(game.guesses)) return null;
     const num = game.dayNumber || dayNumber();
@@ -279,7 +321,10 @@
       return `${squares} ${g.arrow || ''}`;
     });
 
-    return { title: 'EARTHLING Daily', text: `${header}\n\n${rows.join('\n')}`, url: SHARE_URL };
+    const hints = ['continent', 'region'].filter(hint => Array.isArray(game.hints) && game.hints.includes(hint)).length;
+    const label = root.EarthlingI18n?.text('Hints used') || 'Hints used';
+    const hintLine = hints ? `\n${label}: ${hints}` : '';
+    return { title: 'EARTHLING Daily', text: `${header}${hintLine}\n\n${rows.join('\n')}`, url: SHARE_URL };
   }
 
   function generateShareEmojiGrid(game) {
@@ -305,6 +350,7 @@
     calculateProximityPercent: calculateProximityPercent,
     evaluateGuess: evaluateGuess,
     getDailyGame: getDailyGame,
+    revealHint: revealHint,
     submitGuess: submitGuess,
     getStats: getStats,
     generateShareEmojiGrid: generateShareEmojiGrid,

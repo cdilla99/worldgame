@@ -55,18 +55,68 @@ test('selectDailyTarget is deterministic on the same date', () => {
   assert.ok(targetNextDay && targetNextDay.name);
 });
 
-test('Daily excludes Expert-only targets without changing other seeded answers', () => {
-  for (const [day, id] of [['2026-12-03', 2], ['2026-12-04', 143], ['2026-12-05', 19], ['2027-01-01', 103]]) {
-    assert.equal(worldle.selectDailyTarget(countries, day).id, id);
+test('Daily balances difficulty deterministically and spaces stretch days apart', () => {
+  const counts = { easy: 0, medium: 0, hard: 0, expert: 0 };
+  let previousStretch = -10;
+  for (let day = 0; day < 100; day++) {
+    const key = new Date(Date.UTC(2027, 0, 1 + day)).toISOString().slice(0, 10);
+    const target = worldle.selectDailyTarget(countries, key);
+    counts[target.difficulty]++;
+    assert.equal(worldle.selectDailyTarget([...countries].reverse(), key).id, target.id);
+    if (['hard', 'expert'].includes(target.difficulty)) {
+      assert.ok(day - previousStretch >= 10);
+      previousStretch = day;
+    }
   }
+  assert.deepEqual(counts, { easy: 60, medium: 30, hard: 8, expert: 2 });
   const replacement = worldle.selectDailyTarget(countries, '2026-07-03');
   assert.notEqual(replacement.id, 197, 'a date that previously chose Palestine receives an eligible replacement');
   assert.deepEqual(worldle.selectDailyTarget(countries, '2026-07-03'), replacement);
   for (let day = 0; day < 730; day++) {
     const key = new Date(Date.UTC(2026, 0, 1 + day)).toISOString().slice(0, 10);
     assert.notEqual(worldle.selectDailyTarget(countries, key).id, 197, key);
+    const previousKey = new Date(Date.UTC(2026, 0, day)).toISOString().slice(0, 10);
+    assert.notEqual(worldle.selectDailyTarget(countries, key).id, worldle.selectDailyTarget(countries, previousKey).id, 'consecutive days must differ: ' + key);
   }
   assert.equal(worldle.selectDailyTarget([countries.find(card => card.id === 197)], '2026-07-03'), null);
+});
+
+test('saved Daily targets survive selection changes and hints persist without consuming guesses or stats', () => {
+  worldle.reset();
+  const target = countries.find(card => card.difficulty === 'hard');
+  const today = worldle.dayKey();
+  localStorage.setItem(worldle.STORAGE_KEY, JSON.stringify({ days: {
+    [today]: { targetId: target.id, guesses: [], completed: false, won: false }
+  } }));
+  const initial = worldle.getDailyGame(countries);
+  assert.equal(initial.target.id, target.id);
+  const stats = worldle.getStats();
+  assert.match(worldle.revealHint('region', countries).error, /continent first/);
+  assert.equal(worldle.revealHint('continent', countries).game.hints.length, 1);
+  assert.equal(worldle.revealHint('continent', countries).game.hints.length, 1);
+  assert.equal(worldle.revealHint('region', countries).game.hints.length, 2);
+  assert.deepEqual(worldle.getDailyGame(countries).hints, ['continent', 'region']);
+  assert.equal(worldle.getDailyGame(countries).guesses.length, 0);
+  assert.deepEqual(worldle.getStats(), stats);
+  const won = worldle.submitGuess(target, countries, mockGeography).game;
+  assert.equal(won.won, true);
+  assert.equal(won.guesses.length, 1);
+  assert.equal(worldle.getStats().currentStreak, 1);
+  assert.match(worldle.generateShareData(won).text, /Hints used: 2/);
+  assert.equal(worldle.getDailyGame(countries).target.id, target.id);
+  worldle.reset();
+});
+
+test('first-open target is pinned and failed hint saves do not reveal a clue', () => {
+  worldle.reset();
+  const game = worldle.getDailyGame(countries);
+  assert.equal(JSON.parse(localStorage.getItem(worldle.STORAGE_KEY)).days[game.dayKey].targetId, game.target.id);
+  const save = localStorage.setItem;
+  localStorage.setItem = () => { throw new Error('blocked'); };
+  try {
+    assert.match(worldle.revealHint('continent', countries).error, /Could not save/);
+    assert.deepEqual(worldle.getDailyGame(countries).hints, []);
+  } finally { localStorage.setItem = save; worldle.reset(); }
 });
 
 test('calculateProximityPercent correctly translates distance to percentage', () => {

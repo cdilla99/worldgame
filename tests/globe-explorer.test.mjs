@@ -114,11 +114,12 @@ test('explorer controller lazy-loads geometry and supports pointer, touch, keybo
   assert.match(script, /function showFreeExplorer\(\)/);
 });
 
-test('free exploration keeps secondary details closed and loads photos on expansion', () => {
+test('free exploration preserves secondary details and loads photos when open', () => {
   const script = read('globe-explorer.js');
 
-  assert.match(script, /details\.open = false;/);
-  assert.match(script, /details\?\.addEventListener\('toggle',[\s\S]*loadLandmarkMedia\(country\)/);
+  assert.doesNotMatch(script, /details\.open = false;/);
+  assert.match(script, /function loadPendingLandmark\(\)[\s\S]*loadLandmarkMedia\(country\)/);
+  assert.match(script, /details\?\.addEventListener\('toggle',[\s\S]*loadPendingLandmark\(\)/);
   assert.match(script, /function showFreeExplorer\(\)[\s\S]*renderCountryCard\(cardsById\.get\(selectedCountryId\)\)/);
   assert.match(script, /function renderCountry\(countryId, options = \{\}\)[\s\S]*renderCountryCard\(country\)/);
 });

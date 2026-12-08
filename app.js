@@ -54,6 +54,10 @@ function saveQuizPreferences() {
 // treated as a miss so unknown countries resurface. Guarded/defensive: a
 // storage failure must never interrupt gameplay.
 function recordLearningOutcome(card, correct) {
+  if (state.level === 'adaptive') {
+    state.autoSession?.record(card?.id, correct);
+    window.GeoWarsGameProgression?.answer?.(quizLeaderboardRun, card, correct);
+  }
   if (!learningProgress || !card || !Number.isFinite(Number(card.id))) return;
   try {
     learningProgress.record(card.id, Boolean(correct));
@@ -572,6 +576,7 @@ const $btnOpenWorldle = document.getElementById('btn-open-worldle');
 // ============================================================
 
 function showScreen(screen) {
+  if (screen !== $explorer) window.GeoWars?.explorer?.stopMusic?.();
   [$landing, $explorer, $game, $results].filter(Boolean).forEach(s => s.classList.add('hidden'));
   screen.classList.remove('hidden');
   if (screen !== $landing) {
@@ -971,6 +976,8 @@ if ($changeSettingsButton) {
 window.GeoWars = window.GeoWars || {};
 window.GeoWars.showScreen = showScreen;
 window.GeoWars.feedback = Object.freeze({ pulseScore });
+window.GeoWars.gameAccess = Object.freeze({ isLocked: gameLevelLocked, signIn: requestGameSignIn, request: requestGameAccess });
+window.GeoWars.quizAccess = window.GeoWars.gameAccess;
 window.GeoWars.shapes = Object.freeze({
   setQuizSetupOpen: setShapeQuizSetupOpen
 });
@@ -1022,8 +1029,35 @@ function updateLevelAvailability() {
   }
 }
 
+// Game access is based on the current authenticated account, never a local profile.
+function gameLevelLocked(level, mode = 'sprint') {
+  if (level === 'cadet') return false;
+  if (!window.GeoWarsDB?.isClaimed?.()) return true;
+  if (level === 'adaptive' || level === 'explorer') return false;
+  return !window.GeoWarsGameProgression?.unlocked(mode, level);
+}
+
+function requestGameAccess(mode = 'sprint', level = 'earthling') {
+  if (!window.GeoWarsDB?.isClaimed?.()) { requestGameSignIn(mode, level); return; }
+  const dialog = document.getElementById('activity-settings-dialog');
+  if (!dialog?.open) window.GeoWars?.activities?.openSettings('difficulty', document.activeElement, mode);
+  document.getElementById('game-progression-panel')?.focus();
+}
+
+function requestGameSignIn(mode, level = 'explorer') {
+  const dialog = document.getElementById('activity-settings-dialog');
+  mode = mode || dialog?.dataset.gameMode || (document.body.dataset.activity?.startsWith('hunt') ? 'hunt' : 'sprint');
+  window.GeoWars?.activities?.rememberSignIn(mode, level);
+  if (dialog?.open) document.getElementById('btn-close-activity-settings')?.click();
+  void openPlayerModal({ currentTarget: document.getElementById('btn-header-google') });
+}
+
 function selectLevelOption(selectedButton) {
   const selectedLevel = selectedButton?.dataset?.level || 'earthling';
+  if (document.getElementById('activity-settings-dialog')?.dataset.gameAccess === 'true' && gameLevelLocked(selectedLevel, document.getElementById('activity-settings-dialog').dataset.gameMode)) {
+    requestGameAccess(document.getElementById('activity-settings-dialog').dataset.gameMode, selectedLevel);
+    return false;
+  }
   state.level = selectedLevel;
   state.difficulty = selectedLevel;
   $levelButtons.forEach(button => {
@@ -1039,6 +1073,7 @@ function selectLevelOption(selectedButton) {
   updateLevelAvailability();
   updateFilterSummary();
   saveQuizPreferences();
+  return true;
 }
 
 function selectFilterOption(buttons, selectedButton) {
@@ -1053,7 +1088,9 @@ function selectFilterOption(buttons, selectedButton) {
 
 // Difficulty ladder buttons
 $levelButtons.forEach(button => {
-  button.addEventListener('click', () => selectLevelOption(button));
+  button.addEventListener('click', event => {
+    if (selectLevelOption(button) === false) event.stopPropagation();
+  });
 });
 
 // Region filter buttons
@@ -1185,12 +1222,12 @@ if ($dailyReviewButton) $dailyReviewButton.addEventListener('click', () => start
 const $dailyChallengeButton = document.getElementById('btn-daily-challenge');
 if ($dailyChallengeButton) $dailyChallengeButton.addEventListener('click', () => startDailyChallenge());
 
-// Auto starts new players gently; saved choices are restored on every device size.
+// Guests start on Easy; saved choices are restored on every device size.
 function restoreQuizPreferences() {
   let saved = null;
   try { saved = JSON.parse(localStorage.getItem('earthling-quiz-preferences') || 'null'); } catch (e) { /* optional */ }
   const level = $levelButtons.find(button => button.dataset.level === saved?.level)
-    || $levelButtons.find(button => button.dataset.level === 'adaptive');
+    || $levelButtons.find(button => button.dataset.level === (window.GeoWarsDB?.isClaimed?.() ? 'adaptive' : 'cadet'));
   selectLevelOption(level);
   selectModeOption(saved?.mode === 'sprint' ? $btnSprint : $btnShowoff);
   const continent = Array.from($continentButtons).find(button => button.dataset.continent === saved?.continent)
@@ -1437,6 +1474,12 @@ loadStats();
 
 function startGame(options) {
   options = options || {};
+  // Recheck every launch, including replay, review and direct quiz entry points.
+  if (gameLevelLocked(state.level, 'sprint')) {
+    requestGameAccess('sprint', state.level);
+    return;
+  }
+  state.autoSession = state.level === 'adaptive' ? learningProgress?.createAdaptiveSession?.() : null;
   AudioEngine.init();
   clearTimeout(state.feedbackTimeout);
   state.feedbackTimeout = null;
@@ -1670,7 +1713,7 @@ function nextRound() {
   if (state.level === 'adaptive' && !state.finiteDeck && learningProgress?.selectAdaptiveCountry) {
     // Auto still weights difficulty and learning history, but only among the
     // countries left in this pass. Previously it sampled the full pool forever.
-    const next = learningProgress.selectAdaptiveCountry(state.deck, state.currentCard?.id);
+    const next = (state.autoSession?.select(state.deck, state.currentCard?.id) || learningProgress.selectAdaptiveCountry(state.deck, state.currentCard?.id));
     state.currentCard = next;
     state.deck.splice(state.deck.findIndex(card => card.id === next.id), 1);
   } else {
@@ -1703,6 +1746,8 @@ function nextRound() {
   $continentHint.classList.add('hidden');
   resetRegionReveal();
   $difficultyHint.textContent = card.stars + '★';
+  document.querySelector('#btn-i-know .answer-path-reward strong').textContent = String(card.stars * 3);
+  document.querySelector('#btn-show-options .answer-path-reward strong').textContent = String(card.stars);
 
   // Reset hint controls for the new stage and keep their disabled state exposed to assistive technology.
   $btnShowFlag.classList.toggle('hidden', !level.showFlagHint);
@@ -1743,8 +1788,8 @@ function nextRound() {
   // Show/hide skip button
   const $btnSkip = document.getElementById('btn-skip');
   if (state.mode === 'sprint') { $btnSkip.classList.remove('hidden'); } else { $btnSkip.classList.add('hidden'); }
-  // Easy phone rounds open directly on answer choices, avoiding a redundant tap.
-  if (!level.showTypedAnswer && level.choiceCount && window.matchMedia?.('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches) {
+  // Choice-only rounds show their answers immediately on every screen size.
+  if (!level.showTypedAnswer && level.choiceCount) {
     $answerSection.classList.add('hidden');
     showChoiceButtons(1, false);
   }
@@ -2263,7 +2308,7 @@ function endGame() {
   }
 
   // Show results. Curated sessions get their own framing.
-  $resultsTitle.textContent = 'Results';
+  $resultsTitle.textContent = state.sessionKind === 'standard' && state.mode === 'sprint' ? 'Shape Quiz' : 'Results';
   if (state.sessionKind === 'review') {
     if ($resultsStatus) $resultsStatus.textContent = 'Review complete.';
   } else if (state.sessionKind === 'daily') {
@@ -2662,6 +2707,7 @@ function setPlayerModalInteractive(interactive) {
 
 function closePlayerModal() {
   if (!$playerProfileModal || $playerProfileModal.classList.contains('hidden')) return;
+  window.GeoWars?.activities?.clearSignInIntent();
   ++googlePlayerRenderVersion;
   window.EarthlingGoogleSignIn?.cancel();
   document.getElementById('btn-player-google').disabled = false;
@@ -2718,6 +2764,7 @@ async function openPlayerModal(event) {
   if (googleOptions) googleOptions.hidden = !!identity.claimed;
   renderDevicePlayers();
   if (signInRequested && !identity.claimed && !document.getElementById('player-chooser-step').hidden && !$playerProfileModal.classList.contains('hidden')) document.getElementById('player-cloud-options').open = true;
+  void window.GeoWarsLeaderboard?.refreshPlayerNickname?.();
 }
 
 function getProfileModalFocusable() {

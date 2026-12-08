@@ -156,10 +156,10 @@
       return eligible.filter(country => ids.has(country.id));
     }
     if (level.poolKind === 'broader') {
-      return eligible.filter(country => country && country.difficulty !== 'expert');
+      return eligible.filter(country => country.difficulty === 'easy' || country.difficulty === 'medium');
     }
     if (level.poolKind === 'hardest') {
-      return eligible.filter(country => country && (country.difficulty === 'hard' || country.difficulty === 'expert'));
+      return eligible.filter(country => country.difficulty === 'hard' || country.difficulty === 'expert');
     }
     return eligible;
   }
@@ -207,7 +207,12 @@
     }
 
     const count = Math.max(2, Number.isInteger(choiceCount) ? choiceCount : 4);
-    const distractors = uniqueById(pool.filter(country => country.id !== correctCard.id && isCountryAllowed(levelId, country)));
+    // Regional target pools can be small. Keep four options by drawing from the
+    // worldwide level pool, while respecting Easy and Medium boundaries.
+    const eligible = levelId === 'cadet' || levelId === 'explorer'
+      ? getLevelPool(levelId, pool)
+      : pool.filter(country => isCountryAllowed(levelId, country));
+    const distractors = uniqueById(eligible.filter(country => country.id !== correctCard.id));
     const selectedDistractors = shuffle(distractors).slice(0, Math.max(0, count - 1));
     return shuffle([correctCard, ...selectedDistractors]).slice(0, count);
   }

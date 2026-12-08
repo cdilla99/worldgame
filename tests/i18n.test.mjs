@@ -205,12 +205,18 @@ test('presentation translation skips user names and retains original labels for 
   const label = element(); label.append('United States');
   const player = element(true); player.append('United States');
   body.childNodes.push(label, player);
-  root.document = { readyState: 'loading', documentElement: {}, body, title: 'Earthling',
-    addEventListener: (_, callback) => { onReady = callback; }, getElementById: () => null };
+  const englishDescription = source('index.html').match(/name="description" content="([^"]+)"/)[1];
+  const description = { content: englishDescription }, socialLocale = { content: 'en_CA' };
+  root.document = { readyState: 'loading', documentElement: {}, body, title: 'Earthling Game by Collin Dillon',
+    addEventListener: (_, callback) => { onReady = callback; }, getElementById: () => null,
+    querySelectorAll: () => [description], querySelector: () => socialLocale };
   context.MutationObserver = class { constructor(callback) { onMutation = callback; } observe() {} };
   vm.runInContext(source('i18n.js'), context);
   onReady();
   assert.equal(root.document.documentElement.lang, 'fr-CA');
+  assert.equal(root.document.title, 'Earthling Game de Collin Dillon');
+  assert.equal(description.content, root.EarthlingFrench[englishDescription]);
+  assert.equal(socialLocale.content, 'fr_CA');
   assert.equal(label.textContent, 'États-Unis');
   assert.equal(player.textContent, 'United States');
   assert.equal(root.EarthlingI18n.source(label), 'United States');

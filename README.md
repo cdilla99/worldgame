@@ -69,6 +69,23 @@ npm run dev
 
 ## Validation
 
+For isolated hands-on testing, use `npm run review:local` and open
+`http://127.0.0.1:4174/`. This separate review server uses fake accounts,
+tab-scoped sample storage and a browser policy that blocks external connections.
+Choose guest, signed-in, 2/3 progression, new-unlock results, all-earned or sync-error
+states, plus phone/desktop sizes and English/French/Spanish. Reset sample starts a
+fresh isolated state; resizing keeps the current game. The fake sign-in button
+does not use Google. Sample unlock results simulate a completed round; use a 2/3
+preset and play a full qualifying game to test normal progression.
+
+The review server is loopback-only and serves the built app without changing it.
+Review controls and fixtures are outside `dist` and are not deployed. Real Google
+sign-in, cross-device syncing and live leaderboards need a separate test backend.
+The normal `npm run dev` and `npm run preview` commands still use the app's usual
+backend configuration; use the dedicated review URL for isolated testing.
+
+Run `npm run test:local-review` to check isolation and review controls.
+
 Run the complete source-quality check:
 
 ```text
@@ -144,9 +161,13 @@ migrations against a local database and does not apply them to production.
 - Keep Explorer and Shape Challenge UX parity across desktop and mobile.
 - Prefer small, validated changes and run the test suite before merging.
 
+- Game difficulty progression: guests have Easy; signed-in players have Medium and Auto. Three completed 60-second Shape Quiz Medium games with at least five correct answers earn Hard; three Hard games with 25+ points earn Expert. Hunt targets remain 4/5 countries. Auto games can earn one credit toward the next locked level: five correct Medium-or-harder answers toward Hard, or five correct Hard-or-harder answers toward Expert, with at least 80% accuracy on that difficulty group. Easy questions do not affect these counters. Three credits are required per level and each game progresses separately. Existing achievements remain valid. Scores and Auto counters are client-reported, not verified gameplay. Apply `20261207000000_progression_learning_unlocks.sql` before releasing the updated frontend; the earlier progression migration is already applied in production. Completion retries remain account-scoped and duplicate run IDs count once.
 - Player icons: 64 curated choices in the signed-in player menu. Apply `supabase/migrations/20261126000000_player_icons.sql` for cross-device icon sync and public leaderboard icons. Before that migration, choices stay on the device; the UI reports unavailable cloud sync.
 - Santa's Nice List: add up to 12 first names or nicknames from the Santa card in the player account menu. The North Pole shows them in gold among a stable shuffled pool from Canadian/US 2024 top-ten names. Apply `supabase/migrations/20261201000000_santa_scroll.sql` before releasing the feature. Private RPCs use the authenticated account ID; there is no public names endpoint or device cache. Removing all names deletes the saved row. Until the migration is applied, the editor reports a load error and offers Retry. No PIN is required.
+- Santa's optional Naughty List: signed-in parents can expand "Edit Naughty List" beneath the Nice List editor to save up to 12 first names or nicknames. These names are private to the account and render like the existing fictional names, without highlights or stars. The workshop disclosure is visually secondary. Apply `supabase/migrations/20261202000000_santa_naughty_names.sql` before deploying the matching frontend. The separate private table/RPCs preserve Nice List names and introduction preferences; clearing the Naughty List deletes its saved row. Without the migration, the collapsed editor offers Retry after a load failure. Published on 2 December 2026 in Netlify deployment `6b10b50188ee54216cd59da6`; the Naughty List migration is applied in production.
 - Santa's additional names: "Show more names" reveals 10 at a time, up to 30, for guests and accounts. The additional pool uses the 15 most frequent remaining names per sex in Ontario's 2013–2022 birth registrations, excluding names already on either list. This is a provincial proxy for Toronto children aged roughly 4–13 in 2026. Sources: Government of Ontario [female](https://data.ontario.ca/dataset/ontario-top-baby-names-female) and [male](https://data.ontario.ca/dataset/ontario-top-baby-names-male) datasets, under the Open Government Licence – Ontario. All public entries are fictional; personal names remain private and are not duplicated by the additional pool.
 - Santa sign-in introduction: a small dialog links directly to Santa's section in the player menu. It appears once per signed-in session; "Don't show again" is saved privately to the account after applying `supabase/migrations/20261201010000_santa_intro_preference.sql`. Removing children's names preserves this preference. Reloads, token refreshes, guests, and unavailable preference reads do not show repeated prompts.
 
 - Guests can play and see round results. Icon customization and best-score UI require sign-in; guest rounds do not create best-score history or session uploads. The gear sits beside the player control within the existing header layout.
+
+Daily Puzzle uses a deterministic 100-day difficulty cycle: 60 Easy, 30 Medium, 8 Hard and 2 Expert, with stretch days spaced ten days apart. A saved day keeps its target across schedule changes. Optional continent and region hints persist without consuming guesses or affecting streaks; shared results include the number of hints used. Easy and Medium Shape Quiz rounds show choices immediately on all screen sizes.

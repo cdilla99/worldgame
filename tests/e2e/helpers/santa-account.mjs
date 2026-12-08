@@ -1,12 +1,20 @@
-export async function sampleAccount(page, { language = 'en', introHidden = true, signedIn = true } = {}) {
+export async function sampleAccount(page, { language = 'en', introHidden = true, signedIn = true, progression = 'earned' } = {}) {
   await page.route(/^https:\/\//, route => route.abort());
-  await page.addInitScript(({ language, introHidden, signedIn }) => {
+  await page.addInitScript(({ language, introHidden, signedIn, progression }) => {
     localStorage.setItem('earthling.language', language);
     const user = { id: '11111111-1111-4111-8111-111111111111', email: 'parent@example.test', is_anonymous: false, last_sign_in_at: '2026-12-01T12:00:00Z' };
     window.__santaUser = user;
     window.__santaPreferenceCalls = [];
     window.__santaFailPreference = false;
+    const earned = [];
+    if (progression === 'earned') for (const mode of ['hunt', 'sprint']) for (const level of ['explorer', 'earthling']) for (let i = 0; i < 3; i++) {
+      earned.push({ id: '33333333-1111-4111-8111-' + String(earned.length + 1).padStart(12, '0'), mode, level, score: mode === 'hunt' ? 5 : 30, correct: 5, total: 6, duration: 60 });
+    }
+    let progressionRuns = JSON.parse(sessionStorage.getItem('__test-game-progression') || JSON.stringify(Array.isArray(progression) ? progression : earned));
+    window.__progressionFail = false;
     let names = ['Zoë', 'Oliver'];
+    let naughtyNames = [];
+    window.__santaFailNaughtySave = false;
     window.__santaFailLoad = false;
     window.__santaFailSave = false;
     window.supabase = { createClient: () => ({
@@ -20,6 +28,24 @@ export async function sampleAccount(page, { language = 'en', introHidden = true,
         signOut: async () => { sessionStorage.removeItem('__santa-test-signed-in'); window.__santaAuthChange('SIGNED_OUT', null); return { error: null }; }
       },
       rpc: async (method, args) => {
+        if (method === 'get_game_progression') {
+          if (window.__progressionFail) return { error: { message: 'offline' } };
+          return { data: { runs: progressionRuns } };
+        }
+        if (method === 'start_game_progression') {
+          sessionStorage.setItem('__test-progression-mode', args.run_mode);
+          sessionStorage.setItem('__test-progression-level', args.run_level);
+          return { data: args.run_id };
+        }
+        if (method === 'finish_game_progression') {
+          if (window.__progressionFail) return { error: { message: 'offline' } };
+          progressionRuns = window.GeoWarsGameProgression.merge(progressionRuns, [{
+            id: args.run_id, mode: sessionStorage.getItem('__test-progression-mode') || 'hunt',
+            level: sessionStorage.getItem('__test-progression-level') || 'explorer', ...args.result, ruleVersion: 2
+          }]);
+          sessionStorage.setItem('__test-game-progression', JSON.stringify(progressionRuns));
+          return { data: { runs: progressionRuns } };
+        }
         if (method === 'get_santa_intro_preference') {
           window.__santaPreferenceCalls.push(method);
           if (window.__santaFailPreference) return { error: { message: 'offline' } };
@@ -34,6 +60,11 @@ export async function sampleAccount(page, { language = 'en', introHidden = true,
           return { data: args.hide_intro };
         }
         if (method === 'get_santa_names') return window.__santaFailLoad ? { error: { message: 'offline' } } : { data: names };
+        if (method === 'get_santa_naughty_names') return { data: naughtyNames };
+        if (method === 'set_santa_naughty_names') {
+          if (window.__santaFailNaughtySave) return { error: { message: 'offline' } };
+          naughtyNames = args.chosen_names; return { data: naughtyNames };
+        }
         if (method === 'set_santa_names') {
           if (window.__santaFailSave) return { error: { message: 'offline' } };
           names = args.chosen_names; return { data: names };
@@ -45,5 +76,5 @@ export async function sampleAccount(page, { language = 'en', introHidden = true,
       },
       from: () => ({ select() { return this; }, eq() { return this; }, single: async () => ({ data: { display_name: 'Parent', games_played: 0 } }) })
     }) };
-  }, { language, introHidden, signedIn });
+  }, { language, introHidden, signedIn, progression });
 }
