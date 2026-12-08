@@ -435,6 +435,38 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
     body.activity-navigation.is-phone-keyboard #game .silhouette-box { height: calc(var(--mobile-visible-height) - 54px); }
   }
 }
+/* Desktop artwork grows with the monitor, while short windows retain room for controls. */
+@media (min-width: 1024px) {
+  body.activity-navigation:not([data-activity='home']) .app { max-width: 1560px; }
+  body.activity-navigation .explorer-layout { width: min(100%, 1480px); grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr); }
+  body.activity-navigation .explorer-globe-frame { width: min(100%, calc(100dvh - 275px), 720px); }
+  body.activity-navigation .explorer-search { width: min(100%, calc(100dvh - 275px), 720px); }
+  body.activity-navigation[data-activity='hunt-challenge'] .is-hunt-active .explorer-globe-frame {
+    width: min(100%, max(260px, calc(100dvh - 360px)), 760px);
+  }
+  body.activity-navigation .atlas-shape-study { grid-template-columns: minmax(0, 1.2fr) minmax(340px, .8fr); min-height: 0; }
+  body.activity-navigation .atlas-shapes-workspace .atlas-shape-plate {
+    min-height: 0; height: clamp(280px, calc(100dvh - 250px), 720px); padding: 20px;
+  }
+  body.activity-navigation .atlas-shape-art { min-height: 0; padding: 8px; }
+  body.activity-navigation .atlas-shape-art svg { max-height: 100%; }
+  body.activity-navigation #game { width: min(100%, 1480px); }
+  body.activity-navigation #game .game-stage { min-height: 0; }
+  body.activity-navigation #game .silhouette-box {
+    min-height: 0; height: clamp(280px, calc(100dvh - 270px), 720px); padding: 20px;
+  }
+  body.activity-navigation #game .silhouette-box > :is(svg, img) {
+    width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: contain;
+  }
+  body.activity-navigation .worldle-silhouette-card { height: clamp(280px, calc(100dvh - 260px), 720px); }
+}
+@media (min-width: 1024px) and (max-height: 700px) {
+  body.activity-navigation .explorer-globe-frame,
+  body.activity-navigation .explorer-search { width: min(100%, calc(100dvh - 310px)); }
+  body.activity-navigation[data-activity='hunt-challenge'] .is-hunt-active .explorer-globe-frame {
+    width: min(100%, max(180px, calc(100dvh - 400px)));
+  }
+}
 @keyframes mobile-correct { 50% { filter: drop-shadow(0 0 16px #a7c8ad); transform: scale(1.015); } }
 @keyframes mobile-miss { 25%, 75% { transform: translateX(-4px); } 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) {

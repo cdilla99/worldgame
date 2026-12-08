@@ -1,19 +1,22 @@
 import {test,expect} from '@playwright/test';
+import {sampleAccount} from './helpers/santa-account.mjs';
 
 for(const viewport of [{width:1280,height:720},{width:1440,height:900}])for(const dpr of [1,2]){
   test.describe(`${viewport.width} at ${dpr}x`,()=>{
     test.use({viewport,deviceScaleFactor:dpr,isMobile:false,hasTouch:false,reducedMotion:'reduce'});
     test('desktop Hunt accepts real mouse guesses and shows feedback in a centred layout',async({page})=>{
       const errors=[];page.on('pageerror',error=>errors.push(error.message));
-      await page.route(/^https:\/\//,route=>route.abort());
+      await sampleAccount(page);
       await page.goto('/');
       await page.locator('#btn-mode-challenge').click();
       // Fix only the target sequence; guesses below use actual pointer events.
       await page.evaluate(()=>{
+        GeoWarsLearning.createAdaptiveSession=()=>null;
         GeoWarsLearning.selectAdaptiveCountry=(pool,previous)=>pool.find(c=>c.name===(countryCards.find(c=>c.id===previous)?.name==='Brazil'?'Argentina':'Brazil'))||pool[0];
       });
       await page.locator('#btn-challenge-hunt').click();
       await expect(page.locator('#activity-settings-dialog')).toBeVisible();
+      await page.locator('#play-difficulty').selectOption('adaptive');
       await expect(page.locator('#btn-activity-start')).toHaveText('Start Hunt');
       await page.locator('#btn-activity-start').click();
       await expect.poll(()=>page.evaluate(()=>GeoWars.explorer.getState().huntActive)).toBe(true);
