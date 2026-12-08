@@ -65,7 +65,7 @@ for (const language of ['en', 'fr', 'es']) for (const viewport of [
   await expect(score).toHaveText('10');
   await page.locator('[data-board-game="hunt"]').click();
   await expect(score).toHaveText('5');
-  await expect(page.locator('#leaderboard-score-unit')).toHaveText(await translated('Countries found'));
+  await expect(page.locator('#leaderboard-score-unit')).toHaveText(await translated('Total countries found'));
   expect(await page.evaluate(() => __totalCalls.at(-1))).toMatchObject({ method: 'get_leaderboard_totals',
     args: { board_mode: 'hunt', board_level: '*', board_region: 'all', board_period: 'all' } });
   await best.click();

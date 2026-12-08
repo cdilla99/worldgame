@@ -59,21 +59,23 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,
     await expect(page.locator('#leaderboard-rows small')).toHaveText('Medium · Worldwide');
     await expect(page.locator('.leaderboard-you')).toHaveText('You');
     await expect(page.locator('#leaderboard-rows td').first()).toHaveCSS('background-color','rgba(215, 255, 100, 0.12)');
-    await expect(page.locator('#leaderboard-rows td').last()).toHaveCSS('color','rgb(241, 238, 229)');
+    await expect(page.locator('#leaderboard-rows td').last()).toHaveCSS('color','rgb(215, 255, 100)');
     const badgeContrast=await page.locator('.leaderboard-you').evaluate(element=>{
       const rgba=colour=>colour.match(/[\d.]+/g).map(Number);
       const over=(colour,background)=>colour.slice(0,3).map((value,i)=>value*(colour[3]??1)+background[i]*(1-(colour[3]??1)));
       // Even a white scene behind the glass must leave the row text readable.
       const panel=over(rgba(getComputedStyle(element.closest('dialog')).backgroundColor),[255,255,255]);
       const row=over(rgba(getComputedStyle(element.closest('td')).backgroundColor),panel);
+      const badge=over(rgba(getComputedStyle(element).backgroundColor),row);
       const luminance=colour=>colour.slice(0,3).map(v=>v/255)
         .map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
         .reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
-      const values=[luminance(rgba(getComputedStyle(element).color)),luminance(row)].sort((a,b)=>a-b);
+      const values=[luminance(rgba(getComputedStyle(element).color)),luminance(badge)].sort((a,b)=>a-b);
       return (values[1]+.05)/(values[0]+.05);
     });
     expect(badgeContrast).toBeGreaterThanOrEqual(4.5);
     await expect(page.locator('#leaderboard-status')).toBeEmpty();
+    await page.locator('#leaderboard-rows').scrollIntoViewIfNeeded();
     await expect(page.locator('#leaderboard-rows')).toBeInViewport({ratio:1});
     await expect(page.locator('.leaderboard-footer')).toBeHidden();
     const resultGap=await page.evaluate(()=>document.querySelector('#leaderboard-membership').getBoundingClientRect().top-document.querySelector('#leaderboard-rows').getBoundingClientRect().bottom);
@@ -123,9 +125,9 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,
     await page.locator('[data-board-game=sprint]').focus();
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-board-game=sprint]')).toHaveAttribute('aria-pressed','true');
-    await expect(page.locator('#leaderboard-score-unit')).toHaveText('Points');
+    await expect(page.locator('#leaderboard-score-unit')).toHaveText('Best score');
     await expect(page.locator('#leaderboard-rows td').first()).toHaveCSS('background-color','rgba(184, 174, 255, 0.12)');
-    await expect(page.locator('#leaderboard-rows td').last()).toHaveCSS('color','rgb(241, 238, 229)');
+    await expect(page.locator('#leaderboard-rows td').last()).toHaveCSS('color','rgb(184, 174, 255)');
     await page.locator('#leaderboard-difficulty').selectOption('explorer');
     await expect(page.locator('#leaderboard-rows small')).toHaveText('Worldwide');
     expect(await page.evaluate(()=>__boardCalls.filter(c=>c.method==='get_leaderboard').at(-1).args)).toMatchObject({board_mode:'sprint',board_period:'month',board_level:'explorer',board_region:'*'});

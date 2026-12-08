@@ -213,7 +213,11 @@
     function appendRow(row) {
       const tr = document.createElement('tr');
       if (row.is_you) tr.classList.add('is-you');
-      const rank = document.createElement('td'); rank.textContent = String(row.rank);
+      const rank = document.createElement('td');
+      const rankBadge = document.createElement('span');
+      rankBadge.className = 'leaderboard-rank-badge'; rankBadge.textContent = String(row.rank);
+      rank.appendChild(rankBadge);
+      if ([1, 2, 3].includes(Number(row.rank))) tr.dataset.rank = String(row.rank);
       const player = document.createElement('td');
       const name = document.createElement('strong'); name.textContent = row.nickname;
       const identity = document.createElement('div'); identity.className = 'leaderboard-player-name';
@@ -284,7 +288,8 @@
       const pending = read('geowars-ranked-queue').length;
       if (pending) byId('leaderboard-personal-best').textContent += ` ${pending} ${pending === 1 ? 'run waiting' : 'runs waiting'} to sync.`;
       byId('leaderboard-personal-best').hidden = !byId('leaderboard-personal-best').textContent;
-      byId('leaderboard-score-unit').textContent = boardGame.value === 'hunt' ? 'Countries found' : 'Points';
+      const scoreKind = boardMetric === 'best' ? 'best' : 'total-' + boardGame.value;
+      byId('leaderboard-score-unit').textContent = byId('leaderboard-score-labels').content.querySelector('[data-score-kind="' + scoreKind + '"]').textContent;
       byId('leaderboard-best-explanation').hidden = boardMetric !== 'best';
       byId('leaderboard-total-explanation').hidden = boardMetric !== 'total';
       save.disabled = true; leave.disabled = true;

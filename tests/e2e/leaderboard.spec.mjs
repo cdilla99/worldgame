@@ -68,7 +68,7 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:844,
     await page.locator('#leaderboard-join').tap();
     await expect(page.locator('#leaderboard-own-rank')).toContainText('AtlasFox2');
     await page.locator('[data-board-period=month]').click();
-    await expect(page.locator('#leaderboard-score-unit')).toHaveText('Countries found');
+    await expect(page.locator('#leaderboard-score-unit')).toHaveText('Best score');
     await expect(page.locator('#leaderboard-status')).not.toHaveText('Loading leaderboard…');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
     expect(await dialog.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);

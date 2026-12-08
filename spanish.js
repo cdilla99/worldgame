@@ -1268,6 +1268,7 @@ Region|Región
 All regions|Todas las regiones
 Best game|Mejor partida
 Total points|Puntos totales
+Total countries found|Total de países encontrados
 Scoring method|Método de clasificación
 Your highest score from one completed 60-second game.|Tu puntuación más alta en una partida completa de 60 segundos.
 The sum of your completed 60-second scores in the selected period.|La suma de tus puntuaciones en partidas completas de 60 segundos durante el período seleccionado.
