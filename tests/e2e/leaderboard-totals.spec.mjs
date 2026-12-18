@@ -52,15 +52,12 @@ for (const language of ['en', 'fr', 'es']) for (const viewport of [
   await expect(score).toHaveText('55');
   await expect(page.locator('#leaderboard-total-explanation')).toBeVisible();
   await expect(page.locator('#leaderboard-best-explanation')).toBeHidden();
-  await expect(page.locator('.leaderboard-game-count')).toContainText(await translated('Games played'));
-  await expect(page.locator('[data-game-count]')).toHaveText('2');
+  await expect(page.locator('.leaderboard-game-count, [data-game-count]')).toHaveCount(0);
   await page.locator('[data-board-period="month"]').click();
   await expect(score).toHaveText('35');
-  await expect(page.locator('[data-game-count]')).toHaveText('1');
   await page.locator('[data-board-period="all"]').click();
   await page.locator('#leaderboard-difficulty').selectOption('*');
   await expect(score).toHaveText('65');
-  await expect(page.locator('[data-game-count]')).toHaveText('3');
   await page.locator('#leaderboard-region').selectOption('all');
   await expect(score).toHaveText('10');
   await page.locator('[data-board-game="hunt"]').click();
