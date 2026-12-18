@@ -444,7 +444,8 @@ const countryCards = [
     fun_facts: [
       'The Cliffs of Moher drop over 700 feet straight down into the Atlantic Ocean',
       'Features The Burren, a unique coastal region made of giant exposed limestone pavements',
-      'The Shannon is Ireland’s longest river, flowing about 224 miles'
+      'The Shannon is Ireland’s longest river, flowing about 224 miles',
+      'Michael Feeheley Da Costa is descended from Irish royalty.'
     ], 
     built_in_clue: 'An island nation in Northwestern Europe defined by ocean cliffs, limestone plains, and green valleys.', nearby_country_clue: 'Shares the island with Northern Ireland to the northeast.', flag: '🇮🇪' },
 
