@@ -2646,8 +2646,7 @@ document.getElementById('btn-player-google')?.addEventListener('click', startGoo
 document.getElementById('btn-save-with-google')?.addEventListener('click', async () => {
   await openPlayerModal();
   document.getElementById('player-cloud-options').open = true;
-  document.getElementById('player-google-button')?.scrollIntoView({ block: 'center' });
-  document.getElementById('player-google-button')?.focus();
+  document.getElementById('player-email-title')?.scrollIntoView({ block: 'nearest' });
 });
 
 document.getElementById('local-player-form')?.addEventListener('submit', async event => {
@@ -2733,7 +2732,7 @@ async function openPlayerModal(event) {
   setPlayerModalInteractive(true);
   setPlayerChooserStep(false);
   document.getElementById('player-switch-options').open = false;
-  document.getElementById('player-cloud-options').open = false;
+  document.getElementById('player-cloud-options').open = true;
   renderDevicePlayers();
   $playerProfileModal.querySelector('.profile-modal-card').scrollTop = 0;
   document.getElementById('player-profile-title')?.focus({ preventScroll: true });
@@ -2856,7 +2855,6 @@ if ($claimForm) {
     if (!email) return;
     await openPlayerModal();
     document.getElementById('player-cloud-options').open = true;
-    document.getElementById('player-email-options').open = true;
     $playerProfileEmail.readOnly = false;
     $playerProfileEmail.value = email;
     if ($playerProfileName) $playerProfileName.value = name;

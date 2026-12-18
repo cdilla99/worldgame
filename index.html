@@ -1311,29 +1311,34 @@
         </details>
         <details id="player-cloud-options" class="player-google-options" aria-labelledby="player-google-title"><summary id="player-google-title">Save across devices</summary>
           <p id="player-free-account-note" class="leaderboard-signin-note">Your account is free. Save your progress across devices.</p>
-          <div id="player-google-button" class="google-signin-container" tabindex="-1" aria-label="Google sign-in"></div>
-          <p class="leaderboard-signin-note">After signing in, choose your public nickname or generate one. Confirm it to join the leaderboard.</p>
-          <button id="btn-player-google" class="google-signin-button" type="button" hidden>
-            Retry Google sign-in
-          </button>
-          <p id="player-google-status" class="profile-status" role="status" aria-live="polite"></p>
-          <details id="player-email-options" class="player-email-options">
-            <summary>Continue with email</summary>
+          <section id="player-email-options" class="player-email-options" aria-labelledby="player-email-title">
+            <h3 id="player-email-title">Continue with email</h3>
             <form id="player-profile-form" class="profile-form">
               <label for="player-profile-email">Email</label>
               <input id="player-profile-email" type="email" autocomplete="email" maxlength="254" required />
               <button id="btn-send-player-link" class="profile-submit" type="submit">Send sign-in code</button>
             </form>
             <form id="player-code-form" class="profile-form" hidden>
-              <p>Enter the six-digit code sent to your email.</p>
+              <div class="player-code-intro">
+                <p id="player-code-instructions">Enter the six-digit code sent to your email.</p>
+                <p id="player-code-destination" translate="no"></p>
+              </div>
               <label for="player-email-code">Sign-in code</label>
-              <input id="player-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required />
+              <input id="player-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" aria-describedby="player-code-instructions player-code-destination" required />
               <button id="btn-verify-player-code" class="profile-submit" type="submit">Verify and sign in</button>
-              <button id="btn-resend-player-code" class="profile-cancel" type="button">Resend code</button>
-              <button id="btn-change-player-email" class="profile-cancel" type="button">Use a different email</button>
+              <div class="player-code-actions">
+                <button id="btn-resend-player-code" class="profile-cancel" type="button">Resend code</button>
+                <button id="btn-change-player-email" class="profile-cancel" type="button">Use a different email</button>
+              </div>
             </form>
             <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
-          </details>
+          </section>
+          <div id="player-signin-alternatives" class="player-signin-alternatives">
+            <div class="player-signin-divider"><span>or</span></div>
+            <div id="player-google-button" class="google-signin-container" tabindex="-1" aria-label="Google sign-in"></div>
+            <button id="btn-player-google" class="google-signin-button" type="button" hidden>Retry Google sign-in</button>
+            <p id="player-google-status" class="profile-status" role="status" aria-live="polite"></p>
+          </div>
         </details>
         </div>
         <form id="local-player-form" class="profile-form" hidden>

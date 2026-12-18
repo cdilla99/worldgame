@@ -1,6 +1,6 @@
 {
   "email-signin": {
-    "html": [{ "file": "index.html", "ids": ["player-email-options"] }, { "file": "privacy.html", "ids": ["email-signin-privacy"] }],
+    "html": [{ "file": "index.html", "ids": ["player-email-options", "player-signin-alternatives"] }, { "file": "privacy.html", "ids": ["email-signin-privacy"] }],
     "scripts": ["email-signin.js"],
     "unchanged": []
   },

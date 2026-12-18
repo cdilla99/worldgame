@@ -33,13 +33,24 @@ body.activity-navigation .atlas-utility-menu > summary > .player-chosen-icon { d
 }
 
 .settings-panel [aria-checked='true'] .player-switch { background: var(--color-success); }
-#player-email-options { margin-top: 16px; }
-#player-email-options > summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+#player-profile-modal #player-email-options { margin: 16px 0 0; padding: 0; border: 0; }
+#player-profile-modal #player-email-title { margin: 0 0 12px; color: var(--color-text); font-size: 1.125rem; font-weight: 650; line-height: 1.35; }
 #player-email-options .profile-form[hidden] { display: none; }
-#player-email-options .profile-form { min-width: 0; }
-#player-email-options input { box-sizing: border-box; width: 100%; min-width: 0; font-size: 16px; }
-#player-email-code { letter-spacing: .2em; }
-#player-email-options button { min-height: 44px; white-space: normal; }
+#player-profile-modal #player-email-options .profile-form { min-width: 0; gap: 10px; margin: 0; }
+#player-email-options input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; font-size: 16px; }
+#player-profile-modal #player-email-code { min-height: 56px; font-size: 1.5rem; letter-spacing: .22em; font-variant-numeric: tabular-nums; }
+#player-email-options button { min-height: 48px; white-space: normal; }
+#player-profile-modal .player-code-intro p { margin: 0 0 4px; font-size: .875rem; line-height: 1.5; }
+#player-profile-modal #player-code-destination { font-weight: 600; overflow-wrap: anywhere; }
+#player-profile-modal .player-code-actions { display: flex; justify-content: space-between; flex-wrap: wrap; column-gap: 16px; }
+#player-profile-modal .player-code-actions button { width: auto; min-height: 44px; padding: 8px 0; border: 0; background: transparent; color: var(--color-text); font-size: .8125rem; text-decoration: underline; text-underline-offset: 3px; }
+#player-profile-modal .player-code-actions button:disabled { color: var(--color-muted); cursor: default; text-decoration: none; opacity: .65; }
+#player-signin-alternatives[hidden] { display: none; }
+#player-profile-modal .player-signin-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0; color: var(--color-muted); font-size: .8125rem; }
+#player-profile-modal .player-signin-divider::before, #player-profile-modal .player-signin-divider::after { content: ''; flex: 1; border-top: 1px solid var(--color-border); }
+#player-profile-modal #player-profile-status { margin: 10px 0 0; font-size: .8125rem; line-height: 1.5; }
+#player-profile-modal #player-profile-status.is-error { color: var(--color-error); }
+#player-google-status:empty { display: none; }
 .settings-panel .atlas-preference-controls button.hidden { display: none; }
 body.activity-navigation .atlas-header:has(.app-settings[open]) { z-index: 92; }
 

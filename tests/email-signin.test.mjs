@@ -32,10 +32,16 @@ test('changing email keeps the send cooldown and re-enables the form when it end
   await h.send();
   assert.equal(h.node('player-profile-form').hidden, true);
   assert.equal(h.node('player-code-form').hidden, false);
+  assert.equal(h.node('player-signin-alternatives').hidden, true);
+  assert.equal(h.node('player-email-title').textContent, 'Check your email');
+  assert.equal(h.node('player-code-destination').textContent, 'player@example.test');
   assert.equal(h.node('btn-resend-player-code').disabled, true);
   h.node('player-email-code').value = '123456';
   h.node('btn-change-player-email').events.click();
   assert.equal(h.node('player-email-code').value, '');
+  assert.equal(h.node('player-signin-alternatives').hidden, false);
+  assert.equal(h.node('player-email-title').textContent, 'Continue with email');
+  assert.equal(h.node('player-code-destination').textContent, '');
   assert.equal(h.node('btn-send-player-link').disabled, true);
   assert.equal(h.cancellations(), 1);
   h.advance(60000);

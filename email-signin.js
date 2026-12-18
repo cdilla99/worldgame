@@ -35,6 +35,14 @@
     byId('btn-verify-player-code').textContent = text(busy ? 'Signing in…' : 'Verify and sign in');
     byId('player-email-options').setAttribute('aria-busy', String(busy));
   }
+  function showCodeStep(show) {
+    byId('player-profile-form').hidden = show;
+    byId('player-code-form').hidden = !show;
+    byId('player-signin-alternatives').hidden = show;
+    byId('player-free-account-note').hidden = show;
+    byId('player-email-title').textContent = text(show ? 'Check your email' : 'Continue with email');
+    byId('player-code-destination').textContent = show ? byId('player-profile-email').value.trim() : '';
+  }
   function reset() {
     version++;
     root.GeoWarsDB?.cancelEmailSignIn();
@@ -42,8 +50,7 @@
     timer = null;
     busy = false;
     // Keep the cooldown even if the dialog is closed and reopened.
-    byId('player-profile-form').hidden = false;
-    byId('player-code-form').hidden = true;
+    showCodeStep(false);
     byId('player-email-code').value = '';
     cooldown();
     status('');
@@ -77,8 +84,7 @@
       status(errors[result.error] || errors.send_failed, true);
       return;
     }
-    byId('player-profile-form').hidden = true;
-    byId('player-code-form').hidden = false;
+    showCodeStep(true);
     byId('player-email-code').value = '';
     status(text('Code sent. Check your inbox and spam folder.'));
     byId('player-email-code').focus();

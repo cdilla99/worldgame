@@ -1,6 +1,8 @@
 # Email sign-in
 
-The player chooser offers Google and a six-digit email code under Save across devices. Email sign-in creates an account on the first verified use and signs into the same account on subsequent uses. Existing Google accounts use Supabase's account identity handling; the application binds profiles only to the verified Supabase user ID.
+The player chooser opens Save across devices by default. The email field and primary Send sign-in code action appear first, with Google beneath an alternative-method divider. After sending a code, the screen shows the destination address, hides the Google alternative, and uses compact resend/change-email controls. Email sign-in creates an account on the first verified use and signs into the same account on subsequent uses. Existing Google accounts use Supabase's account identity handling; the application binds profiles only to the verified Supabase user ID.
+
+Design references reviewed on Mobbin: [Mixpanel's visible email form](https://mobbin.com/screens/80d98293-0bc4-48be-a191-96880a9596da) and [Jasper's focused email-code step](https://mobbin.com/flows/6f9d75c3-5a87-49bd-be6f-0fcd498f3af5).
 
 Requesting a code does not upload progress or bind a profile. Verification uses `verifyOtp` with type `email`. A verified account follows the same profile binding and progress sync path as Google: it preserves the selected device player's progress, imports guest progress when creating a local profile, and reuses an account's existing local profile without merging a different player's history. Changed-player and cancelled attempts cannot bind a profile. Challenge details stay in memory. The UI has a 60-second resend cooldown; Supabase remains responsible for server-side expiry and rate limits.
 
@@ -10,7 +12,9 @@ Configured on December 18, 2026 for the Earthling Supabase project `geowars` (`n
 
 The three required DNS records were added to the existing Netlify zone: the public DKIM TXT record at `resend._domainkey.auth` and the CNAME records at `rsend.auth` and `send.auth`. Existing website and mail records were preserved.
 
-Validation: typecheck, all 371 unit tests, French/Spanish translation checks, and production build passed. The user requested code checks only; browser tests were authored but not run. No production test accounts or test email were created. Inbox receipt remains a manual verification step.
+After the user reported successful sign-in with the first email placed in spam, authoritative DNS confirmed that neither the sender subdomain nor its parent had a DMARC record. An initial `v=DMARC1; p=none;` TXT policy was added at `_dmarc.auth.earthlinggame.com` and verified on authoritative DNS. This adds a DMARC policy without rejecting mail during initial validation. Inbox placement still depends on recipient filtering and sender reputation; authentication records cannot guarantee it. No reporting address was invented and no existing mail policy was replaced. See [Resend's spam-placement guidance](https://resend.com/guides/email/deliverability/why-emails-go-to-spam).
+
+Validation: typecheck, all 371 unit tests, French/Spanish translation checks, and production build passed. The user requested code checks only; browser tests were updated but not run. No automated production test accounts or test email were created. The user manually confirmed email receipt and successful code verification.
 
 ## Maintaining the sender
 
