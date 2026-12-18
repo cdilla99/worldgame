@@ -1317,6 +1317,23 @@
             Retry Google sign-in
           </button>
           <p id="player-google-status" class="profile-status" role="status" aria-live="polite"></p>
+          <details id="player-email-options" class="player-email-options">
+            <summary>Continue with email</summary>
+            <form id="player-profile-form" class="profile-form">
+              <label for="player-profile-email">Email</label>
+              <input id="player-profile-email" type="email" autocomplete="email" maxlength="254" required />
+              <button id="btn-send-player-link" class="profile-submit" type="submit">Send sign-in code</button>
+            </form>
+            <form id="player-code-form" class="profile-form" hidden>
+              <p>Enter the six-digit code sent to your email.</p>
+              <label for="player-email-code">Sign-in code</label>
+              <input id="player-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" required />
+              <button id="btn-verify-player-code" class="profile-submit" type="submit">Verify and sign in</button>
+              <button id="btn-resend-player-code" class="profile-cancel" type="button">Resend code</button>
+              <button id="btn-change-player-email" class="profile-cancel" type="button">Use a different email</button>
+            </form>
+            <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
+          </details>
         </details>
         </div>
         <form id="local-player-form" class="profile-form" hidden>
@@ -1328,21 +1345,6 @@
           <small>Saved on this device.</small>
         </form>
 
-        <details id="player-email-options" class="player-email-options" hidden>
-          <summary>Save across devices / Sign in</summary>
-          <p>Legacy email sign-in.</p>
-        <form id="player-profile-form" class="profile-form">
-          <label for="player-profile-name">Nickname <span>(optional)</span></label>
-          <input id="player-profile-name" type="text" autocomplete="nickname" maxlength="80" />
-          <label for="player-profile-email">Email</label>
-          <input id="player-profile-email" type="email" autocomplete="email" required />
-          <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
-          <div class="profile-modal-actions">
-            <button id="btn-cancel-player-modal" class="profile-cancel" type="button">Cancel</button>
-            <button id="btn-send-player-link" class="profile-submit" type="submit">Send sign-in link</button>
-          </div>
-        </form>
-        </details>
         <p id="local-player-status" class="profile-status" role="status" aria-live="polite"></p>
         <a class="app-privacy-link" href="/privacy.html" aria-haspopup="dialog">Privacy</a>
       </div>
@@ -1499,6 +1501,7 @@
   <script src="supabase-client.js?v=20261207-auto-credit1"></script>
   <script src="analytics.js?v=20261120-totals1"></script>
   <script src="google-signin.js?v=20261109-google-direct1"></script>
+  <script src="email-signin.js?v=20261218-email-code1"></script>
   <script src="audio-engine.js?v=20261124-balanced-taps1"></script>
   <script src="haptics.js?v=20260802-hunt-resilience1"></script>
   <script src="particles.js"></script>

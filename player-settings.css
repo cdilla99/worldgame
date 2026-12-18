@@ -33,6 +33,13 @@ body.activity-navigation .atlas-utility-menu > summary > .player-chosen-icon { d
 }
 
 .settings-panel [aria-checked='true'] .player-switch { background: var(--color-success); }
+#player-email-options { margin-top: 16px; }
+#player-email-options > summary { min-height: 44px; padding: 12px 0; cursor: pointer; }
+#player-email-options .profile-form[hidden] { display: none; }
+#player-email-options .profile-form { min-width: 0; }
+#player-email-options input { box-sizing: border-box; width: 100%; min-width: 0; font-size: 16px; }
+#player-email-code { letter-spacing: .2em; }
+#player-email-options button { min-height: 44px; white-space: normal; }
 .settings-panel .atlas-preference-controls button.hidden { display: none; }
 body.activity-navigation .atlas-header:has(.app-settings[open]) { z-index: 92; }
 

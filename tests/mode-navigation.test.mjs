@@ -227,6 +227,7 @@ test('classic engines retain their order and the activity controller loads last'
     'supabase-client.js',
     'analytics.js',
     'google-signin.js',
+    'email-signin.js',
     'audio-engine.js',
     'haptics.js',
     'particles.js',

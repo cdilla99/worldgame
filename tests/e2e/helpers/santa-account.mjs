@@ -21,6 +21,16 @@ export async function sampleAccount(page, { language = 'en', introHidden = true,
       auth: {
         onAuthStateChange(callback) { window.__santaAuthChange = callback; },
         getSession: async () => ({ data: { session: signedIn || sessionStorage.getItem('__santa-test-signed-in') ? { user } : null } }),
+        signInWithOtp: async ({ email }) => {
+          sessionStorage.setItem('email-request', email);
+          sessionStorage.setItem('email-sends', String(Number(sessionStorage.getItem('email-sends') || 0) + 1));
+          return { data: {} };
+        },
+        verifyOtp: async ({ token }) => {
+          if (token !== '123456') return { error: { status: 403 } };
+          sessionStorage.setItem('__santa-test-signed-in', 'true');
+          return { data: { session: { user } } };
+        },
         signInWithIdToken: async () => {
           sessionStorage.setItem('__santa-test-signed-in', 'true');
           return { data: { user, session: { user } } };

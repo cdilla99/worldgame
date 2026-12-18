@@ -1,4 +1,9 @@
 {
+  "email-signin": {
+    "html": [{ "file": "index.html", "ids": ["player-email-options"] }, { "file": "privacy.html", "ids": ["email-signin-privacy"] }],
+    "scripts": ["email-signin.js"],
+    "unchanged": []
+  },
   "leaderboard-regions": {
     "html": [{ "file": "index.html", "ids": ["leaderboard-region-field", "leaderboard-ranking-help", "leaderboard-metrics"] }],
     "unchanged": ["Asia", "Europe"]

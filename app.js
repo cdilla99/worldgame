@@ -2674,7 +2674,7 @@ function setPlayerProfileAvailability(isOnline) {
   if ($playerProfileDescription) {
     $playerProfileDescription.textContent = 'Choose a saved player or create one.';
   }
-  if ($sendPlayerLinkButton) $sendPlayerLinkButton.disabled = !playerProfileOnline;
+  window.EarthlingEmailSignIn?.setAvailable(playerProfileOnline);
   if (!playerProfileOnline) {
     setPlayerProfileStatus('Connect to the internet to use email sign-in. Device profiles work offline.', false);
   }
@@ -2685,7 +2685,7 @@ function setPlayerProfileBusy(isBusy) {
   if ($playerProfileEmail) $playerProfileEmail.disabled = isBusy;
   if ($sendPlayerLinkButton) {
     $sendPlayerLinkButton.disabled = isBusy || !playerProfileOnline;
-    $sendPlayerLinkButton.textContent = isBusy ? 'Sending…' : 'Send sign-in link';
+    $sendPlayerLinkButton.textContent = isBusy ? 'Sending…' : 'Send sign-in code';
   }
 }
 
@@ -2708,12 +2708,12 @@ function setPlayerModalInteractive(interactive) {
 function closePlayerModal() {
   if (!$playerProfileModal || $playerProfileModal.classList.contains('hidden')) return;
   window.GeoWars?.activities?.clearSignInIntent();
+  window.EarthlingEmailSignIn?.reset();
   ++googlePlayerRenderVersion;
   window.EarthlingGoogleSignIn?.cancel();
   document.getElementById('btn-player-google').disabled = false;
   $playerProfileModal.classList.add('hidden');
   setPlayerModalInteractive(false);
-  setPlayerProfileBusy(false);
   if (lastPlayerModalTrigger && typeof lastPlayerModalTrigger.focus === 'function') lastPlayerModalTrigger.focus();
 }
 
@@ -2840,29 +2840,7 @@ document.addEventListener('keydown', (event) => {
 });
 
 if ($playerProfileForm) {
-  $playerProfileForm.addEventListener('submit', async (event) => {
-    event.preventDefault();
-    const isOnline = playerProfilesAreOnline();
-    setPlayerProfileAvailability(isOnline);
-    if (!isOnline) return;
-
-    const email = $playerProfileEmail ? $playerProfileEmail.value.trim() : '';
-    const name = $playerProfileName ? $playerProfileName.value.trim() : '';
-    if (!email) return;
-
-    setPlayerProfileBusy(true);
-    setPlayerProfileStatus('', false);
-    const result = window.GeoWarsDB && GeoWarsDB.sendPlayerMagicLink
-      ? await GeoWarsDB.sendPlayerMagicLink(email, name)
-      : { error: 'Player profiles are unavailable while offline.' };
-    setPlayerProfileBusy(false);
-
-    if (result.error) {
-      setPlayerProfileStatus(result.error, true);
-    } else {
-      setPlayerProfileStatus(result.message, false);
-    }
-  });
+  $playerProfileForm.addEventListener('submit', event => { void window.EarthlingEmailSignIn?.submit(event); });
 }
 
 // Kept as a compatibility alias for existing return-home flows.
@@ -2877,10 +2855,11 @@ if ($claimForm) {
     const name = document.getElementById('claim-name').value.trim();
     if (!email) return;
     await openPlayerModal();
+    document.getElementById('player-cloud-options').open = true;
     document.getElementById('player-email-options').open = true;
     $playerProfileEmail.readOnly = false;
     $playerProfileEmail.value = email;
-    $playerProfileName.value = name;
+    if ($playerProfileName) $playerProfileName.value = name;
     $playerProfileForm.requestSubmit();
   });
 }

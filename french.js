@@ -1623,6 +1623,22 @@ The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories
 The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories, Santa's workshop is here. The North Pole is a geographic point, not a country.|Le pôle Nord géographique se trouve à 90°N, dans l’océan Arctique. Dans les histoires de Noël, l’atelier du père Noël se trouve ici. C’est un point géographique, pas un pays.
 The North Pole is a geographic point, not a country.|Le pôle Nord est un point géographique, pas un pays.
 An exact geographic point at 90°N; it has no land outline.|Un point géographique précis à 90°N, sans contour terrestre.
+Continue with email|Continuer avec une adresse e-mail
+Enter the six-digit code sent to your email.|Saisissez le code à six chiffres envoyé par e-mail.
+Sign-in code|Code de connexion
+Verify and sign in|Vérifier et se connecter
+Resend code|Renvoyer le code
+Use a different email|Utiliser une autre adresse e-mail
+Enter a valid email address.|Saisissez une adresse e-mail valide.
+Connect to the internet and try again.|Connectez-vous à Internet et réessayez.
+Sign-in is already in progress. Please wait.|Connexion en cours. Veuillez patienter.
+The selected player changed. Request a new code.|Le joueur sélectionné a changé. Demandez un nouveau code.
+Too many attempts. Wait a minute and try again.|Trop de tentatives. Attendez une minute et réessayez.
+Could not send the code. Check your email address and try again.|Impossible d’envoyer le code. Vérifiez votre adresse e-mail et réessayez.
+The code is incorrect or expired. Try again or request a new code.|Le code est incorrect ou a expiré. Réessayez ou demandez un nouveau code.
+Could not finish signing in. Check your connection and try again.|Impossible de terminer la connexion. Vérifiez votre connexion et réessayez.
+Code sent. Check your inbox and spam folder.|Code envoyé. Consultez votre boîte de réception et les courriers indésirables.
+Sign in with Google or an email code to save your progress. We use your email, game progress, and Google profile details if you choose Google sign-in for your account. Our hosting, sign-in, storage, email delivery, and content providers use relevant information, including connection details, to deliver these features.|Connectez-vous avec Google ou un code envoyé par e-mail pour sauvegarder votre progression. Nous utilisons votre adresse e-mail, votre progression et, si vous choisissez Google, les informations de votre profil Google pour votre compte. Nos prestataires d’hébergement, de connexion, de stockage, d’envoi d’e-mails et de contenu utilisent les informations nécessaires, y compris les données de connexion, pour fournir ces fonctionnalités.
 `;
   root.EarthlingFrench = Object.freeze({ ...Object.fromEntries(entries.trim().split('\n').map(line => {
     const separator = line.indexOf('|');
