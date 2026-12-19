@@ -18,7 +18,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('home is silent until activation and gives one cue per keyboard or pointer action', async ({ page }) => {
+test('desktop home is silent until activation and gives one cue per keyboard or pointer action', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   const music = [];
   await page.route('**/sounds/**', route => { music.push(route.request().url()); return route.abort(); });
   await page.goto('/');
@@ -33,11 +34,11 @@ test('home is silent until activation and gives one cue per keyboard or pointer 
   expect(await page.evaluate(() => soundStarts)).toBe(0);
   await page.locator('#btn-challenge-shapes').click();
   await expect(page.locator('#activity-settings-dialog')).toBeVisible();
-  expect(await page.evaluate(() => soundStarts)).toBe(1);
+  await expect.poll(() => page.evaluate(() => soundStarts)).toBe(1);
   await page.locator('#btn-close-activity-settings').click();
-  expect(await page.evaluate(() => soundStarts)).toBe(2);
+  await expect.poll(() => page.evaluate(() => soundStarts)).toBe(2);
   await page.locator('#btn-mode-explore').click();
-  expect(await page.evaluate(() => soundStarts)).toBe(3);
+  await expect.poll(() => page.evaluate(() => soundStarts)).toBe(3);
   await expect.poll(() => music.length).toBeGreaterThan(0);
   expect(music.every(url => /\/sounds\/Soup(?:%20| )[123]\.ogg$/.test(url))).toBe(true);
 });
