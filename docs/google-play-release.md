@@ -71,3 +71,7 @@ and the production website build passed. Database tests execute the migrations i
 local PostgreSQL, test unauthorized requests and stale sessions, verify rollback
 on a failed deletion, and preserve another player's records. These checks do not
 constitute Google Play approval.
+
+Release preparation also updates Vite from 8.1.6 to the patched 8.1.7 for
+[GHSA-p4f5-76q4-ffq7](https://github.com/advisories/GHSA-p4f5-76q4-ffq7).
+The clean install reports no known dependency vulnerabilities.
