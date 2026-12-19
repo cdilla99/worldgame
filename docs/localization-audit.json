@@ -6,8 +6,8 @@
       "catalogEntries": 1533,
       "countryContentCoverage": {
         "fun_facts": {
-          "total": 591,
-          "translated": 591
+          "total": 592,
+          "translated": 592
         },
         "built_in_clue": {
           "total": 197,
@@ -24,8 +24,8 @@
       "catalogEntries": 1533,
       "countryContentCoverage": {
         "fun_facts": {
-          "total": 591,
-          "translated": 591
+          "total": 592,
+          "translated": 592
         },
         "built_in_clue": {
           "total": 197,
@@ -40,7 +40,7 @@
     }
   },
   "spanishMissingFrenchKeys": [],
-  "countryContentSourceSha256": "08647c8001a31b89d66656ade7ce0310634a34dd17353c64fe148484ef6a592b",
+  "countryContentSourceSha256": "9c5eb3d0fda14111e17837077b080f080ac6da4a8de9f75e0130270f9a202cb6",
   "remainingScope": [
     "Independent native-speaker review"
   ],

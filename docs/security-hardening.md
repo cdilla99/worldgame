@@ -63,10 +63,12 @@ traffic; database functions enforce limits even if browser checks are bypassed.
 ## Hosted authentication settings
 
 Guests create no anonymous cloud accounts. Existing signed-in accounts restore
-normally. Google is the supported public sign-in route. Before disabling another
-provider, inspect auth.identities provider counts without retrieving user data.
-At this rollout, no email identities exist. Email signup/magic-link endpoints
-are disabled; the legacy hidden email UI is retained for compatibility.
+normally. Google and verified email codes are the supported public sign-in routes.
+Email sign-in was enabled on December 18, 2026 with a verified Resend sender,
+six-digit codes, and ten-minute expiry. Keep email confirmation enabled and
+include the code in both signup and returning-user email templates. Before
+disabling a provider, inspect auth.identities provider counts without retrieving
+user data. See [email sign-in](email-signin.md) for the sender configuration.
 
 Keep anonymous and phone authentication disabled, Google nonce checking enabled,
 and refresh-token rotation enabled. Retain the existing token endpoint limit of

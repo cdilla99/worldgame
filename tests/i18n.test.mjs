@@ -167,7 +167,7 @@ test('both country catalogs cover every fact and clue without changing the Engli
         translatedCount += 1;
       });
     }
-    assert.equal(translatedCount, 985);
+    assert.equal(translatedCount, 986);
   }
   assert.equal(JSON.stringify(cards), originals);
   const sourceContent = cards.map(c => [c.id, ...c.fun_facts, c.built_in_clue, c.nearby_country_clue]);

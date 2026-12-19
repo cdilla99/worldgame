@@ -326,8 +326,8 @@
         </nav>
         <button id="btn-header-google" class="activity-signin" type="button" aria-label="Sign in" hidden><span id="header-google-label">Sign in</span></button>
         <details id="atlas-utility-menu" class="atlas-utility-menu" data-signed-in="false">
-          <summary aria-label="Player account">
-            <span class="player-menu-guest">Sign in</span>
+          <summary id="player-menu-trigger" aria-label="Player account">
+            <span class="player-menu-guest">Sign up</span>
             <svg class="player-avatar" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg>
             <span class="player-menu-identity" hidden><span class="player-menu-name"></span><span class="player-menu-status sr-only"></span></span>
             <svg class="player-menu-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
@@ -336,9 +336,14 @@
           <button id="player-menu-backdrop" class="player-menu-backdrop" type="button" tabindex="-1" aria-label="Dismiss player menu" hidden></button>
           <div id="atlas-utility-panel" class="atlas-utility-panel" aria-labelledby="player-menu-title">
             <div class="atlas-utility-panel-heading">
-              <strong id="player-menu-title">Player</strong>
+              <strong id="player-menu-title">Your account</strong>
               <button id="btn-close-player-panel" type="button" aria-label="Close player panel">&#215;</button>
             </div>
+            <section id="player-account-signup" class="player-account-signup" aria-label="Create free account">
+              <p>Save progress and join leaderboards.</p>
+              <button id="btn-menu-signup" class="profile-submit" type="button" data-intent="sign-in" aria-haspopup="dialog" aria-controls="player-profile-modal">Create free account</button>
+              <button id="btn-menu-signin" class="player-account-signin" type="button" data-intent="sign-in" data-account-intent="sign-in" aria-haspopup="dialog" aria-controls="player-profile-modal">Sign in</button>
+            </section>
             <div id="atlas-player-slot" class="atlas-player-slot"></div>
             <details id="player-icon-picker" hidden><summary>Choose icon <span id="current-player-icon" aria-hidden="true">&#127757;</span></summary><div id="player-icon-options" role="group" aria-label="Player icons"></div></details>
             <p id="player-icon-status" role="status" hidden></p>
@@ -445,6 +450,7 @@
               <a class="app-privacy-link" href="/privacy.html" aria-haspopup="dialog">Privacy</a>
             </nav>
             <div id="account-logout-slot"></div>
+            <button id="btn-delete-account" class="account-delete-button" type="button" aria-haspopup="dialog" aria-controls="account-deletion-dialog" hidden>Delete account</button>
 
             <div id="atlas-menu-setup-slot" class="atlas-menu-setup-slot">
               <!-- Shared controls move into the quiz launcher on every screen. -->
@@ -1210,7 +1216,6 @@
           </div>
           <p id="leaderboard-best-explanation">Your highest score from one completed 60-second game.</p>
           <p id="leaderboard-total-explanation" hidden>The sum of your completed 60-second scores in the selected period.</p>
-          <template id="leaderboard-game-count-template"><small class="leaderboard-game-count"><span>Games played</span>: <span data-game-count></span></small></template>
           <template id="leaderboard-score-labels"><span data-score-kind="best">Best score</span><span data-score-kind="total-sprint">Total points</span><span data-score-kind="total-hunt">Total countries found</span></template>
         </div>
         <div class="leaderboard-filters">
@@ -1295,29 +1300,51 @@
     </dialog>
     <div id="activity-legacy-controls" hidden inert></div>
 
-    <div id="player-profile-modal" class="profile-modal hidden" role="dialog" aria-modal="true" aria-labelledby="player-profile-title" aria-describedby="player-profile-description">
+    <div id="player-profile-modal" class="profile-modal hidden" data-signed-in="false" role="dialog" aria-modal="true" aria-labelledby="player-profile-title" aria-describedby="player-profile-description">
       <div class="profile-modal-card">
-        <div class="profile-modal-heading"><h2 id="player-profile-title" tabindex="-1">Your player</h2><div class="profile-close-slot"><button id="btn-close-player-modal" class="profile-modal-close" type="button" aria-label="Close player chooser">×</button></div></div>
-        <p id="player-profile-description" class="profile-modal-description sr-only">Choose a saved player or create one.</p>
+        <div class="profile-modal-heading"><h2 id="player-profile-title" tabindex="-1">Create free account</h2><div class="profile-close-slot"><button id="btn-close-player-modal" class="profile-modal-close" type="button" aria-label="Close account dialog">×</button></div></div>
+        <p id="player-profile-description" class="profile-modal-description sr-only">Create a free account or sign in with email or Google.</p>
         <div id="player-chooser-step">
-        <div class="current-player-card"><strong id="chooser-current-name">Guest</strong><span id="chooser-current-status">On this device</span></div>
+        <div id="chooser-current-card" class="current-player-card" hidden><strong id="chooser-current-name">Guest</strong><span id="chooser-current-status">On this device</span></div>
         <div id="player-public-nickname" class="player-public-nickname" hidden>
           <span>Public nickname</span><strong id="player-public-name" translate="no" hidden></strong>
           <button id="btn-edit-nickname" class="ghost-sm" type="button">Edit nickname</button>
         </div>
-        <details id="player-switch-options"><summary>Switch player</summary>
+        <details id="player-switch-options" hidden><summary>Switch player</summary>
         <h3 class="device-player-heading sr-only">On this device</h3>
         <div id="device-player-list" class="device-player-list" aria-label="Players on this device"></div>
         <button id="btn-add-device-player" class="add-device-player" type="button">+ Add a device player</button>
         </details>
-        <details id="player-cloud-options" class="player-google-options" aria-labelledby="player-google-title"><summary id="player-google-title">Save across devices</summary>
+        <details id="player-cloud-options" class="player-google-options" aria-labelledby="player-google-title"><summary id="player-google-title" hidden>Save across devices</summary>
           <p id="player-free-account-note" class="leaderboard-signin-note">Your account is free. Save your progress across devices.</p>
-          <div id="player-google-button" class="google-signin-container" tabindex="-1" aria-label="Google sign-in"></div>
-          <p class="leaderboard-signin-note">After signing in, choose your public nickname or generate one. Confirm it to join the leaderboard.</p>
-          <button id="btn-player-google" class="google-signin-button" type="button" hidden>
-            Retry Google sign-in
-          </button>
-          <p id="player-google-status" class="profile-status" role="status" aria-live="polite"></p>
+          <section id="player-email-options" class="player-email-options" aria-labelledby="player-email-title">
+            <h3 id="player-email-title">Continue with email</h3>
+            <form id="player-profile-form" class="profile-form">
+              <label for="player-profile-email">Email</label>
+              <input id="player-profile-email" type="email" autocomplete="email" maxlength="254" required />
+              <button id="btn-send-player-link" class="profile-submit" type="submit">Send sign-in code</button>
+            </form>
+            <form id="player-code-form" class="profile-form" hidden>
+              <div class="player-code-intro">
+                <p id="player-code-instructions">Enter the six-digit code sent to your email.</p>
+                <p id="player-code-destination" translate="no"></p>
+              </div>
+              <label for="player-email-code">Sign-in code</label>
+              <input id="player-email-code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" aria-describedby="player-code-instructions player-code-destination" required />
+              <button id="btn-verify-player-code" class="profile-submit" type="submit">Verify and sign in</button>
+              <div class="player-code-actions">
+                <button id="btn-resend-player-code" class="profile-cancel" type="button">Resend code</button>
+                <button id="btn-change-player-email" class="profile-cancel" type="button">Use a different email</button>
+              </div>
+            </form>
+            <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
+          </section>
+          <div id="player-signin-alternatives" class="player-signin-alternatives">
+            <div class="player-signin-divider"><span>or</span></div>
+            <div id="player-google-button" class="google-signin-container" tabindex="-1" aria-label="Google sign-in"></div>
+            <button id="btn-player-google" class="google-signin-button" type="button" hidden>Retry Google sign-in</button>
+            <p id="player-google-status" class="profile-status" role="status" aria-live="polite"></p>
+          </div>
         </details>
         </div>
         <form id="local-player-form" class="profile-form" hidden>
@@ -1329,25 +1356,26 @@
           <small>Saved on this device.</small>
         </form>
 
-        <details id="player-email-options" class="player-email-options" hidden>
-          <summary>Save across devices / Sign in</summary>
-          <p>Legacy email sign-in.</p>
-        <form id="player-profile-form" class="profile-form">
-          <label for="player-profile-name">Nickname <span>(optional)</span></label>
-          <input id="player-profile-name" type="text" autocomplete="nickname" maxlength="80" />
-          <label for="player-profile-email">Email</label>
-          <input id="player-profile-email" type="email" autocomplete="email" required />
-          <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
-          <div class="profile-modal-actions">
-            <button id="btn-cancel-player-modal" class="profile-cancel" type="button">Cancel</button>
-            <button id="btn-send-player-link" class="profile-submit" type="submit">Send sign-in link</button>
-          </div>
-        </form>
-        </details>
         <p id="local-player-status" class="profile-status" role="status" aria-live="polite"></p>
         <a class="app-privacy-link" href="/privacy.html" aria-haspopup="dialog">Privacy</a>
       </div>
     </div>
+
+    <dialog id="account-deletion-dialog" class="account-deletion-dialog" aria-labelledby="account-deletion-title" aria-describedby="account-deletion-warning">
+      <h2 id="account-deletion-title" tabindex="-1">Delete your account</h2>
+      <p id="account-deletion-warning">This permanently deletes your Earthling account, synced progress, leaderboard entries, and saved Santa lists. This cannot be undone.</p>
+      <p id="account-deletion-current-email" translate="no"></p>
+      <form id="account-deletion-form">
+        <label for="account-deletion-email">Type your account email to confirm</label>
+        <input id="account-deletion-email" type="email" autocomplete="off" spellcheck="false" maxlength="254" required />
+        <div class="account-deletion-actions">
+          <button id="account-deletion-cancel" type="button">Cancel</button>
+          <button id="account-deletion-submit" class="account-delete-confirm" type="submit" disabled>Permanently delete account</button>
+        </div>
+      </form>
+      <p id="account-deletion-status" role="status" aria-live="polite"></p>
+      <button id="account-deletion-done" type="button" hidden>Return to Earthling</button>
+    </dialog>
 
     <!-- Daily Worldle Screen -->
     <section id="worldle-screen" class="screen hidden worldle-screen" aria-labelledby="worldle-title">
@@ -1500,6 +1528,8 @@
   <script src="supabase-client.js?v=20261207-auto-credit1"></script>
   <script src="analytics.js?v=20261120-totals1"></script>
   <script src="google-signin.js?v=20261109-google-direct1"></script>
+  <script src="email-signin.js?v=20261218-email-code1"></script>
+  <script src="account-entry.js?v=20261218-signup1"></script>
   <script src="audio-engine.js?v=20261124-balanced-taps1"></script>
   <script src="haptics.js?v=20260802-hunt-resilience1"></script>
   <script src="particles.js"></script>
@@ -1523,6 +1553,7 @@
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
   <script src="leaderboard.js?v=20261203-nickname1"></script>
   <script src="player-settings.js"></script>
+  <script src="account-deletion.js?v=20261218-delete1"></script>
   <script src="santa-scroll.js?v=20261203-visit-pole1"></script>
   <script src="santa-naughty.js?v=20261207-default-names1"></script>
   <script src="santa-portrait.js?v=20261201-portrait1"></script>

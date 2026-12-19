@@ -519,3 +519,11 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
 body.activity-navigation #account-logout-slot .player-context-action,
 body.activity-navigation .atlas-utility-panel > .leaderboard-open { display: flex; align-items: center; width: 100%; min-height: 48px; padding: 12px 4px; border: 0; background: transparent; color: var(--color-text); text-align: left; font: inherit; }
 #account-logout-slot { border-top: 1px solid var(--color-border); }
+/* Signed-out account menu uses the existing account button and text styles. */
+body.activity-navigation .atlas-utility-menu[data-signed-in='false'] :is(.atlas-player-slot, #account-logout-slot),
+body.activity-navigation .atlas-utility-menu[data-signed-in='true'] .player-account-signup { display: none; }
+.player-account-signup { display: grid; gap: 8px; padding-bottom: 12px; }
+.player-account-signup p { margin: 0 0 4px; color: var(--color-muted); font-size: .875rem; line-height: 1.5; }
+.player-account-signup .profile-submit { width: 100%; min-height: 44px; padding: 10px 12px; white-space: normal; }
+.player-account-signin { width: 100%; min-height: 44px; padding: 8px 12px; border: 0; background: transparent; color: var(--color-muted); font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.player-account-signin:hover { background: var(--color-surface-raised); color: var(--color-text); }

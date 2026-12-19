@@ -2,6 +2,36 @@
 (function (root) {
   'use strict';
   const entries = `
+Updated December 18, 2026|Mis à jour le 18 décembre 2026
+Delete account|Supprimer le compte
+Delete your account|Supprimer votre compte
+This permanently deletes your Earthling account, synced progress, leaderboard entries, and saved Santa lists. This cannot be undone.|Cette action supprime définitivement votre compte Earthling, votre progression synchronisée, vos classements et vos listes du père Noël. Cette action est irréversible.
+Type your account email to confirm|Saisissez l’adresse e-mail de votre compte pour confirmer
+Permanently delete account|Supprimer définitivement le compte
+Delete your Earthling account|Supprimer votre compte Earthling
+Sign in to verify ownership, then confirm deletion with your account email.|Connectez-vous pour vérifier que le compte vous appartient, puis confirmez la suppression avec son adresse e-mail.
+Continue to account deletion|Continuer vers la suppression du compte
+Account-linked profiles saved in this browser are removed. Copies cached on other devices may remain until you clear those devices.|Les profils liés au compte enregistrés dans ce navigateur sont supprimés. Les copies en cache sur d’autres appareils peuvent subsister jusqu’à leur effacement sur ces appareils.
+Anonymous usage totals and provider backups or security logs follow their retention policies.|Les totaux d’utilisation anonymes ainsi que les sauvegardes et journaux de sécurité des prestataires suivent leurs politiques de conservation.
+If you cannot sign in, request account deletion at|Si vous ne pouvez pas vous connecter, demandez la suppression du compte à
+. We verify account ownership before deleting data.|. Nous vérifions que le compte vous appartient avant de supprimer les données.
+Delete your account from the player account menu or the|Supprimez votre compte depuis le menu du joueur ou la
+account deletion page|page de suppression du compte
+. Deletion removes your account, synced progress, leaderboard entries, and saved Santa lists. Account-linked profiles in the browser completing deletion are removed; copies cached on other devices may remain until cleared. Anonymous usage totals and provider backups or security logs follow their retention policies.|. La suppression efface votre compte, votre progression synchronisée, vos classements et vos listes du père Noël. Les profils liés au compte dans le navigateur effectuant la suppression sont effacés ; les copies en cache sur d’autres appareils peuvent subsister jusqu’à leur effacement. Les totaux d’utilisation anonymes ainsi que les sauvegardes et journaux de sécurité des prestataires suivent leurs politiques de conservation.
+Deleting account…|Suppression du compte…
+Account deleted. Clear this browser’s site data to remove cached progress.|Compte supprimé. Effacez les données du site dans ce navigateur pour supprimer la progression en cache.
+Your account and associated data have been deleted.|Votre compte et les données associées ont été supprimés.
+Enter your account email to confirm deletion.|Saisissez l’adresse e-mail de votre compte pour confirmer la suppression.
+The selected player changed. Close this dialog and try again.|Le joueur sélectionné a changé. Fermez cette fenêtre et réessayez.
+Sign in again to delete your account.|Reconnectez-vous pour supprimer votre compte.
+Could not delete your account. Please retry or contact support.|Impossible de supprimer votre compte. Réessayez ou contactez l’assistance.
+Close account dialog|Fermer la fenêtre du compte
+Create a free account or sign in with email or Google.|Créez un compte gratuit ou connectez-vous par e-mail ou avec Google.
+Connect to the internet to sign in.|Connectez-vous à Internet pour accéder à votre compte.
+Create free account|Créer un compte gratuit
+Sign up|S’inscrire
+Your account|Votre compte
+Save progress and join leaderboards.|Sauvegardez votre progression et rejoignez les classements.
 Show continent|Afficher le continent
 Hints used|Indices utilisés
 Unknown hint.|Indice inconnu.
@@ -1623,6 +1653,23 @@ The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories
 The geographic North Pole is at 90°N, in the Arctic Ocean. In Christmas stories, Santa's workshop is here. The North Pole is a geographic point, not a country.|Le pôle Nord géographique se trouve à 90°N, dans l’océan Arctique. Dans les histoires de Noël, l’atelier du père Noël se trouve ici. C’est un point géographique, pas un pays.
 The North Pole is a geographic point, not a country.|Le pôle Nord est un point géographique, pas un pays.
 An exact geographic point at 90°N; it has no land outline.|Un point géographique précis à 90°N, sans contour terrestre.
+Continue with email|Continuer avec une adresse e-mail
+Enter the six-digit code sent to your email.|Saisissez le code à six chiffres envoyé par e-mail.
+Sign-in code|Code de connexion
+Verify and sign in|Vérifier et se connecter
+Resend code|Renvoyer le code
+Use a different email|Utiliser une autre adresse e-mail
+Enter a valid email address.|Saisissez une adresse e-mail valide.
+Connect to the internet and try again.|Connectez-vous à Internet et réessayez.
+Sign-in is already in progress. Please wait.|Connexion en cours. Veuillez patienter.
+The selected player changed. Request a new code.|Le joueur sélectionné a changé. Demandez un nouveau code.
+Too many attempts. Wait a minute and try again.|Trop de tentatives. Attendez une minute et réessayez.
+Could not send the code. Check your email address and try again.|Impossible d’envoyer le code. Vérifiez votre adresse e-mail et réessayez.
+The code is incorrect or expired. Try again or request a new code.|Le code est incorrect ou a expiré. Réessayez ou demandez un nouveau code.
+Could not finish signing in. Check your connection and try again.|Impossible de terminer la connexion. Vérifiez votre connexion et réessayez.
+Code sent. Check your inbox and spam folder.|Code envoyé. Consultez votre boîte de réception et les courriers indésirables.
+Sign in with Google or an email code to save your progress. We use your email, game progress, and Google profile details if you choose Google sign-in for your account. Our hosting, sign-in, storage, email delivery, and content providers use relevant information, including connection details, to deliver these features.|Connectez-vous avec Google ou un code envoyé par e-mail pour sauvegarder votre progression. Nous utilisons votre adresse e-mail, votre progression et, si vous choisissez Google, les informations de votre profil Google pour votre compte. Nos prestataires d’hébergement, de connexion, de stockage, d’envoi d’e-mails et de contenu utilisent les informations nécessaires, y compris les données de connexion, pour fournir ces fonctionnalités.
+Check your email|Consultez vos e-mails
 `;
   root.EarthlingFrench = Object.freeze({ ...Object.fromEntries(entries.trim().split('\n').map(line => {
     const separator = line.indexOf('|');

@@ -39,7 +39,7 @@ for (const language of ['en', 'fr', 'es']) for (const viewport of [
   await expect(page.locator('#leaderboard-score-unit')).toHaveText(await translated('Total countries found'));
   await expect(total).toHaveAttribute('aria-pressed', 'true');
   await expect(selected).toHaveAttribute('aria-pressed', 'false');
-  await expect(own.locator('[data-game-count]')).toHaveText('8');
+  await expect(page.locator('.leaderboard-game-count, [data-game-count]')).toHaveCount(0);
   await page.screenshot({ path: `test-results/leaderboard-colours-globe-${language}-${viewport.width}.png` });
   await page.locator('[data-board-game="sprint"]').click();
   await expect(total).toHaveCSS('background-color', 'rgb(184, 174, 255)');

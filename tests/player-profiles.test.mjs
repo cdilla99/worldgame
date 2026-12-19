@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import vm from 'node:vm';
 
-function client({ failUpload = false, googleReturn = false, failGoogle = false, restoredSession = false, failSignOut = false, idTokenExchange } = {}) {
+function client({ failUpload = false, googleReturn = false, failGoogle = false, restoredSession = false, failSignOut = false, idTokenExchange, otpExchange, otpSend, accountDeletion } = {}) {
   const data = new Map();
   const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: key => data.delete(key) };
   const uploads = new Map();
@@ -15,10 +15,18 @@ function client({ failUpload = false, googleReturn = false, failGoogle = false, 
   const user = { id: randomUUID(), email: 'player@example.test', is_anonymous: false };
   let session = restoredSession ? { user } : null;
   const tokenRequests = [];
+  const otpRequests = [], verifyRequests = [], deleteRequests = [];
   const auth = {
     onAuthStateChange() {}, getSession: async () => ({ data: { session } }),
     signInAnonymously: async () => ({ error: { message: 'disabled' } }),
-    signInWithOtp: async () => ({ data: {} }), signOut: async () => ({ error: failSignOut ? { message: 'offline' } : null }),
+    signInWithOtp: async args => { otpRequests.push(args); return otpSend ? otpSend(args) : { data: {} }; },
+    verifyOtp: async args => {
+      verifyRequests.push(args);
+      if (otpExchange) return otpExchange(args, user);
+      session = { user };
+      return { data: { user, session } };
+    },
+    signOut: async () => ({ error: failSignOut ? { message: 'offline' } : null }),
     signInWithOAuth: async () => ({ data: {} }),
     signInWithIdToken: async args => {
       tokenRequests.push(args);
@@ -34,6 +42,10 @@ function client({ failUpload = false, googleReturn = false, failGoogle = false, 
     }
   };
   const supabase = { auth, rpc: async (name, args) => {
+    if (name === 'delete_my_account') {
+      deleteRequests.push(args);
+      return accountDeletion ? accountDeletion(args) : { data: true };
+    }
     if (name === 'save_player_game') {
       attempted++;
       // Simulate a server commit whose response was lost.
@@ -48,9 +60,82 @@ function client({ failUpload = false, googleReturn = false, failGoogle = false, 
   context.supabase = { createClient: () => supabase };
   context.location = { protocol: 'https:', href: 'https://example.test/', search: googleReturn ? '?player_auth=google&code=example' : '' };
   for (const file of ['player-profiles.js', 'supabase-client.js']) vm.runInContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), context);
-  return { db: context.GeoWarsDB, profiles: context.GeoWarsProfiles, localStorage, uploads, user, context, tokenRequests,
+  return { db: context.GeoWarsDB, profiles: context.GeoWarsProfiles, localStorage, uploads, user, context, tokenRequests, otpRequests, verifyRequests, deleteRequests,
     attempted: () => attempted, allowUploads: () => { allowUploads = true; }, advance: ms => { testNow += ms; } };
 }
+
+test('email code requests never bind profiles; verified codes preserve guest history exactly once', async () => {
+  const c = client();
+  c.localStorage.setItem('geowars-stats', JSON.stringify({ played: 3, totalScore: 250, totalCorrect: 8, bestStreak: 4 }));
+  assert.equal((await c.db.sendPlayerEmailCode(' PLAYER@example.test ')).success, true);
+  assert.equal(c.otpRequests[0].email, 'player@example.test');
+  assert.equal(c.otpRequests[0].options.shouldCreateUser, true);
+  assert.equal(c.db.isClaimed(), false);
+  assert.equal(c.profiles.active(), null);
+  assert.equal(c.uploads.size, 0);
+  assert.equal((await c.db.verifyPlayerEmailCode('123456')).success, true);
+  assert.equal(c.verifyRequests[0].type, 'email');
+  assert.equal(c.db.isClaimed(), true);
+  assert.equal(c.profiles.active().cloudUserId, c.user.id);
+  assert.equal(c.uploads.size, 1);
+  assert.equal([...c.uploads.values()][0].imported_games, 3);
+  assert.equal((await c.db.verifyPlayerEmailCode('123456')).error, 'player_changed');
+  assert.equal(c.uploads.size, 1);
+});
+
+test('invalid email, malformed codes and expired codes cannot link a device profile', async () => {
+  const c = client({ otpExchange: () => ({ error: { status: 403 } }) });
+  const profile = c.profiles.create('Ada', '🌍', false);
+  assert.equal((await c.db.sendPlayerEmailCode('bad-address')).error, 'invalid_email');
+  assert.equal(c.otpRequests.length, 0);
+  await c.db.sendPlayerEmailCode(c.user.email);
+  assert.equal((await c.db.verifyPlayerEmailCode('123')).error, 'invalid_code');
+  assert.equal(c.verifyRequests.length, 0);
+  assert.equal((await c.db.verifyPlayerEmailCode('123456')).error, 'invalid_code');
+  assert.equal(c.profiles.active().id, profile.id);
+  assert.equal(c.profiles.active().cloudUserId, undefined);
+  assert.equal(c.uploads.size, 0);
+});
+
+test('email sign-in reuses an existing account profile without merging another player', async () => {
+  const c = client();
+  const existing = c.profiles.create('Existing', '🌍', false);
+  c.profiles.update(existing.id, { cloudUserId: c.user.id });
+  const other = c.profiles.create('Other', '🌍', false);
+  await c.db.saveGameSession({ mode: 'practice', score: 40, correct: 1, total: 1, bestStreak: 1 });
+  await c.db.sendPlayerEmailCode(c.user.email);
+  assert.equal((await c.db.verifyPlayerEmailCode('123456')).success, true);
+  assert.equal(c.profiles.active().id, existing.id);
+  assert.equal(c.uploads.size, 0);
+  c.profiles.select(other.id);
+  assert.equal((await c.db.getStats()).totalScore, 40);
+});
+
+test('changing or cancelling a player during email verification cannot link their history', async () => {
+  for (const changePlayer of [true, false]) {
+    let release;
+    const c = client({ otpExchange: (_args, user) => new Promise(resolve => { release = () => resolve({ data: { session: { user } } }); }) });
+    c.profiles.create('First', '🌍', false);
+    await c.db.sendPlayerEmailCode(c.user.email);
+    const pending = c.db.verifyPlayerEmailCode('123456');
+    assert.equal((await c.db.verifyPlayerEmailCode('123456')).error, 'busy');
+    if (changePlayer) c.profiles.create('Second', '🌍', false);
+    else c.db.cancelEmailSignIn();
+    release();
+    assert.equal((await pending).error, 'player_changed');
+    assert.equal(c.profiles.list().some(profile => profile.cloudUserId), false);
+    assert.equal(c.db.isClaimed(), false);
+    assert.equal(c.uploads.size, 0);
+  }
+});
+
+test('failed resends retain the current challenge; rate limits do not expose provider errors', async () => {
+  let sends = 0;
+  const c = client({ otpSend: () => ++sends === 1 ? { data: {} } : { error: { status: 429, message: 'private provider error' } } });
+  await c.db.sendPlayerEmailCode(c.user.email);
+  assert.equal((await c.db.sendPlayerEmailCode(c.user.email)).error, 'rate_limited');
+  assert.equal((await c.db.verifyPlayerEmailCode('123456')).success, true);
+});
 
 test('nicknames isolate scores and transfer guest history exactly once', async () => {
   const { db, profiles, localStorage } = client();
@@ -250,4 +335,57 @@ test('guest game results do not create persistent scores or an upload queue', as
   assert.equal(c.localStorage.getItem('geowars-stats'), null);
   assert.equal(c.localStorage.getItem('geowars-session-queue'), null);
   assert.equal(c.uploads.size, 0);
+});
+
+test('account deletion requires a signed-in player and matching email', async () => {
+  const c = client();
+  assert.equal((await c.db.deleteAccount(c.user.email)).error, 'sign_in_required');
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  assert.equal((await c.db.deleteAccount('someone-else@example.test')).error, 'email_mismatch');
+  assert.equal(c.deleteRequests.length, 0);
+  assert.equal(c.db.isClaimed(), true);
+});
+
+test('successful account deletion clears only that account’s cached profiles', async () => {
+  const c = client();
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  const own = c.profiles.active();
+  c.localStorage.setItem(c.profiles.storageKey('geowars-learning', own), JSON.stringify({ 1: { seen: 4 } }));
+  const other = c.profiles.create('Other player', '🌍', false);
+  c.localStorage.setItem(c.profiles.storageKey('geowars-stats', other), JSON.stringify({ totalScore: 99 }));
+  c.profiles.select(own.id);
+  assert.equal((await c.db.deleteAccount(' PLAYER@example.test ')).success, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.deleteRequests)), [{ confirmation_email: 'player@example.test' }]);
+  assert.equal(c.db.isClaimed(), false);
+  assert.equal(c.profiles.list().some(profile => profile.id === own.id), false);
+  assert.equal(c.localStorage.getItem(c.profiles.storageKey('geowars-learning', own)), null);
+  assert.equal(c.profiles.list().some(profile => profile.id === other.id), true);
+  assert.equal(JSON.parse(c.localStorage.getItem(c.profiles.storageKey('geowars-stats', other))).totalScore, 99);
+});
+
+test('failed account deletion retains sign-in and local progress', async () => {
+  const c = client({ accountDeletion: () => ({ error: { message: 'private server details' } }) });
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  const own = c.profiles.active();
+  c.localStorage.setItem(c.profiles.storageKey('geowars-stats'), JSON.stringify({ totalScore: 88 }));
+  assert.equal((await c.db.deleteAccount(c.user.email)).error, 'delete_failed');
+  assert.equal(c.db.isClaimed(), true);
+  assert.equal(c.profiles.active().id, own.id);
+  assert.equal(JSON.parse(c.localStorage.getItem(c.profiles.storageKey('geowars-stats'))).totalScore, 88);
+});
+
+test('repeated deletion submissions cannot issue parallel destructive requests', async () => {
+  let release;
+  const c = client({ accountDeletion: () => new Promise(resolve => { release = () => resolve({ data: true }); }) });
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  const pending = c.db.deleteAccount(c.user.email);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await c.db.deleteAccount(c.user.email)).error, 'busy');
+  assert.equal(c.deleteRequests.length, 1);
+  release();
+  assert.equal((await pending).success, true);
 });

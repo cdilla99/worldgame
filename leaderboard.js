@@ -189,11 +189,6 @@
     const boardDifficulty = byId('leaderboard-difficulty');
     const boardRegion = byId('leaderboard-region');
     let boardMetric = 'best';
-    function gameCount(entry) {
-      const label = byId('leaderboard-game-count-template').content.firstElementChild.cloneNode(true);
-      label.querySelector('[data-game-count]').textContent = Number(entry.games_played).toLocaleString();
-      return label;
-    }
     const own = byId('leaderboard-own-rank');
     const save = byId('leaderboard-join');
     const leave = byId('leaderboard-leave');
@@ -236,8 +231,7 @@
       const regionName = regionNames[row.region] || row.region || '';
       context.textContent = [boardDifficulty.value === '*' ? levelName : '', boardRegion.value === '*' ? regionName : ''].filter(Boolean).join(' · ');
       player.appendChild(identity);
-      if (boardMetric === 'total') player.appendChild(gameCount(row));
-      else if (context.textContent) player.appendChild(context);
+      if (boardMetric === 'best' && context.textContent) player.appendChild(context);
       const score = document.createElement('td'); score.textContent = Number(row.score).toLocaleString();
       tr.append(rank, player, score);
       rows.appendChild(tr);
@@ -352,7 +346,6 @@
         const score = document.createElement('strong'); score.textContent = Number(entry.score).toLocaleString();
         const unit = document.createElement('span'); unit.className = 'sr-only'; unit.textContent = entry.mode === 'sprint' ? 'points' : 'countries';
         own.append(identity, score, unit);
-        if (boardMetric === 'total') own.appendChild(gameCount(entry));
       }
       rows.closest('table').setAttribute('aria-busy', 'false');
       results.setAttribute('aria-busy', 'false');

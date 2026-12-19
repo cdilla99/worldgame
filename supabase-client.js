@@ -25,6 +25,7 @@
   var syncAgain = false;
   var syncError = '';
   var signInError = '';
+  var deletingAccount = false;
   var nextSyncAt = 0;
   var syncTimer = null;
   var SYNC_INTERVAL_MS = 5000;
@@ -255,6 +256,7 @@
   }
 
   async function syncProgress() {
+    if (deletingAccount) return;
     if (!isClaimed() || !supabase) return;
     if (syncing) { syncAgain = true; return syncing; }
     if (Date.now() < nextSyncAt) { scheduleSync(); return; }
@@ -309,6 +311,7 @@
   }
 
   function scheduleSync() {
+    if (deletingAccount) return;
     if (syncTimer || typeof window.setTimeout !== 'function') return;
     syncTimer = window.setTimeout(function () {
       syncTimer = null;
@@ -339,6 +342,7 @@
   }
 
   async function switchLocalPlayer(profileId) {
+    cancelEmailSignIn();
     try {
       if (supabase && currentUser && !currentUser.is_anonymous) {
         // Local switching remains available offline. Remove this browser's stored
@@ -395,6 +399,7 @@
       return { error: 'Use the Google sign-in button to choose an account.' };
     }
     googleSignInBusy = true;
+    cancelEmailSignIn();
     try {
       await init();
       if (!supabase) return { error: 'Connect to the internet to sign in with Google. Device profiles still work offline.' };
@@ -427,6 +432,63 @@
 
   function getPlayer() {
     return currentUser;
+  }
+
+  // Challenges stay in memory. Sending a code never binds or uploads a profile.
+  var emailChallenge = null;
+  var emailChallengeVersion = 0;
+  function cancelEmailSignIn() {
+    emailChallenge = null;
+    emailChallengeVersion++;
+  }
+  async function sendPlayerEmailCode(email) {
+    var normalizedEmail = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return { error: 'invalid_email' };
+    if (googleSignInBusy) return { error: 'busy' };
+    var owner = profiles()?.active()?.id || null;
+    var version = ++emailChallengeVersion;
+    if (emailChallenge?.email === normalizedEmail && emailChallenge.profileId === owner) emailChallenge.version = version;
+    else emailChallenge = null;
+    try {
+      await init();
+      if (!supabase) return { error: 'offline' };
+      if (version !== emailChallengeVersion || owner !== (profiles()?.active()?.id || null)) return { error: 'player_changed' };
+      var result = await supabase.auth.signInWithOtp({ email: normalizedEmail, options: { shouldCreateUser: true } });
+      if (version !== emailChallengeVersion || owner !== (profiles()?.active()?.id || null)) return { error: 'player_changed' };
+      if (result.error) return { error: result.error.status === 429 ? 'rate_limited' : 'send_failed' };
+      emailChallenge = { email: normalizedEmail, profileId: owner, version: version };
+      return { success: true };
+    } catch (_) { return { error: 'send_failed' }; }
+  }
+  async function verifyPlayerEmailCode(token) {
+    var challenge = emailChallenge;
+    if (!challenge || challenge.profileId !== (profiles()?.active()?.id || null)) return { error: 'player_changed' };
+    if (!/^\d{6}$/.test(String(token || '').trim())) return { error: 'invalid_code' };
+    if (googleSignInBusy) return { error: 'busy' };
+    googleSignInBusy = true;
+    try {
+      var result = await supabase.auth.verifyOtp({ email: challenge.email, token: String(token).trim(), type: 'email' });
+      var user = result.data?.session?.user;
+      if (result.error || !user || user.is_anonymous || user.email?.toLowerCase() !== challenge.email) {
+        return { error: result.error?.status === 429 ? 'rate_limited' : 'invalid_code' };
+      }
+      if (challenge.version !== emailChallengeVersion || challenge.profileId !== (profiles()?.active()?.id || null)) {
+        // A cancelled or switched-player attempt must not persist a session.
+        setCurrentUser(null);
+        try { await supabase.auth.signOut({ scope: 'local' }); } catch (_) {}
+        localStorage.removeItem(AUTH_STORAGE_KEY);
+        localStorage.removeItem(AUTH_STORAGE_KEY + '-code-verifier');
+        return { error: 'player_changed' };
+      }
+      setCurrentUser(user);
+      await bindVerifiedProfile();
+      cancelEmailSignIn();
+      signInError = '';
+      nextSyncAt = 0;
+      await syncProgress();
+      return { success: true };
+    } catch (_) { return { error: 'verify_failed' }; }
+    finally { googleSignInBusy = false; }
   }
 
   function isOnline() {
@@ -664,12 +726,46 @@
     } catch (_) { return { error: 'Could not sign out. Please retry.' }; }
   }
 
+  async function deleteAccount(confirmationEmail) {
+    await init();
+    if (deletingAccount) return { error: 'busy' };
+    if (!supabase || !isClaimed()) return { error: 'sign_in_required' };
+    var userId = currentUser.id;
+    var profileId = profiles()?.active()?.id;
+    var email = String(confirmationEmail || '').trim().toLowerCase();
+    if (!email || email !== String(getEmail() || '').toLowerCase()) return { error: 'email_mismatch' };
+    deletingAccount = true;
+    if (syncTimer && typeof window.clearTimeout === 'function') window.clearTimeout(syncTimer);
+    syncTimer = null;
+    try {
+      if (syncing) await syncing;
+      if (currentUser?.id !== userId || profiles()?.active()?.id !== profileId) return { error: 'player_changed' };
+      var result = await supabase.rpc('delete_my_account', { confirmation_email: email });
+      if (result.error || result.data !== true) return { error: 'delete_failed' };
+      cancelEmailSignIn();
+      var cleanupFailed = false;
+      try {
+        if (currentUser?.id === userId) {
+          setCurrentUser(null);
+          try { await supabase.auth.signOut({ scope: 'local' }); } catch (_) {}
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+          localStorage.removeItem(AUTH_STORAGE_KEY + '-code-verifier');
+          localStorage.removeItem(OAUTH_PENDING_KEY);
+        }
+        profiles()?.forgetAccount(userId);
+      } catch (_) { cleanupFailed = true; }
+      return { success: true, localCleanupFailed: cleanupFailed };
+    } catch (_) { return { error: 'delete_failed' }; }
+    finally { deletingAccount = false; if (isClaimed()) scheduleSync(); }
+  }
+
   window.GeoWarsDB = {
     progressionRequest: progressionRequest,
     santaRequest: santaRequest,
     countUsage: countUsage,
     analyticsRequest: analyticsRequest,
     ownerSignOut: ownerSignOut,
+    deleteAccount: deleteAccount,
     leaderboardRequest: leaderboardRequest,
     init: init,
     getPlayer: getPlayer,
@@ -682,6 +778,9 @@
     isClaimed: isClaimed,
     getEmail: getEmail,
     sendPlayerMagicLink: sendPlayerMagicLink,
+    sendPlayerEmailCode: sendPlayerEmailCode,
+    verifyPlayerEmailCode: verifyPlayerEmailCode,
+    cancelEmailSignIn: cancelEmailSignIn,
     claimWithEmail: claimWithEmail,
     switchLocalPlayer: switchLocalPlayer,
     syncProgress: syncProgress,

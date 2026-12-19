@@ -1630,6 +1630,15 @@
       setDetailValue(landmark, country.landmarks?.[0]);
       setDetailValue(fact, country.fun_facts?.[0] || country.built_in_clue);
       if (fact) fact.hidden = isPole && !country.fun_facts?.[0] && !country.built_in_clue;
+      if (fact?.parentElement) {
+        const additionalFacts = (country.fun_facts || []).slice(1).map(value => {
+          const paragraph = document.createElement('p');
+          paragraph.className = 'explorer-fact';
+          setDetailValue(paragraph, value);
+          return paragraph;
+        });
+        fact.parentElement.replaceChildren(fact, ...additionalFacts);
+      }
       hideLandmarkMedia();
       pendingLandmarkCountry = options.landmarkMedia === false || isPole ? null : country;
       loadPendingLandmark();

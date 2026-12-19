@@ -38,7 +38,6 @@ body.activity-navigation #leaderboard-dialog .leaderboard-metric-switch button[a
 body.activity-navigation #leaderboard-dialog .leaderboard-filters select { background-color: transparent; border-color: var(--leaderboard-line); font-size: .8125rem; }
 #leaderboard-dialog .leaderboard-filters label, #leaderboard-dialog .leaderboard-period-field > span { font-size: .75rem; }
 #leaderboard-metrics > p { margin: 8px 0 0; color: var(--color-muted); font-size: .8125rem; line-height: 1.45; }
-.leaderboard-game-count { display: block; color: var(--color-muted); font-size: .75rem; }
 .leaderboard-dialog label { display: grid; gap: 5px; font-size: 0.875rem; }
 .leaderboard-period-field { display: grid; align-content: start; gap: 5px; font-size: .875rem; }
 .leaderboard-period-field > span, .leaderboard-filters label { color: var(--color-muted); }

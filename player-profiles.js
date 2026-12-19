@@ -53,5 +53,14 @@
     write(state);
     return profile;
   }
-  root.GeoWarsProfiles = Object.freeze({ active, list, create, select, update, storageKey, avatars: AVATARS, icons: ICONS, id });
+  function forgetAccount(userId) {
+    if (!userId) return;
+    const state = read();
+    const removed = state.profiles.filter(profile => profile.cloudUserId === userId);
+    removed.forEach(profile => RESOURCES.forEach(key => localStorage.removeItem(storageKey(key, profile))));
+    state.profiles = state.profiles.filter(profile => profile.cloudUserId !== userId);
+    if (removed.some(profile => profile.id === state.active)) state.active = 'guest';
+    write(state);
+  }
+  root.GeoWarsProfiles = Object.freeze({ active, list, create, select, update, storageKey, forgetAccount, avatars: AVATARS, icons: ICONS, id });
 })(window);
