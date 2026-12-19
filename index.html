@@ -450,6 +450,7 @@
               <a class="app-privacy-link" href="/privacy.html" aria-haspopup="dialog">Privacy</a>
             </nav>
             <div id="account-logout-slot"></div>
+            <button id="btn-delete-account" class="account-delete-button" type="button" aria-haspopup="dialog" aria-controls="account-deletion-dialog" hidden>Delete account</button>
 
             <div id="atlas-menu-setup-slot" class="atlas-menu-setup-slot">
               <!-- Shared controls move into the quiz launcher on every screen. -->
@@ -1360,6 +1361,22 @@
       </div>
     </div>
 
+    <dialog id="account-deletion-dialog" class="account-deletion-dialog" aria-labelledby="account-deletion-title" aria-describedby="account-deletion-warning">
+      <h2 id="account-deletion-title" tabindex="-1">Delete your account</h2>
+      <p id="account-deletion-warning">This permanently deletes your Earthling account, synced progress, leaderboard entries, and saved Santa lists. This cannot be undone.</p>
+      <p id="account-deletion-current-email" translate="no"></p>
+      <form id="account-deletion-form">
+        <label for="account-deletion-email">Type your account email to confirm</label>
+        <input id="account-deletion-email" type="email" autocomplete="off" spellcheck="false" maxlength="254" required />
+        <div class="account-deletion-actions">
+          <button id="account-deletion-cancel" type="button">Cancel</button>
+          <button id="account-deletion-submit" class="account-delete-confirm" type="submit" disabled>Permanently delete account</button>
+        </div>
+      </form>
+      <p id="account-deletion-status" role="status" aria-live="polite"></p>
+      <button id="account-deletion-done" type="button" hidden>Return to Earthling</button>
+    </dialog>
+
     <!-- Daily Worldle Screen -->
     <section id="worldle-screen" class="screen hidden worldle-screen" aria-labelledby="worldle-title">
       <main class="worldle-stage">
@@ -1536,6 +1553,7 @@
   <script src="privacy-dialog.js?v=20261115-clean-url1"></script>
   <script src="leaderboard.js?v=20261203-nickname1"></script>
   <script src="player-settings.js"></script>
+  <script src="account-deletion.js?v=20261218-delete1"></script>
   <script src="santa-scroll.js?v=20261203-visit-pole1"></script>
   <script src="santa-naughty.js?v=20261207-default-names1"></script>
   <script src="santa-portrait.js?v=20261201-portrait1"></script>

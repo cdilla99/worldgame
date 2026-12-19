@@ -25,6 +25,7 @@
   var syncAgain = false;
   var syncError = '';
   var signInError = '';
+  var deletingAccount = false;
   var nextSyncAt = 0;
   var syncTimer = null;
   var SYNC_INTERVAL_MS = 5000;
@@ -255,6 +256,7 @@
   }
 
   async function syncProgress() {
+    if (deletingAccount) return;
     if (!isClaimed() || !supabase) return;
     if (syncing) { syncAgain = true; return syncing; }
     if (Date.now() < nextSyncAt) { scheduleSync(); return; }
@@ -309,6 +311,7 @@
   }
 
   function scheduleSync() {
+    if (deletingAccount) return;
     if (syncTimer || typeof window.setTimeout !== 'function') return;
     syncTimer = window.setTimeout(function () {
       syncTimer = null;
@@ -723,12 +726,46 @@
     } catch (_) { return { error: 'Could not sign out. Please retry.' }; }
   }
 
+  async function deleteAccount(confirmationEmail) {
+    await init();
+    if (deletingAccount) return { error: 'busy' };
+    if (!supabase || !isClaimed()) return { error: 'sign_in_required' };
+    var userId = currentUser.id;
+    var profileId = profiles()?.active()?.id;
+    var email = String(confirmationEmail || '').trim().toLowerCase();
+    if (!email || email !== String(getEmail() || '').toLowerCase()) return { error: 'email_mismatch' };
+    deletingAccount = true;
+    if (syncTimer && typeof window.clearTimeout === 'function') window.clearTimeout(syncTimer);
+    syncTimer = null;
+    try {
+      if (syncing) await syncing;
+      if (currentUser?.id !== userId || profiles()?.active()?.id !== profileId) return { error: 'player_changed' };
+      var result = await supabase.rpc('delete_my_account', { confirmation_email: email });
+      if (result.error || result.data !== true) return { error: 'delete_failed' };
+      cancelEmailSignIn();
+      var cleanupFailed = false;
+      try {
+        if (currentUser?.id === userId) {
+          setCurrentUser(null);
+          try { await supabase.auth.signOut({ scope: 'local' }); } catch (_) {}
+          localStorage.removeItem(AUTH_STORAGE_KEY);
+          localStorage.removeItem(AUTH_STORAGE_KEY + '-code-verifier');
+          localStorage.removeItem(OAUTH_PENDING_KEY);
+        }
+        profiles()?.forgetAccount(userId);
+      } catch (_) { cleanupFailed = true; }
+      return { success: true, localCleanupFailed: cleanupFailed };
+    } catch (_) { return { error: 'delete_failed' }; }
+    finally { deletingAccount = false; if (isClaimed()) scheduleSync(); }
+  }
+
   window.GeoWarsDB = {
     progressionRequest: progressionRequest,
     santaRequest: santaRequest,
     countUsage: countUsage,
     analyticsRequest: analyticsRequest,
     ownerSignOut: ownerSignOut,
+    deleteAccount: deleteAccount,
     leaderboardRequest: leaderboardRequest,
     init: init,
     getPlayer: getPlayer,

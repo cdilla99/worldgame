@@ -2,6 +2,29 @@
 (function (root) {
   'use strict';
   const entries = `
+Updated December 18, 2026|Mis à jour le 18 décembre 2026
+Delete account|Supprimer le compte
+Delete your account|Supprimer votre compte
+This permanently deletes your Earthling account, synced progress, leaderboard entries, and saved Santa lists. This cannot be undone.|Cette action supprime définitivement votre compte Earthling, votre progression synchronisée, vos classements et vos listes du père Noël. Cette action est irréversible.
+Type your account email to confirm|Saisissez l’adresse e-mail de votre compte pour confirmer
+Permanently delete account|Supprimer définitivement le compte
+Delete your Earthling account|Supprimer votre compte Earthling
+Sign in to verify ownership, then confirm deletion with your account email.|Connectez-vous pour vérifier que le compte vous appartient, puis confirmez la suppression avec son adresse e-mail.
+Continue to account deletion|Continuer vers la suppression du compte
+Account-linked profiles saved in this browser are removed. Copies cached on other devices may remain until you clear those devices.|Les profils liés au compte enregistrés dans ce navigateur sont supprimés. Les copies en cache sur d’autres appareils peuvent subsister jusqu’à leur effacement sur ces appareils.
+Anonymous usage totals and provider backups or security logs follow their retention policies.|Les totaux d’utilisation anonymes ainsi que les sauvegardes et journaux de sécurité des prestataires suivent leurs politiques de conservation.
+If you cannot sign in, request account deletion at|Si vous ne pouvez pas vous connecter, demandez la suppression du compte à
+. We verify account ownership before deleting data.|. Nous vérifions que le compte vous appartient avant de supprimer les données.
+Delete your account from the player account menu or the|Supprimez votre compte depuis le menu du joueur ou la
+account deletion page|page de suppression du compte
+. Deletion removes your account, synced progress, leaderboard entries, and saved Santa lists. Account-linked profiles in the browser completing deletion are removed; copies cached on other devices may remain until cleared. Anonymous usage totals and provider backups or security logs follow their retention policies.|. La suppression efface votre compte, votre progression synchronisée, vos classements et vos listes du père Noël. Les profils liés au compte dans le navigateur effectuant la suppression sont effacés ; les copies en cache sur d’autres appareils peuvent subsister jusqu’à leur effacement. Les totaux d’utilisation anonymes ainsi que les sauvegardes et journaux de sécurité des prestataires suivent leurs politiques de conservation.
+Deleting account…|Suppression du compte…
+Account deleted. Clear this browser’s site data to remove cached progress.|Compte supprimé. Effacez les données du site dans ce navigateur pour supprimer la progression en cache.
+Your account and associated data have been deleted.|Votre compte et les données associées ont été supprimés.
+Enter your account email to confirm deletion.|Saisissez l’adresse e-mail de votre compte pour confirmer la suppression.
+The selected player changed. Close this dialog and try again.|Le joueur sélectionné a changé. Fermez cette fenêtre et réessayez.
+Sign in again to delete your account.|Reconnectez-vous pour supprimer votre compte.
+Could not delete your account. Please retry or contact support.|Impossible de supprimer votre compte. Réessayez ou contactez l’assistance.
 Close account dialog|Fermer la fenêtre du compte
 Create a free account or sign in with email or Google.|Créez un compte gratuit ou connectez-vous par e-mail ou avec Google.
 Connect to the internet to sign in.|Connectez-vous à Internet pour accéder à votre compte.

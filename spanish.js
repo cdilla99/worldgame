@@ -2,6 +2,29 @@
 (function (root) {
   'use strict';
   const entries = `
+Updated December 18, 2026|Actualizado el 18 de diciembre de 2026
+Delete account|Eliminar cuenta
+Delete your account|Eliminar tu cuenta
+This permanently deletes your Earthling account, synced progress, leaderboard entries, and saved Santa lists. This cannot be undone.|Esto elimina permanentemente tu cuenta de Earthling, el progreso sincronizado, las clasificaciones y las listas de Santa guardadas. Esta acción no se puede deshacer.
+Type your account email to confirm|Escribe el correo de tu cuenta para confirmar
+Permanently delete account|Eliminar cuenta permanentemente
+Delete your Earthling account|Eliminar tu cuenta de Earthling
+Sign in to verify ownership, then confirm deletion with your account email.|Inicia sesión para verificar que la cuenta es tuya y confirma la eliminación con el correo de tu cuenta.
+Continue to account deletion|Continuar con la eliminación de la cuenta
+Account-linked profiles saved in this browser are removed. Copies cached on other devices may remain until you clear those devices.|Se eliminan los perfiles vinculados a la cuenta guardados en este navegador. Las copias en otros dispositivos pueden permanecer hasta que las borres allí.
+Anonymous usage totals and provider backups or security logs follow their retention policies.|Los totales de uso anónimos y las copias de seguridad o registros de seguridad de los proveedores siguen sus políticas de conservación.
+If you cannot sign in, request account deletion at|Si no puedes iniciar sesión, solicita la eliminación de tu cuenta en
+. We verify account ownership before deleting data.|. Verificamos que la cuenta es tuya antes de eliminar los datos.
+Delete your account from the player account menu or the|Elimina tu cuenta desde el menú del jugador o la
+account deletion page|página de eliminación de la cuenta
+. Deletion removes your account, synced progress, leaderboard entries, and saved Santa lists. Account-linked profiles in the browser completing deletion are removed; copies cached on other devices may remain until cleared. Anonymous usage totals and provider backups or security logs follow their retention policies.|. La eliminación borra tu cuenta, el progreso sincronizado, las clasificaciones y las listas de Santa guardadas. Se eliminan los perfiles vinculados en el navegador que realiza la eliminación; las copias en otros dispositivos pueden permanecer hasta que se borren. Los totales de uso anónimos y las copias de seguridad o registros de los proveedores siguen sus políticas de conservación.
+Deleting account…|Eliminando cuenta…
+Account deleted. Clear this browser’s site data to remove cached progress.|Cuenta eliminada. Borra los datos del sitio en este navegador para eliminar el progreso guardado.
+Your account and associated data have been deleted.|Tu cuenta y los datos asociados se han eliminado.
+Enter your account email to confirm deletion.|Introduce el correo de tu cuenta para confirmar la eliminación.
+The selected player changed. Close this dialog and try again.|El jugador seleccionado ha cambiado. Cierra esta ventana e inténtalo de nuevo.
+Sign in again to delete your account.|Vuelve a iniciar sesión para eliminar tu cuenta.
+Could not delete your account. Please retry or contact support.|No se pudo eliminar tu cuenta. Inténtalo de nuevo o contacta con asistencia.
 Close account dialog|Cerrar la ventana de la cuenta
 Create a free account or sign in with email or Google.|Crea una cuenta gratis o inicia sesión con tu correo electrónico o Google.
 Connect to the internet to sign in.|Conéctate a Internet para iniciar sesión.

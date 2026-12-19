@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import vm from 'node:vm';
 
-function client({ failUpload = false, googleReturn = false, failGoogle = false, restoredSession = false, failSignOut = false, idTokenExchange, otpExchange, otpSend } = {}) {
+function client({ failUpload = false, googleReturn = false, failGoogle = false, restoredSession = false, failSignOut = false, idTokenExchange, otpExchange, otpSend, accountDeletion } = {}) {
   const data = new Map();
   const localStorage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, String(value)), removeItem: key => data.delete(key) };
   const uploads = new Map();
@@ -15,7 +15,7 @@ function client({ failUpload = false, googleReturn = false, failGoogle = false, 
   const user = { id: randomUUID(), email: 'player@example.test', is_anonymous: false };
   let session = restoredSession ? { user } : null;
   const tokenRequests = [];
-  const otpRequests = [], verifyRequests = [];
+  const otpRequests = [], verifyRequests = [], deleteRequests = [];
   const auth = {
     onAuthStateChange() {}, getSession: async () => ({ data: { session } }),
     signInAnonymously: async () => ({ error: { message: 'disabled' } }),
@@ -42,6 +42,10 @@ function client({ failUpload = false, googleReturn = false, failGoogle = false, 
     }
   };
   const supabase = { auth, rpc: async (name, args) => {
+    if (name === 'delete_my_account') {
+      deleteRequests.push(args);
+      return accountDeletion ? accountDeletion(args) : { data: true };
+    }
     if (name === 'save_player_game') {
       attempted++;
       // Simulate a server commit whose response was lost.
@@ -56,7 +60,7 @@ function client({ failUpload = false, googleReturn = false, failGoogle = false, 
   context.supabase = { createClient: () => supabase };
   context.location = { protocol: 'https:', href: 'https://example.test/', search: googleReturn ? '?player_auth=google&code=example' : '' };
   for (const file of ['player-profiles.js', 'supabase-client.js']) vm.runInContext(readFileSync(new URL('../' + file, import.meta.url), 'utf8'), context);
-  return { db: context.GeoWarsDB, profiles: context.GeoWarsProfiles, localStorage, uploads, user, context, tokenRequests, otpRequests, verifyRequests,
+  return { db: context.GeoWarsDB, profiles: context.GeoWarsProfiles, localStorage, uploads, user, context, tokenRequests, otpRequests, verifyRequests, deleteRequests,
     attempted: () => attempted, allowUploads: () => { allowUploads = true; }, advance: ms => { testNow += ms; } };
 }
 
@@ -331,4 +335,57 @@ test('guest game results do not create persistent scores or an upload queue', as
   assert.equal(c.localStorage.getItem('geowars-stats'), null);
   assert.equal(c.localStorage.getItem('geowars-session-queue'), null);
   assert.equal(c.uploads.size, 0);
+});
+
+test('account deletion requires a signed-in player and matching email', async () => {
+  const c = client();
+  assert.equal((await c.db.deleteAccount(c.user.email)).error, 'sign_in_required');
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  assert.equal((await c.db.deleteAccount('someone-else@example.test')).error, 'email_mismatch');
+  assert.equal(c.deleteRequests.length, 0);
+  assert.equal(c.db.isClaimed(), true);
+});
+
+test('successful account deletion clears only that account’s cached profiles', async () => {
+  const c = client();
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  const own = c.profiles.active();
+  c.localStorage.setItem(c.profiles.storageKey('geowars-learning', own), JSON.stringify({ 1: { seen: 4 } }));
+  const other = c.profiles.create('Other player', '🌍', false);
+  c.localStorage.setItem(c.profiles.storageKey('geowars-stats', other), JSON.stringify({ totalScore: 99 }));
+  c.profiles.select(own.id);
+  assert.equal((await c.db.deleteAccount(' PLAYER@example.test ')).success, true);
+  assert.deepEqual(JSON.parse(JSON.stringify(c.deleteRequests)), [{ confirmation_email: 'player@example.test' }]);
+  assert.equal(c.db.isClaimed(), false);
+  assert.equal(c.profiles.list().some(profile => profile.id === own.id), false);
+  assert.equal(c.localStorage.getItem(c.profiles.storageKey('geowars-learning', own)), null);
+  assert.equal(c.profiles.list().some(profile => profile.id === other.id), true);
+  assert.equal(JSON.parse(c.localStorage.getItem(c.profiles.storageKey('geowars-stats', other))).totalScore, 99);
+});
+
+test('failed account deletion retains sign-in and local progress', async () => {
+  const c = client({ accountDeletion: () => ({ error: { message: 'private server details' } }) });
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  const own = c.profiles.active();
+  c.localStorage.setItem(c.profiles.storageKey('geowars-stats'), JSON.stringify({ totalScore: 88 }));
+  assert.equal((await c.db.deleteAccount(c.user.email)).error, 'delete_failed');
+  assert.equal(c.db.isClaimed(), true);
+  assert.equal(c.profiles.active().id, own.id);
+  assert.equal(JSON.parse(c.localStorage.getItem(c.profiles.storageKey('geowars-stats'))).totalScore, 88);
+});
+
+test('repeated deletion submissions cannot issue parallel destructive requests', async () => {
+  let release;
+  const c = client({ accountDeletion: () => new Promise(resolve => { release = () => resolve({ data: true }); }) });
+  await c.db.sendPlayerEmailCode(c.user.email);
+  await c.db.verifyPlayerEmailCode('123456');
+  const pending = c.db.deleteAccount(c.user.email);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal((await c.db.deleteAccount(c.user.email)).error, 'busy');
+  assert.equal(c.deleteRequests.length, 1);
+  release();
+  assert.equal((await pending).success, true);
 });

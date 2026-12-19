@@ -33,6 +33,19 @@ body.activity-navigation .atlas-utility-menu > summary > .player-chosen-icon { d
 }
 
 .settings-panel [aria-checked='true'] .player-switch { background: var(--color-success); }
+.account-delete-button { width: 100%; min-height: 44px; padding: 8px 4px; border: 0; background: transparent; color: var(--color-muted); font: inherit; text-align: left; }
+.account-delete-button[hidden], .account-deletion-dialog [hidden] { display: none !important; }
+.account-deletion-dialog { box-sizing: border-box; width: min(480px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 24px; overflow-y: auto; border: 1px solid var(--color-border); border-radius: 18px; background: var(--color-surface); color: var(--color-text); }
+.account-deletion-dialog::backdrop { background: #0009; }
+.account-deletion-dialog h2 { margin: 0 0 16px; font-size: 1.35rem; }
+.account-deletion-dialog p { margin: 0 0 16px; line-height: 1.5; overflow-wrap: anywhere; }
+.account-deletion-dialog form { display: grid; gap: 12px; }
+.account-deletion-dialog input { box-sizing: border-box; width: 100%; min-width: 0; min-height: 48px; font-size: 16px; }
+.account-deletion-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.account-deletion-dialog button { flex: 1 1 auto; min-height: 44px; white-space: normal; }
+.account-deletion-dialog .account-delete-confirm { background: #a82d29; border-color: #a82d29; color: #fff; }
+.account-deletion-dialog #account-deletion-status { margin-top: 16px; }
+.account-deletion-dialog #account-deletion-status:empty { display: none; }
 #player-profile-modal #player-email-options { margin: 16px 0 0; padding: 0; border: 0; }
 #player-profile-modal #player-email-title { margin: 0 0 12px; color: var(--color-text); font-size: 1.125rem; font-weight: 650; line-height: 1.35; }
 #player-email-options .profile-form[hidden] { display: none; }

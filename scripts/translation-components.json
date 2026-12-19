@@ -1,4 +1,9 @@
 {
+  "account-deletion": {
+    "html": [{ "file": "index.html", "ids": ["btn-delete-account", "account-deletion-dialog"] }, { "file": "delete-account.html", "ids": ["account-deletion-page"] }, { "file": "privacy.html", "ids": ["account-deletion-privacy", "privacy-updated"] }],
+    "scripts": ["account-deletion.js"],
+    "unchanged": ["Earthling Game", "info@thinkabacus.ca"]
+  },
   "account-menu-signup": {
     "html": [{ "file": "index.html", "ids": ["player-menu-trigger", "player-menu-title", "player-account-signup"] }],
     "unchanged": []
