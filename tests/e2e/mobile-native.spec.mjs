@@ -1,4 +1,4 @@
-import { expectInViewport, openExplorerSearch, startLauncherGame } from './helpers/navigation.mjs';
+import { openLauncher, expectInViewport, openExplorerSearch, startLauncherGame } from './helpers/navigation.mjs';
 import { sampleAccount } from './helpers/santa-account.mjs';
 import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -292,6 +292,7 @@ for (const viewport of [{width:320,height:568},{width:844,height:390},{width:128
     await expect(page.locator('#atlas-challenge-hunt-title .mode-word')).toHaveText('globe.');
     await expect(page.locator('#atlas-challenge-quiz-title .mode-word')).toHaveText('shape.');
     await page.screenshot({path:`test-results/mode-highlights-${viewport.width}.png`,scale:'css'});
+    await openLauncher(page);
     await page.locator('#btn-explore-shapes').click();
     await page.locator('#atlas-shape-country').selectOption('2');
     const left=page.locator('#btn-atlas-shape-previous'), right=page.locator('#btn-atlas-shape-next');

@@ -1,3 +1,4 @@
+import { sampleAccount } from './helpers/santa-account.mjs';
 import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
@@ -53,6 +54,7 @@ test('action labels remain visible on touch and keyboard navigation', async ({ p
 });
 
 test('Shape Quiz difficulty pauses play, resumes on dismissal, and restarts on selection', async ({ page }) => {
+  await sampleAccount(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('/');
   await startLauncherGame(page, 'shapes');
@@ -101,6 +103,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 }
 
 test('Country Hunt applies configured difficulty and confirms returning to Play', async ({ page }) => {
+  await sampleAccount(page);
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto('/');
   await openLauncher(page);
@@ -121,6 +124,7 @@ test('Country Hunt applies configured difficulty and confirms returning to Play'
 
 test('Shape Quiz Explore and Daily Puzzle are reachable from the activity home', async ({ page }) => {
   await page.goto('/');
+  await openLauncher(page);
   await openLauncher(page);
   await page.locator('#btn-explore-shapes').click();
   await expect(page.locator('#atlas-shapes-workspace')).toBeVisible();
@@ -181,6 +185,7 @@ test('flag colours and symbols stay concealed until the hint or answer reveals t
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
   test(`${viewport.width}: challenge results keep the completed level and replay at the chosen difficulty`, async ({ page }) => {
+  await sampleAccount(page);
     await page.setViewportSize(viewport);
     await page.goto('/');
     await startLauncherGame(page, 'shapes');
@@ -218,6 +223,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 }
 
 test('Country Hunt results replay with a new difficulty and retain the final score', async ({ page }) => {
+  await sampleAccount(page);
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('/');
   await startLauncherGame(page, 'hunt');

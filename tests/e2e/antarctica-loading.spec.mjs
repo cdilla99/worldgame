@@ -1,4 +1,4 @@
-import { openExplorerSearch } from './helpers/navigation.mjs';
+import { openLauncher, openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', hasTouch: true });
@@ -8,6 +8,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
   test(`${viewport.width}: Antarctica is a selectable continent with a geographic South Pole`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await openLauncher(page);
     await page.locator('#btn-explore-hunt').click();
     await (await openExplorerSearch(page)).fill('South Pole');
     await page.getByRole('option', { name: /Antarctica/ }).click();
@@ -30,7 +31,8 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await (await openExplorerSearch(page)).fill('Canada');
     await page.getByRole('option', { name: /Canada/ }).click();
     await expect(page.locator('#explorer-country-flag')).toBeVisible();
-    await expect(page.locator('#explorer-country-capital')).toBeVisible();
+    await expect(page.locator('.country-peek-capital dd')).toBeVisible();
+    await expect(page.locator('.country-peek-capital dd')).toHaveText('Ottawa');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   });
 }
@@ -41,13 +43,14 @@ test('startup does not download music before the player asks for it', async ({ p
   await page.goto('/');
   await page.waitForLoadState('networkidle');
   expect(musicRequests).toEqual([]);
-  await page.locator('#atlas-utility-menu > summary').click();
+  await page.locator('#app-settings > summary').click();
   await page.getByRole('switch', { name: 'Music', exact: true }).click();
   await expect.poll(() => musicRequests.length).toBeGreaterThan(0);
 });
 
 test('Santa is searchable at the geographic North Pole without becoming a quiz country', async ({ page }) => {
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   await (await openExplorerSearch(page)).fill('Santa');
   await page.getByRole('option', { name: /North Pole/ }).click();
@@ -71,6 +74,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
   test(`${viewport.width}: Santa's final fact is reachable by scrolling`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await openLauncher(page);
     await page.locator('#btn-explore-hunt').click();
     await page.evaluate(() => GeoWars.explorer.selectCountry(2002, { animate: true }));
     const mobile = await page.locator('body').evaluate(node => node.classList.contains('mobile-exploring'));

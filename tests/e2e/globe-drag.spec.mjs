@@ -1,3 +1,4 @@
+import { openLauncher } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test('globe drag batches pointer updates and paints the final position on release', async ({ page }) => {
@@ -11,6 +12,7 @@ test('globe drag batches pointer updates and paints the final position on releas
     };
   });
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().geometryReady)).toBe(true);
   await page.evaluate(() => document.fonts.ready);
@@ -49,6 +51,7 @@ test('mouse wheel zooms the globe without modifier keys', async ({page, browserN
   test.skip(browserName !== 'chromium');
   await page.route(/^https:\/\//, route=>route.abort());
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   await expect.poll(()=>page.evaluate(()=>GeoWars.explorer.getState().geometryReady)).toBe(true);
   const canvas=page.locator('#explorer-globe-canvas');

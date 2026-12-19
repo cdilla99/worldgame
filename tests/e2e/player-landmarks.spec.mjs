@@ -1,5 +1,6 @@
-import { openExplorerSearch } from './helpers/navigation.mjs';
+import { openExplorerSearch, openLauncher } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
+import { sampleAccount } from './helpers/santa-account.mjs';
 
 const photo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
 test.use({ isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -8,104 +9,76 @@ test.beforeEach(async ({ page }) => {
 });
 
 for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }, { width: 844, height: 390 }, { width: 1440, height: 900 }]) {
-  test(`${viewport.width}px: Player holds preferences and difficulty is absent from the home page`, async ({ page }) => {
+  test(`${viewport.width}px: guest account controls stay anchored and preferences open from Settings`, async ({ page }) => {
     await page.setViewportSize(viewport);
+    await sampleAccount(page, { signedIn: false });
     await page.goto('/');
-    await page.evaluate(() => GeoWars.activities.home());
+    await openLauncher(page);
     await expect(page.locator('#btn-showoff')).toBeHidden();
     await expect(page.locator('[data-level="cadet"]')).toBeHidden();
     const player = page.locator('#atlas-utility-menu > summary');
-    await expect(player).toHaveAccessibleName('Player menu for Guest');
-    await expect(player.locator('.player-avatar')).toBeVisible();
+    await expect(player).toHaveAccessibleName('Sign up');
     const box = await player.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
-    const scrollBefore = await page.evaluate(() => window.scrollY);
+    const scrollBefore = await page.evaluate(() => scrollY);
     await player.tap();
-    const menuBox = await page.locator('#atlas-utility-panel').boundingBox();
+    const panel = page.locator('#atlas-utility-panel');
+    const menuBox = await panel.boundingBox();
     expect(menuBox.y).toBeGreaterThanOrEqual(box.y + box.height);
-    expect(menuBox.y - (box.y + box.height)).toBeLessThanOrEqual(12);
+    expect(menuBox.y - box.y - box.height).toBeLessThanOrEqual(12);
     expect(menuBox.y + menuBox.height).toBeLessThanOrEqual(viewport.height);
-    expect(await page.evaluate(() => window.scrollY)).toBe(scrollBefore);
-    await expect(page.locator('#atlas-utility-panel #btn-sprint')).toHaveCount(0);
+    expect(await page.evaluate(() => scrollY)).toBe(scrollBefore);
+    await expect(page.locator('#btn-menu-signup')).toBeVisible();
+    await expect(page.locator('#btn-menu-signin')).toBeVisible();
     await expect(page.locator('#btn-choose-player')).toBeHidden();
-    await page.evaluate(async () => {
-      GeoWarsProfiles.create('Ada', '🌍', false);
-      await renderPlayerContext({ local: true, displayName: 'Ada', claimed: false });
-    });
-    await expect(page.locator('#btn-choose-player')).toBeVisible();
-    const playerRow = await page.locator('#btn-choose-player').boundingBox();
-    const playerSlot = await page.locator('#atlas-player-slot').boundingBox();
-    expect(Math.abs(playerRow.width - playerSlot.width)).toBeLessThanOrEqual(1);
-    await expect(page.locator('#btn-explorer-music span').first()).toBeVisible();
-    expect((await page.locator('#btn-explorer-music').boundingBox()).width).toBeGreaterThan(100);
+    await expect(page.getByRole('switch', { name: 'Music', exact: true })).toBeHidden();
     await player.press('Escape');
     await expect(page.locator('#atlas-utility-menu')).toHaveJSProperty('open', false);
     await expect(player).toBeFocused();
-    await page.evaluate(() => GeoWars.activities.explore('globe'));
+    await page.locator('#app-settings > summary').tap();
+    await expect(page.getByRole('switch', { name: 'Music', exact: true })).toBeVisible();
+    const sound = page.getByRole('switch', { name: 'Sound effects', exact: true });
+    const wasEnabled = await sound.getAttribute('aria-checked');
+    await sound.tap();
+    await expect(sound).toHaveAttribute('aria-checked', wasEnabled === 'true' ? 'false' : 'true');
+    await page.locator('#settings-close').tap();
+    await page.locator('#btn-mode-explore').tap();
     await player.tap();
-    // Every visible control must receive hits above search and globe layers.
-    const close = page.getByRole('button', { name: 'Close player panel' });
+    const close = page.getByRole('button', { name: 'Close player panel', exact: true });
     await expect(close).toBeInViewport();
-    await page.screenshot({ path: `test-results/player-panel-${viewport.width}.png` });
-    await close.click();
+    await close.tap();
     await expect(page.locator('#atlas-utility-menu')).toHaveJSProperty('open', false);
     await expect(player).toBeFocused();
-    await player.tap();
-    await page.locator('#btn-choose-player').click();
-    await expect(page.locator('#player-profile-modal')).toBeVisible();
-    await expect(page.getByRole('button', { name: '🌍 Ada · Current', exact: true })).toBeDisabled();
-    await page.locator('#btn-close-player-modal').click();
-    if (viewport.width === 390) {
-      await player.tap();
-      await page.locator('#btn-choose-player').click();
-      await expect(page.locator('#player-profile-modal')).toBeVisible();
-      await expect(page.locator('#atlas-utility-menu')).toHaveJSProperty('open', false);
-      await page.locator('#btn-close-player-modal').click();
-      await expect(player).toBeFocused();
-    }
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   });
 }
 
-test('phone player menu stays beneath its icon, shows full names, traps focus and dismisses', async ({ page }) => {
+test('phone account menu shows the full verified name, traps focus and dismisses', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
+  await sampleAccount(page);
   await page.goto('/');
+  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await page.evaluate(async () => {
-    await GeoWarsDB.init();
-    GeoWarsProfiles.create('Alexandra Long Player Name', '🌍', false);
+    GeoWarsProfiles.update(GeoWarsProfiles.active().id, { name: 'Alexandra Long Player Name' });
     await renderPlayerContext();
-    let playing = false;
-    let muted = false;
-    window.BackgroundMusic = {
-      isPlaying: () => playing,
-      isMuted: () => muted,
-      setMuted: value => { muted = value; },
-      start: () => { playing = true; return Promise.resolve(true); },
-    };
   });
   const trigger = page.locator('#atlas-utility-menu > summary');
-  await expect(trigger.locator('.player-menu-name')).toBeVisible();
-  await expect(trigger.locator('.player-menu-name')).toHaveText('Alexandra Long Player Name');
-  await expect(trigger.locator('.player-avatar')).toBeVisible();
-  await trigger.click();
+  await expect(trigger).toHaveAccessibleName('Player menu for Alexandra Long Player Name');
+  await expect(trigger.locator('.player-menu-name')).toBeHidden();
+  await expect(trigger.locator('.player-chosen-icon')).toBeVisible();
+  await trigger.tap();
   const sheet = page.locator('#atlas-utility-panel');
   await expect(sheet).toHaveAttribute('aria-modal', 'true');
-  const sheetBox = await sheet.boundingBox();
-  const triggerBox = await trigger.boundingBox();
+  const sheetBox = await sheet.boundingBox(), triggerBox = await trigger.boundingBox();
   expect(Math.abs(sheetBox.y - triggerBox.y - triggerBox.height - 8)).toBeLessThanOrEqual(1);
   expect(sheetBox.y + sheetBox.height).toBeLessThanOrEqual(844);
   await expect(page.locator('#player-context-name')).toContainText('Alexandra Long Player Name');
   expect(await page.locator('#player-context-name').evaluate(element => getComputedStyle(element).textOverflow)).toBe('clip');
-  const music = page.getByRole('switch', { name: 'Music', exact: true });
-  await music.click();
-  await expect(music).toHaveAttribute('aria-checked', 'true');
-  await music.click();
-  await expect(music).toHaveAttribute('aria-checked', 'false');
   const close = page.locator('#btn-close-player-panel');
   await close.focus();
   await page.keyboard.press('Shift+Tab');
-  await expect(page.locator('.landing-statistics-toggle')).toBeFocused();
+  await expect(page.locator('#btn-delete-account')).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(close).toBeFocused();
   await page.locator('#player-menu-backdrop').click({ position: { x: 10, y: 10 } });

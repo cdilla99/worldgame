@@ -1,3 +1,4 @@
+import { openLauncher } from './helpers/navigation.mjs';
 import { test, expect } from '@playwright/test';
 import { sampleAccount } from './helpers/santa-account.mjs';
 
@@ -55,9 +56,11 @@ for (const [language, copy] of Object.entries(locales)) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.evaluate(() => scrollTo(0, 0));
       await page.screenshot({ path: `test-results/discovery-actions-${language}-${viewport.width}.png`, fullPage: true });
+      await openLauncher(page);
       await page.locator('#btn-explore-hunt').click();
       await expect(page.locator('body')).toHaveAttribute('data-activity', 'hunt-explore');
       await page.locator('#btn-mode-challenge').click();
+      await openLauncher(page);
       await page.locator('#btn-explore-shapes').click();
       await expect(page.locator('body')).toHaveAttribute('data-activity', 'shapes-explore');
       await expect(page.locator('#btn-mode-explore')).toHaveAttribute('aria-pressed', 'true');

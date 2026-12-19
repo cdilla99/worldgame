@@ -32,6 +32,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: globe flag slot fits wide, square, and native pennant flags`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await openLauncher(page);
     const preview = page.locator('#activity-hunt-preview');
     await expect(preview).toHaveAttribute('data-preview-phase', 'answer');
     for (const name of ['Canada', 'Switzerland', 'Nepal', 'Qatar', 'Vatican City', 'Sri Lanka']) {
@@ -46,6 +47,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
       }, name);
       const image = preview.locator('.atlas-hunt-answer img');
       await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
+      const compact = await page.evaluate(() => matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches);
+      if (compact) {
+        await expect(image).toBeHidden();
+        await expect(preview.locator('strong')).toHaveText(name);
+        if (name === 'Nepal') await expectNativeNepal(image);
+        continue;
+      }
       const fit = await image.evaluate(img => {
         const r = img.getBoundingClientRect(), slot = img.parentElement.getBoundingClientRect();
         return { inside: r.left >= slot.left - .1 && r.right <= slot.right + .1 && r.top >= slot.top - .1 && r.bottom <= slot.bottom + .1,
@@ -65,6 +73,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: Nepal stays complete in Explore, quiz hint/feedback, and Daily flags`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await openLauncher(page);
     await page.locator('#btn-explore-hunt').click();
     await (await openExplorerSearch(page)).fill('Nepal');
     await expectNativeNepal(page.locator('.explorer-search-option-flag img').first());
@@ -93,6 +102,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}: square and wide flags keep their proportions in country details and Daily`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await openLauncher(page);
     await page.locator('#btn-explore-hunt').click();
     for (const name of ['Switzerland', 'Qatar', 'Vatican City']) {
       await (await openExplorerSearch(page)).fill(name);
@@ -112,21 +122,32 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     expect(ratio.painted).toBeCloseTo(ratio.native, 1);
   });
 
-  test(`${viewport.width}: Hunt feedback preserves Nepal and Qatar without cropping`, async ({ page }) => {
+  test(`${viewport.width}: Hunt target flags preserve Nepal and Qatar without cropping`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    // Fix only the flag targets. Difficulty pool bounds are covered in game-unlocks.
+    await page.evaluate(() => {
+      window.GeoWarsDifficulty = { ...GeoWarsDifficulty,
+        buildLevelDeck: (level, cards) => cards.filter(card => ['Nepal', 'Qatar'].includes(card.name))
+      };
+    });
     await startLauncherGame(page, 'hunt');
     await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntTargetId)).not.toBeNull();
-    for (const name of ['Nepal', 'Qatar']) {
-      await page.evaluate(name => GeoWars.explorer.submitCountry(countryCards.find(card => card.name === name).id), name);
-      // Desktop shows the selection card; phones show the compact feedback bar.
-      const image = page.locator(viewport.width >= 1024 ? '#explorer-hunt-selected-flag img' : '#explorer-hunt-feedback-flag img');
+    const names = [];
+    for (let round = 0; round < 2; round++) {
+      const target = await page.evaluate(() => countryCards.find(card => card.id === GeoWars.explorer.getState().huntTargetId));
+      const name = target.name;
+      names.push(name);
+      const image = page.locator('#explorer-hunt-target-flag img');
       await expect(image).toBeVisible();
       await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
       const ratio = await image.evaluate(img => { const r = img.getBoundingClientRect(); return { painted: r.width / r.height, native: img.naturalWidth / img.naturalHeight }; });
       expect(ratio.painted).toBeCloseTo(ratio.native, 1);
       if (name === 'Nepal') await expectNativeNepal(image);
       await image.locator('..').screenshot({ path: `test-results/hunt-flag-${name}-${viewport.width}.png` });
+      await page.evaluate(id => GeoWars.explorer.submitCountry(id), target.id);
+      if (round === 0) await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().huntTargetId)).not.toBe(target.id);
     }
+    expect(names.sort()).toEqual(['Nepal', 'Qatar']);
   });
 }

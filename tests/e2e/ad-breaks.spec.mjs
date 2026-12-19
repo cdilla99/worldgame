@@ -7,7 +7,8 @@ test('between-round hook is disabled by default and honors completed-round caps 
  await page.evaluate(()=>{window.__adRequests=0;AudioEngine.setEnabled(false);EarthlingAdBreaks.installProvider({cancelPending(){},requestBreak(cb){window.__adRequests++;cb.started();setTimeout(()=>cb.finished(),500);}},true);});
  await startLauncherGame(page, 'shapes');
  for(let round=0;round<3;round++){
-  await page.clock.runFor(61000);await expect(page.locator('#results')).toBeVisible();
+  for (let second = 0; second < 61; second++) await page.clock.fastForward(1000);
+  await expect(page.locator('#results')).toBeVisible();
   expect(await page.evaluate(()=>EarthlingAdBreaks.snapshot().completedRounds)).toBe(round+1);
   if(round<2){await page.locator('#btn-again').click();expect(await page.evaluate(()=>window.__adRequests)).toBe(0);}
  }

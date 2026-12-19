@@ -1,4 +1,4 @@
-import { openExplorerSearch } from './helpers/navigation.mjs';
+import { openExplorerSearch, openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
@@ -23,7 +23,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.evaluate(() => GeoWars.activities.explore('globe'));
     await (await openExplorerSearch(page)).fill('Saint Vincent');
     await page.getByRole('option', { name: /Saint Vincent/ }).click();
-    for (const button of await page.locator('.explorer-globe-controls button').all()) await expectTappable(button);
+    for (const button of await page.locator('.explorer-globe-controls button:not(:disabled)').all()) await expectTappable(button);
     await page.locator('#country-sheet-toggle').click();
     await page.locator('#explorer-country-currency').scrollIntoViewIfNeeded();
     await expect(page.locator('#explorer-country-currency')).toBeInViewport();
@@ -43,11 +43,11 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('.worldle-guess-row')).toContainText('United Arab Emirates');
   });
 
-  test(`${viewport.width}×${viewport.height}: practice feedback keeps Next country visible`, async ({ page }) => {
+  test(`${viewport.width}×${viewport.height}: quiz feedback keeps Next country visible`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.evaluate(() => GeoWars.activities.startQuiz('showoff'));
-    await page.locator('#btn-reveal').click();
+    await startLauncherGame(page, 'shapes');
+    await page.locator('#choices .choice-btn:not(.hidden)').first().click();
     await expect(page.locator('#btn-feedback-next')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#feedback-country-name')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#feedback-facts')).not.toHaveAttribute('open');
@@ -61,6 +61,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
 test('landscape phone keeps all activity paths inside the viewport', async ({ page }) => {
   await page.setViewportSize({ width: 844, height: 390 });
   await page.goto('/');
+  await openLauncher(page);
   for (const selector of ['#btn-explore-hunt', '#btn-challenge-hunt', '#btn-explore-shapes', '#btn-challenge-shapes']) {
     const button = page.locator(selector);
     await expect(button).toBeInViewport({ ratio: 1 });

@@ -85,7 +85,8 @@ test('phone portrait and landscape keep one compact player/preferences control',
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
-test('desktop place details stay open through layout sync and close only on request or a new selection',async({page})=>{
+test('desktop place details retain expansion through layout sync and new selections, and close on request',async({page})=>{
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   await (await openExplorerSearch(page)).fill('Egypt');
   await page.getByRole('option',{name:/^Egypt/}).click();
@@ -110,5 +111,8 @@ test('desktop place details stay open through layout sync and close only on requ
   await expect(details).toHaveJSProperty('open',true);
   await (await openExplorerSearch(page)).fill('Canada');
   await page.getByRole('option',{name:/^Canada/}).click();
+  await expect(page.locator('#explorer-country-name')).toHaveText('Canada');
+  await expect(details).toHaveJSProperty('open',true);
+  await details.locator('summary').click();
   await expect(details).toHaveJSProperty('open',false);
 });

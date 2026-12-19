@@ -1,3 +1,4 @@
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test('Shape Quiz Explore enters the library and Challenge launches timed play on mobile', async ({ page }) => {
@@ -9,9 +10,9 @@ test('Shape Quiz Explore enters the library and Challenge launches timed play on
   await expect(page.locator('#atlas-shape-toolbar')).toBeVisible();
   await expect(page.locator('.atlas-shape-study')).toBeVisible();
 
-  await page.locator('#btn-activity-challenge').click();
+  await startLauncherGame(page, 'shapes');
   await expect(page.locator('#game')).toBeVisible();
-  await expect(page.locator('#btn-game-difficulty')).toBeVisible();
+  await expect(page.locator('#btn-game-difficulty')).toBeHidden();
   await expect(page.locator('#timer-container')).toBeVisible();
 });
 
@@ -21,6 +22,7 @@ async function blockExternalRequests(page) {
 
 async function openShapes(page) {
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-shapes').click();
   await expect(page.locator('#atlas-shapes-workspace')).toBeVisible();
   await expect(page.locator('#explorer-country-card')).toBeVisible();
@@ -92,11 +94,13 @@ test('Shapes keeps shared facts synchronized through the real explorer API', asy
   await expect(outline).toHaveAttribute('aria-label', 'Japan border outline');
 
   await page.locator('#btn-mode-challenge').click();
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   await expect(page.locator('#btn-mode-explore')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#atlas-globe-workspace')).toBeVisible();
   expect(await page.locator('.explorer-info-panel').evaluate(element => element.parentElement.classList.contains('explorer-layout'))).toBe(true);
   await page.locator('#btn-mode-challenge').click();
+  await openLauncher(page);
   await page.locator('#btn-explore-shapes').click();
   await expect(page.locator('#btn-mode-explore')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#explorer-country-card')).toBeVisible();
@@ -117,13 +121,14 @@ test('Shapes keeps shared facts synchronized through the real explorer API', asy
   await page.reload();
   await openShapes(page);
   await expect(page.locator('#btn-mode-explore')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#activity-section-title')).toHaveText('Shape Quiz');
+  await expect(page.locator('#activity-section-title')).toHaveText('Shapes');
   await page.screenshot({ path: '.scratch/task-01-shapes-390x844.png', fullPage: true });
 });
 
 test('Shape Quiz Explore control remains readable when disabled', async ({ page }) => {
   await blockExternalRequests(page);
   await page.goto('/');
+  await openLauncher(page);
   const shapes = page.locator('#btn-explore-shapes');
   await shapes.evaluate(element => {
     element.disabled = true;

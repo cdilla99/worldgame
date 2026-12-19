@@ -16,14 +16,14 @@ for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844
         analyticsRequest: async name => {
           if (name === 'analytics_owner_access') return {data:testOwner.authorized};
           if (!testOwner.authorized) return {error:'Verified owner access required'};
-          return {data:{days:7,page_loads:40,starts:25,completions:18,signups:4}};
+          return {data:{days:7,page_loads:40,starts:25,completions:18,signups:4,registered_players:12}};
         },
         ownerSignOut: async () => {testOwner.signedIn=false; return {success:true};},
         sendPlayerMagicLink: async () => ({success:true})
       };
     `}));
     await page.goto('/?usage=off');
-    await expect(page.locator('.atlas-header .earthling-brand')).toBeVisible();
+    await expect(page.locator('#btn-explorer-home .earthling-brand')).toBeVisible();
     const readBrand=element=>{
       const style=getComputedStyle(element), mark=getComputedStyle(element.querySelector('svg'));
       const theme=getComputedStyle(document.documentElement);
@@ -31,21 +31,22 @@ for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844
         globeColor:mark.color,globeWidth:mark.width,
         palette:['--color-page','--color-primary','--color-text','--color-surface','--color-border'].map(key=>theme.getPropertyValue(key).trim())};
     };
-    const appBrand=await page.locator('.atlas-header .earthling-brand').evaluate(readBrand);
+    const { size, globeWidth, ...appBrand } = await page.locator('#btn-explorer-home .earthling-brand').evaluate(readBrand);
     await page.goto('/owner.html');
     await expect(page.getByRole('link',{name:'EARTHLING home',exact:true})).toBeVisible();
-    expect(await page.locator('.owner-header .earthling-brand').evaluate(readBrand)).toEqual(appBrand);
+    expect(await page.locator('.owner-header .earthling-brand').evaluate(readBrand)).toMatchObject(appBrand);
     await expect(page.locator('#owner-status')).toContainText('not authorized');
     await expect(page.locator('#owner-report')).toBeHidden();
     await page.evaluate(() => { testOwner.authorized=true; dispatchEvent(new Event('geowars:auth-changed')); });
     await expect(page.locator('#owner-mfa')).toHaveCount(0);
     await expect(page.locator('#owner-report')).toBeVisible();
     await expect(page.locator('#owner-refresh')).toBeInViewport({ratio:1});
-    expect(await page.locator('#owner-refresh').evaluate(element=>{
-      const style=getComputedStyle(element);return {background:style.backgroundColor,height:element.getBoundingClientRect().height};
-    })).toMatchObject({background:'rgb(242, 140, 40)'});
-    await expect(page.locator('.card')).toHaveCount(4);
-    await expect(page.locator('.card').last()).toContainText('Verified signups');
+    await expect(page.locator('#owner-refresh')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+    expect((await page.locator('#owner-refresh').boundingBox()).height).toBeGreaterThanOrEqual(44);
+    await expect(page.locator('.card')).toHaveCount(6);
+    await expect(page.locator('.metric-signups')).toContainText('Verified signups');
+    await expect(page.locator('.metric-rate')).toContainText('72%');
+    await expect(page.locator('.metric-players')).toContainText('12');
     await expect(page.locator('#owner-sources')).toHaveCount(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.screenshot({path:'test-results/owner-'+test.info().project.name+'-'+viewport.width+'.png',fullPage:true});
@@ -103,7 +104,7 @@ test('Privacy exposes the aggregate-count explanation and a working opt-out', as
   const dialog=page.getByRole('dialog',{name:'Privacy',exact:true});
   await expect(dialog).toContainText('Only daily totals are stored');
   await dialog.getByRole('link',{name:'Turn off usage counts',exact:true}).click();
-  await expect(page.locator('body')).toHaveAttribute('data-activity','home');
+  await expect(page.locator('body')).toHaveAttribute('data-activity','hunt-explore');
   expect(await page.evaluate(()=>localStorage.getItem('earthling-usage-disabled'))).toBe('1');
   expect(totals.length).toBe(1);
 });
