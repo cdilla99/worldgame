@@ -130,6 +130,7 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
   body.mobile-sprint .game-utility .game-hud { flex: 1; display: flex; align-items: center; justify-content: flex-end; }
   body.activity-navigation.mobile-sprint .game-utility .game-utility-actions { display: flex; }
   body.mobile-sprint #btn-quit { min-width: 44px; min-height: 44px; }
+  body.activity-navigation.mobile-sprint #game :is(#btn-skip, #btn-reveal) { min-height: 44px; }
   /* The outline takes the remaining screen after the HUD and actual answer rows. */
   body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game:not(:has(.has-feedback)) {
     height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 8px);
@@ -161,7 +162,17 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
       grid-template-areas: 'utility utility' 'stage panel'; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
     }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game:not(:has(.has-feedback)):has(#choices > .choice-btn:nth-child(6):not(.hidden)) {
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    }
     body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:not(.has-feedback) { align-self: end; padding: 0; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:not(.has-feedback):has(#choices:not(.hidden)) {
+      grid-template-columns: minmax(0, 1fr) max-content; gap: 4px 8px;
+    }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > :is(#choices, #region-reveal-card, .hint-tools) { grid-column: 1 / -1; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > .quiz-scoring { grid-column: 1; align-self: center; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > .quiz-scoring[open] { grid-column: 1 / -1; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > :is(#btn-skip, #btn-reveal) { grid-column: 2; align-self: center; justify-self: end; margin: 0; }
   }
   body.activity-navigation > .atlas-primary-nav {
     display: grid !important; position: fixed; inset: auto 0 0; z-index: 80;

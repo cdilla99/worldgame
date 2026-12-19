@@ -2101,8 +2101,9 @@
           option.appendChild(context);
           renderFlagInto(flag, country);
           option.addEventListener('pointerdown', event => {
-            event.preventDefault();
-            chooseSearchResult(index);
+            // Keep mouse focus in the combobox. Touch must retain its native
+            // click, and the popup must stay in place until that click arrives.
+            if (event.pointerType !== 'touch') event.preventDefault();
           });
           option.addEventListener('click', () => chooseSearchResult(index));
           searchList.appendChild(option);
