@@ -154,7 +154,7 @@ test('timed Shape Quiz records its result through the same separate ranking path
     GeoWars.activities.startQuiz('sprint');
   });
   await expect.poll(()=>page.evaluate(()=>window.__rankCalls.some(c=>c.name==='begin_leaderboard_run'&&c.args.run_mode==='sprint'))).toBe(true);
-  await page.clock.runFor(61000);
+  for (let second = 0; second < 61; second++) await page.clock.fastForward(1000);
   await expect(page.locator('#results')).toBeVisible();
   await expect.poll(()=>page.evaluate(()=>window.__rankCalls.filter(c=>c.name==='finish_leaderboard_run').length)).toBe(1);
   expect(await page.evaluate(()=>window.__rankCalls.find(c=>c.name==='finish_leaderboard_run').args.result.duration)).toBe(60);

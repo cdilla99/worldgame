@@ -18,12 +18,19 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('[data-level="cadet"]')).toBeHidden();
     const player = page.locator('#atlas-utility-menu > summary');
     await expect(player).toHaveAccessibleName('Sign up');
+    await page.evaluate(() => document.fonts.ready);
     const box = await player.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
     expect(box.height).toBeGreaterThanOrEqual(44);
     const scrollBefore = await page.evaluate(() => scrollY);
     await player.tap();
     const panel = page.locator('#atlas-utility-panel');
+    await expect(panel).toBeVisible();
+    await expect.poll(async () => {
+      const anchor = await player.boundingBox(), popup = await panel.boundingBox();
+      const gap = popup.y - anchor.y - anchor.height;
+      return gap >= 0 && gap <= 12 && popup.y + popup.height <= viewport.height;
+    }).toBe(true);
     const menuBox = await panel.boundingBox();
     expect(menuBox.y).toBeGreaterThanOrEqual(box.y + box.height);
     expect(menuBox.y - box.y - box.height).toBeLessThanOrEqual(12);

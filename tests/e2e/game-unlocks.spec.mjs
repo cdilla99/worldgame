@@ -115,20 +115,27 @@ for (const viewport of viewports) for (const game of ['hunt', 'shapes']) {
   });
 }
 
-for (const game of ['hunt', 'shapes']) test(`${game}: signed-in levels, saved settings, guest restrictions, and exploration`, async ({ page }) => {
+for (const game of ['hunt', 'shapes']) for (const level of advanced) {
+  test(`${game}: signed-in ${level} starts at the chosen difficulty`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await sampleAccount(page);
+    await page.goto('/');
+    await expect.poll(() => page.evaluate(({ game, level }) => GeoWarsGameProgression.unlocked(game === 'hunt' ? 'hunt' : 'sprint', level), { game, level })).toBe(true);
+    await startLauncherGame(page, game, level);
+    const actual = await page.evaluate(game => game === 'hunt' ? GeoWars.activities.getHuntOptions().level : state.level, game);
+    expect(actual).toBe(level);
+    await finish(page, game);
+  });
+}
+
+for (const game of ['hunt', 'shapes']) test(`${game}: saved settings survive reload and sign-out restores guest restrictions without blocking exploration`, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await sampleAccount(page);
   await page.goto('/');
-  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
-  for (const level of advanced) {
-    await openLauncher(page);
-    await page.locator('#btn-challenge-' + game).click();
-    await page.locator('#play-difficulty').selectOption(level);
-    await page.locator('#btn-activity-start').click();
-    expect(await page.evaluate(() => GeoWars.activities.getHuntOptions().level)).toBe(level);
-    await finish(page, game);
-    await page.evaluate(() => { GeoWars.activities.home(); });
-  }
+  await expect.poll(() => page.evaluate(game => GeoWarsGameProgression.unlocked(game === 'hunt' ? 'hunt' : 'sprint', 'expert'), game)).toBe(true);
+  await startLauncherGame(page, game, 'expert');
+  await finish(page, game);
+  await page.evaluate(() => GeoWars.activities.home());
   await page.reload();
   await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await openLauncher(page);
