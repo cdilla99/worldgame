@@ -7,7 +7,9 @@ for (const language of ['en', 'fr', 'es']) for (const viewport of [
   await page.setViewportSize(viewport);
   await sampleAccount(page, { language, signedIn: false });
   await page.goto('/');
-  await page.evaluate(() => openPlayerModal());
+  await page.locator('#atlas-utility-menu > summary').click();
+  await page.locator('#btn-menu-signup').click();
+  await expect(page.locator('#player-profile-title')).toHaveText(await page.evaluate(() => EarthlingI18n.text('Create free account')));
   const emailOptions = page.locator('#player-email-options');
   const translated = text => page.evaluate(text => EarthlingI18n.text(text), text);
   await expect(emailOptions.locator('h3')).toHaveText(await translated('Continue with email'));
