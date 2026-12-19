@@ -52,38 +52,42 @@ async function complete(page, game, level) {
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
 }
 
-for (const viewport of viewports) for (const game of ['hunt', 'shapes']) test(`${game} ${viewport.width}: earns Hard and Expert separately, persists, and remains private`, async ({ page }) => {
+for (const viewport of viewports) for (const game of ['hunt', 'shapes']) for (const target of ['earthling', 'expert']) test(`${game} ${viewport.width}: earns ${target === 'earthling' ? 'Hard' : 'Expert'}, persists, and remains private`, async ({ page }) => {
   test.setTimeout(60000);
   const mode = game === 'hunt' ? 'hunt' : 'sprint', other = game === 'hunt' ? 'sprint' : 'hunt';
+  const level = target === 'earthling' ? 'explorer' : 'earthling';
+  const field = target === 'earthling' ? 'medium' : 'hard';
+  // Expert starts with its already-earned Medium prerequisite. Each milestone
+  // below still requires three real completed rounds at the level being tested.
+  const seed = target === 'expert' ? Array.from({ length: 3 }, (_, index) => ({
+    id: '99999999-1111-4111-8111-' + String(index + 1).padStart(12, '0'),
+    mode, level: 'explorer', score: 5, correct: 5, total: 6, duration: 60
+  })) : [];
   await page.setViewportSize(viewport);
-  await sampleAccount(page, { progression: 'empty' });
+  await sampleAccount(page, { progression: seed });
   await page.clock.install();
   await page.goto('/');
   await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
-  expect(await page.evaluate(mode => GeoWars.gameAccess.isLocked('earthling', mode), mode)).toBe(true);
+  await expect.poll(() => page.evaluate(({ mode, target }) => GeoWars.gameAccess.isLocked(target, mode), { mode, target })).toBe(true);
+  if (target === 'expert') await expect.poll(() => page.evaluate(mode => GeoWarsGameProgression.unlocked(mode, 'earthling'), mode)).toBe(true);
   for (let count = 1; count <= 3; count++) {
-    await start(page, game, 'explorer');
-    await complete(page, game, 'explorer');
-    await expect.poll(() => page.evaluate(mode => GeoWarsGameProgression.summary(mode).medium, mode)).toBe(count);
-    expect(await page.evaluate(mode => GeoWarsGameProgression.unlocked(mode, 'earthling'), mode)).toBe(count === 3);
+    await start(page, game, level);
+    await complete(page, game, level);
+    await expect.poll(() => page.evaluate(({ mode, field }) => GeoWarsGameProgression.summary(mode)[field], { mode, field })).toBe(count);
+    expect(await page.evaluate(({ mode, target }) => GeoWarsGameProgression.unlocked(mode, target), { mode, target })).toBe(count === 3);
   }
-  expect(await page.evaluate(mode => GeoWarsGameProgression.unlocked(mode, 'earthling'), other)).toBe(false);
+  expect(await page.evaluate(({ other, target }) => GeoWarsGameProgression.unlocked(other, target), { other, target })).toBe(false);
   await page.evaluate(() => { localStorage.removeItem('earthling-game-progression:' + GeoWarsDB.getPlayer().id); localStorage.removeItem('geowars-ranked-history:player:' + GeoWarsProfiles.active().id); });
   await page.reload();
-  await expect.poll(() => page.evaluate(mode => GeoWarsGameProgression.summary(mode).medium, mode)).toBe(3);
-  for (let count = 1; count <= 3; count++) {
-    await start(page, game, 'earthling');
-    await complete(page, game, 'earthling');
-    await expect.poll(() => page.evaluate(mode => GeoWarsGameProgression.summary(mode).hard, mode)).toBe(count);
-  }
-  expect(await page.evaluate(mode => GeoWarsGameProgression.unlocked(mode, 'expert'), mode)).toBe(true);
-  expect(await page.evaluate(mode => GeoWarsGameProgression.summary(mode).title, mode)).toBe('Cartographer');
+  await expect.poll(() => page.evaluate(({ mode, field }) => GeoWarsGameProgression.summary(mode)[field], { mode, field })).toBe(3);
+  expect(await page.evaluate(({ mode, target }) => GeoWarsGameProgression.unlocked(mode, target), { mode, target })).toBe(true);
+  if (target === 'expert') expect(await page.evaluate(mode => GeoWarsGameProgression.summary(mode).title, mode)).toBe('Cartographer');
   await page.evaluate(mode => GeoWars.activities.openSettings('difficulty', document.activeElement, mode), mode);
-  await page.screenshot({ path: `test-results/progression-earned-${game}-${viewport.width}.png` });
+  await page.screenshot({ path: `test-results/progression-earned-${game}-${target}-${viewport.width}.png` });
   expect(await page.locator('#activity-settings-dialog').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await page.locator('#btn-close-activity-settings').click();
   await page.evaluate(() => GeoWarsDB.ownerSignOut());
-  expect(await page.evaluate(mode => GeoWarsGameProgression.unlocked(mode, 'expert'), mode)).toBe(false);
+  expect(await page.evaluate(({ mode, target }) => GeoWarsGameProgression.unlocked(mode, target), { mode, target })).toBe(false);
 });
 
 for (const game of ['shapes', 'hunt']) for (const target of ['earthling', 'expert']) test(`${game}: consistent Auto answers unlock ${target}`, async ({ page }) => {
