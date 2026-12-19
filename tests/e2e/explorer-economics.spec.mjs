@@ -230,7 +230,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   // Country Hunt is entered via the Challenge panel.
   const challengeMode = page.locator('#btn-mode-challenge');
   const huntMode = page.locator('#btn-explorer-hunt');
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await expect(challengeMode).toHaveAttribute('aria-pressed', 'true');
   await startLauncherGame(page, 'hunt');
   await expect(challengeMode).toHaveAttribute('aria-pressed', 'true');

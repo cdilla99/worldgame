@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
@@ -18,7 +19,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
       await page.evaluate(() => GeoWars.activities.explore('globe'));
       const name = viewport.width === 320 ? 'Saint Vincent and the Grenadines' : 'Canada';
       if (view === 'globe') {
-        await page.locator('#explorer-country-search').fill(name);
+        await (await openExplorerSearch(page)).fill(name);
         await page.getByRole('option', { name: new RegExp(name) }).click();
       } else {
         await page.evaluate(() => GeoWars.activities.explore('shapes'));

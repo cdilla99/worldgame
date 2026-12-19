@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
@@ -20,7 +21,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport);
     await page.goto('/');
     await page.evaluate(() => GeoWars.activities.explore('globe'));
-    await page.locator('#explorer-country-search').fill('Saint Vincent');
+    await (await openExplorerSearch(page)).fill('Saint Vincent');
     await page.getByRole('option', { name: /Saint Vincent/ }).click();
     for (const button of await page.locator('.explorer-globe-controls button').all()) await expectTappable(button);
     await page.locator('#country-sheet-toggle').click();
@@ -32,7 +33,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
   test(`${viewport.width}×${viewport.height}: Daily suggestions fit without manual page scrolling`, async ({ page }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
     await page.locator('#worldle-guess-input').fill('united');
     await expect(page.locator('#worldle-suggestions')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#worldle-guess-input')).toBeInViewport({ ratio: 1 });
@@ -72,7 +73,7 @@ test('Daily guess names wrap fully on narrow phones and desktop columns', async 
   for (const width of [320, 390, 1024]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
     const name = await page.evaluate(() => {
       const target = window.GeoWarsDailyWorldle.getDailyGame(window.countryCards).target;
       return window.countryCards.filter(card => card.id !== target.id).sort((a,b) => b.name.length - a.name.length)[0].name;

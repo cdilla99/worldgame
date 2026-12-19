@@ -8,7 +8,7 @@ for(const language of ['fr','es'])for(const viewport of [{width:320,height:568},
    await expect(page.locator('#explorer-country-status')).not.toContainText(/US territory|Self-governing|Constituent country|flag is shown/);
    await expect(page.locator('#explorer-country-fact')).not.toContainText(/The Asan Beach|world’s largest|historic districts developed/);
   }
-  await page.route('**/supabase-client.js',route=>route.fulfill({contentType:'text/javascript',body:readFileSync(new URL('../fixtures/owner-preview.js',import.meta.url),'utf8')}));
+  await page.route(/\/supabase-client\.js(?:\?.*)?$/,route=>route.fulfill({contentType:'text/javascript',body:readFileSync(new URL('../fixtures/owner-preview.js',import.meta.url),'utf8')}));
   await page.goto('/owner.html');await expect(page.locator('#owner-report')).toBeVisible();
   await expect(page.locator('h1')).toHaveText(language==='fr'?'Vue d’ensemble':'Resumen');
   await expect(page.locator('#owner-status')).not.toContainText('Updated');

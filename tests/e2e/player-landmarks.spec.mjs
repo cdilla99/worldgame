@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 const photo = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=', 'base64');
@@ -126,7 +127,7 @@ for (const view of ['globe', 'shapes']) {
         await page.evaluate(() => GeoWars.activities.explore('shapes'));
         await page.locator('#atlas-shape-country').selectOption({ label: 'Egypt' });
       } else {
-        await page.locator('#explorer-country-search').fill('Egypt');
+        await (await openExplorerSearch(page)).fill('Egypt');
         await page.getByRole('option', { name: /Egypt/ }).click();
       }
       const pending = page.locator('#explorer-landmark-placeholder');
@@ -162,7 +163,7 @@ test('failed landmark photos keep an informative Wikipedia link in the phone car
   await page.setViewportSize({ width: 320, height: 568 });
   await page.goto('/');
   await page.evaluate(() => GeoWars.activities.explore('globe'));
-  await page.locator('#explorer-country-search').fill('Egypt');
+  await (await openExplorerSearch(page)).fill('Egypt');
   await page.getByRole('option', { name: /Egypt/ }).click();
   await page.locator('#country-sheet-toggle').tap();
   await expect(page.locator('#explorer-landmark-status')).toContainText('Photo unavailable');

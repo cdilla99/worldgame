@@ -30,14 +30,14 @@ test('Daily shows the actual winning guess count, keeps completed state, and res
   await page.clock.install({ time: new Date(2026, 10, 14, 12) });
   await page.goto('/');
   await expect(page.locator('#activity-daily-status')).toBeHidden();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const target = await page.evaluate(() => GeoWarsDailyWorldle.getDailyGame(countryCards).target.name);
   await page.locator('#worldle-guess-input').fill(target);
   await page.locator('#worldle-guess-input').press('Enter');
   await expect(page.locator('#worldle-round-counter')).toHaveText('Guesses 1/6');
   await page.reload();
   await expect(page.locator('#activity-daily-status')).toHaveText('Solved · 1 guess');
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-guess-input')).toBeDisabled();
   await expect(page.locator('#worldle-round-counter')).toHaveText('Guesses 1/6');
   await page.locator('#btn-explorer-home').click();
@@ -48,7 +48,7 @@ test('Daily shows the actual winning guess count, keeps completed state, and res
 
 test('Daily exhausted guesses show a completed result rather than an unplayed challenge', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const wrongNames = await page.evaluate(() => {
     const target = GeoWarsDailyWorldle.getDailyGame(countryCards).target;
     return countryCards.filter(card => card.id !== target.id).slice(0, 6).map(card => card.name);

@@ -1,4 +1,4 @@
-import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
+import { openExplorerSearch, openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
@@ -66,7 +66,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.setViewportSize(viewport);
     await page.goto('/');
     await page.locator('#btn-explore-hunt').click();
-    await page.locator('#explorer-country-search').fill('Nepal');
+    await (await openExplorerSearch(page)).fill('Nepal');
     await expectNativeNepal(page.locator('.explorer-search-option-flag img').first());
     await page.getByRole('option', { name: /Nepal/ }).click();
     await expectNativeNepal(page.locator('#explorer-country-flag img'));
@@ -82,7 +82,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expectNativeNepal(page.locator('#feedback-flag img'));
     await page.locator('#feedback-flag').screenshot({ path: `test-results/nepal-feedback-${viewport.width}.png` });
     await page.goto('/');
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
     await page.locator('#worldle-guess-input').fill('Nepal');
     await expectNativeNepal(page.locator('.worldle-autocomplete-flag img').first());
     await page.locator('#worldle-guess-submit').click();
@@ -95,7 +95,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.goto('/');
     await page.locator('#btn-explore-hunt').click();
     for (const name of ['Switzerland', 'Qatar', 'Vatican City']) {
-      await page.locator('#explorer-country-search').fill(name);
+      await (await openExplorerSearch(page)).fill(name);
       await page.getByRole('option', { name: new RegExp(name) }).click();
       const image = page.locator('#explorer-country-flag img');
       await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);
@@ -104,7 +104,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
       await page.locator('#explorer-country-flag').screenshot({ path: `test-results/details-flag-${name}-${viewport.width}.png` });
     }
     await page.goto('/');
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
     await page.locator('#worldle-guess-input').fill('Qatar');
     const image = page.locator('.worldle-autocomplete-flag img').first();
     await expect.poll(() => image.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true);

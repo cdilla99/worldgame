@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { test, expect } from '@playwright/test';
 
 test.use({ isMobile: true, hasTouch: true });
@@ -71,7 +72,7 @@ for (const viewport of [
     await page.locator('#btn-atlas-globe').click();
     await expect(searchInput).toBeHidden();
     await searchButton.click();
-    await page.locator('#explorer-country-search').fill('Canada');
+    await (await openExplorerSearch(page)).fill('Canada');
     await page.getByRole('option', { name: /^Canada/ }).click();
     await expect(page.locator('#explorer-country-name')).toHaveText('Canada');
     await expect(page.locator('#explorer-country-search')).toBeHidden();
@@ -110,7 +111,7 @@ test('Search results remain usable in a keyboard-sized viewport', async ({ page 
   await page.route(/^https:\/\//, route => route.abort());
   await page.goto('/');
   await page.locator('.mobile-search-toggle').click();
-  await page.locator('#explorer-country-search').fill('un');
+  await (await openExplorerSearch(page)).fill('un');
   await page.setViewportSize({ width: 390, height: 400 });
   const results = page.locator('#explorer-search-results');
   await expect(results).toBeVisible();

@@ -1,4 +1,4 @@
-import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
+import { openExplorerSearch, openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('Daily Puzzle preserves guesses after visiting another activity', async ({ page }) => {
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const wrong = await page.evaluate(() => {
     const target = GeoWarsDailyWorldle.getDailyGame(countryCards).target;
     return countryCards.find(card => card.id !== target.id).name;
@@ -16,22 +16,22 @@ test('Daily Puzzle preserves guesses after visiting another activity', async ({ 
   await page.locator('#worldle-guess-input').fill(wrong);
   await page.locator('#worldle-guess-submit').click();
   await expect(page.locator('.worldle-guess-row')).toHaveCount(1);
-  await page.locator('#btn-explorer-home img').click();
+  await page.locator('#btn-explorer-home').click();
   await page.locator('#btn-explore-shapes').click();
   await expect(page.locator('#atlas-shapes-workspace')).toBeVisible();
-  await page.locator('#btn-activity-home').click();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-mode-challenge').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('.worldle-guess-row')).toHaveCount(1);
   await expect(page.locator('.worldle-guess-row')).toContainText(wrong);
   await expect(page.locator('#worldle-title')).toBeFocused();
 });
 
 test('leaving a completed puzzle cancels its delayed result dialog', async ({ page }) => {
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const answer = await page.evaluate(() => GeoWarsDailyWorldle.getDailyGame(countryCards).target.name);
   await page.locator('#worldle-guess-input').fill(answer);
   await page.locator('#worldle-guess-submit').click();
-  await page.locator('#btn-explorer-home img').click();
+  await page.locator('#btn-explorer-home').click();
   await page.waitForTimeout(1600);
   await expect(page.locator('#worldle-modal')).toBeHidden();
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
@@ -40,12 +40,12 @@ test('leaving a completed puzzle cancels its delayed result dialog', async ({ pa
 test('Explore during Country Hunt requires confirmation and cancel restores focus', async ({ page }) => {
   await startLauncherGame(page, 'hunt');
   await expect(page.locator('#explorer-hunt-hud')).toBeVisible();
-  await page.locator('#btn-activity-explore').click();
+  await page.locator('#btn-mode-explore').click();
   await expect(page.locator('#hunt-switch-confirm')).toBeVisible();
   await page.locator('#btn-hunt-switch-no').click();
-  await expect(page.locator('#btn-activity-explore')).toBeFocused();
+  await expect(page.locator('#btn-mode-explore')).toBeFocused();
   expect(await page.evaluate(() => GeoWars.explorer.getState().huntActive)).toBe(true);
-  await page.locator('#btn-activity-explore').click();
+  await page.locator('#btn-mode-explore').click();
   await page.locator('#btn-hunt-switch-yes').click();
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'hunt-explore');
   expect(await page.evaluate(() => GeoWars.explorer.getState().huntActive)).toBe(false);
@@ -53,12 +53,12 @@ test('Explore during Country Hunt requires confirmation and cancel restores focu
 
 test('All activities requires confirmation before ending Country Hunt', async ({ page }) => {
   await startLauncherGame(page, 'hunt');
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await expect(page.locator('#hunt-switch-message')).toContainText('Returning to all activities');
   await page.locator('#btn-hunt-switch-no').click();
-  await expect(page.locator('#btn-activity-home')).toBeFocused();
+  await expect(page.locator('#btn-mode-challenge')).toBeFocused();
   expect(await page.evaluate(() => GeoWars.explorer.getState().huntActive)).toBe(true);
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await page.locator('#btn-hunt-switch-yes').click();
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
 });
@@ -103,7 +103,7 @@ test('difficulty and region persist without appearing on the activity home', asy
 
 test('home logo clears globe selection and returns to both activity cards', async ({ page }) => {
   await page.locator('#btn-explore-hunt').click();
-  await page.locator('#explorer-country-search').fill('Canada');
+  await (await openExplorerSearch(page)).fill('Canada');
   await page.getByRole('option', { name: /Canada/ }).click();
   await page.locator('#btn-explorer-home').click();
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');

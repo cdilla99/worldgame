@@ -9,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 for (const viewport of [{width:320,height:568},{width:390,height:844},{width:844,height:390},{width:1440,height:900}]) {
   test(`owner access without extra authentication and report layout ${viewport.width}`, async ({ page }) => {
     await page.setViewportSize(viewport);
-    await page.route('**/supabase-client.js', route => route.fulfill({contentType:'text/javascript',body:`
+    await page.route(/\/supabase-client\.js(?:\?.*)?$/, route => route.fulfill({contentType:'text/javascript',body:`
       window.testOwner = { authorized: false, signedIn: true };
       window.GeoWarsDB = {
         init: async () => {}, getPlayer: () => testOwner.signedIn ? {id:'owner'} : null,
@@ -81,7 +81,7 @@ for (const previousChoice of [null,'yes','no']) {
     await page.evaluate(()=>endGame());
     await expect(page.locator('#results')).toBeVisible();
     await page.locator('#btn-home').click();
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
     const target=await page.evaluate(()=>GeoWarsDailyWorldle.getDailyGame(countryCards).target.name);
     await page.locator('#worldle-guess-input').fill(target);
     await page.locator('#worldle-guess-input').press('Enter');

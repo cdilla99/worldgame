@@ -1,4 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { expectInViewport, openLauncher, startLauncherGame } from './helpers/navigation.mjs';
+import { sampleAccount } from './helpers/santa-account.mjs';
 
 test.use({ isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
 test.beforeEach(async ({ page }) => {
@@ -10,7 +12,7 @@ async function expectOnScreen(page, selectors) {
   // Check before any Playwright interaction can automatically scroll a target.
   expect(await page.evaluate(() => scrollY)).toBe(0);
   for (const selector of selectors) {
-    await expect(page.locator(selector)).toBeInViewport({ ratio: 1 });
+    await expectInViewport(page, page.locator(selector));
   }
   const size = await page.evaluate(() => ({
     width: innerWidth, height: innerHeight,
@@ -33,33 +35,35 @@ for (const viewport of [
     for (const view of ['hunt', 'shapes']) {
       test(`${view}: artwork, flag and country essentials fit without scrolling`, async ({ page }) => {
         await page.goto('/');
+        await openLauncher(page);
         await page.locator(`#btn-explore-${view}`).tap();
         // A long country name must wrap without hiding the final facts row.
         const name = 'Saint Vincent and the Grenadines';
         if (view === 'hunt') {
+          await page.locator('.mobile-search-toggle').tap();
           await page.locator('#explorer-country-search').fill(name);
           await page.getByRole('option', { name: new RegExp(name) }).tap();
-          await page.locator('#explorer-country-search').blur();
+          await page.locator('#explorer-country-search').press('Escape');
         } else {
           await page.locator('#atlas-shape-country').selectOption({ label: name });
         }
         await expect(page.locator('#explorer-country-name')).toHaveText(name);
         await expectOnScreen(page, [
-          '#btn-activity-home', '#btn-activity-challenge', '#country-sheet-toggle',
+          '#btn-mode-explore', '#btn-mode-challenge', '#country-sheet-toggle',
           view === 'hunt' ? '#explorer-globe-canvas' : '#atlas-shape-art',
-          '#explorer-country-flag', '#explorer-country-name',
-          ...['capital', 'population', 'area', 'languages', 'currency'].map(field => `#explorer-country-${field}`),
+          '#explorer-country-flag', '#explorer-country-name', '.country-peek-capital dd',
         ]);
         await page.screenshot({ path: `test-results/phone-${test.info().project.name}-${view}-${viewport.width}.png` });
         await page.locator('#country-sheet-toggle').tap();
         await expect(page.locator('#country-sheet-toggle')).toHaveAttribute('aria-expanded', 'true');
         await expect(page.locator('#explorer-country-fact')).toBeVisible();
+        for (const field of ['population', 'area', 'languages', 'currency']) await expect(page.locator('#explorer-country-' + field)).toBeVisible();
       });
     }
 
     test('Country Hunt keeps the target flag, globe controls and guess feedback on screen', async ({ page }) => {
       await page.goto('/');
-      await page.locator('#btn-challenge-hunt').tap();
+      await startLauncherGame(page, 'hunt');
       await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().geometryReady)).toBe(true);
       const selectors = ['#explorer-hunt-target-flag', '#explorer-hunt-target',
         '#explorer-globe-canvas', '#btn-explorer-zoom-in', '#btn-explorer-hunt-exit', '#explorer-hunt-feedback'];
@@ -73,7 +77,7 @@ for (const viewport of [
 
     test('Shape Quiz keeps answer choices and hints on screen', async ({ page }) => {
       await page.goto('/');
-      await page.locator('#btn-challenge-shapes').tap();
+      await startLauncherGame(page, 'shapes');
       await expectOnScreen(page, ['#flag-hint', '#silhouette-box', '#choices', '#btn-show-flag', '#btn-show-region', '#btn-skip']);
       await page.locator('#btn-show-flag').tap();
       await expect(page.locator('#flag-hint')).toHaveClass(/flag-revealed/);
@@ -82,10 +86,10 @@ for (const viewport of [
     });
 
     test('Hard quiz fits six choices and revealed hints', async ({ page }) => {
+      await sampleAccount(page);
       await page.goto('/');
-      await page.locator('#btn-challenge-shapes').tap();
-      await page.locator('#btn-game-difficulty').tap();
-      await page.locator('[data-level="earthling"]').tap();
+      await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
+      await startLauncherGame(page, 'shapes', 'earthling');
       await expectOnScreen(page, ['#btn-i-know', '#btn-show-options', '#flag-hint', '#btn-show-region']);
       await page.locator('#btn-show-options').tap();
       await expect(page.locator('#choices .choice-btn:not(.hidden)')).toHaveCount(6);

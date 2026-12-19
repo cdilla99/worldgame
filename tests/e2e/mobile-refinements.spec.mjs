@@ -1,10 +1,12 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { test, expect } from '@playwright/test';
+import { sampleAccount } from './helpers/santa-account.mjs';
 test.use({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
 test.beforeEach(async ({page})=>{
   await page.route(/^https:\/\//,r=>r.abort());
   await page.goto('/');
 });
-test('phones open on live Explore, with a view toggle and search; desktop keeps the launcher',async({page})=>{
+test('phones and desktop open on live Explore, with a view toggle and search',async({page})=>{
   await expect(page.locator('body')).toHaveAttribute('data-activity','hunt-explore');
   await expect(page.locator('.mobile-place-filter')).toHaveCount(0);
   await expect(page.locator('#atlas-explore-switch')).toBeVisible();
@@ -14,14 +16,14 @@ test('phones open on live Explore, with a view toggle and search; desktop keeps 
   const canvasBox=await page.locator('#explorer-globe-canvas').boundingBox();
   expect(Math.abs(canvasBox.x+canvasBox.width/2-195)).toBeLessThan(2);
   await page.getByRole('button',{name:'Search',exact:true}).click();
-  await page.locator('#explorer-country-search').fill('Malta');
+  await (await openExplorerSearch(page)).fill('Malta');
   await page.getByRole('option',{name:/Malta/}).click();
   await expect(page.locator('#explorer-country-search')).toBeHidden();
   await expect(page.locator('.country-peek-capital')).toContainText('Valletta');
   await page.screenshot({path:'test-results/refined-explore.png'});
   await page.setViewportSize({width:1280,height:800});
   await page.reload();
-  await expect(page.locator('body')).toHaveAttribute('data-activity','home');
+  await expect(page.locator('body')).toHaveAttribute('data-activity','hunt-explore');
 });
 test('Daily accepts a country alias and keeps suggestions above the full input',async({page})=>{
   await page.locator('#btn-open-worldle').click();
@@ -36,6 +38,9 @@ test('Daily accepts a country alias and keeps suggestions above the full input',
   await expect(page.locator('.worldle-guess-row')).toHaveCount(1);
 });
 test('Play exposes settings and starts selected difficulty without another setup dialog',async({page})=>{
+  await sampleAccount(page);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await page.locator('#btn-mode-challenge').click();
   await expect(page.locator('#home-difficulty-value')).toBeVisible();
   await expect(page.locator('#home-region-value')).toBeVisible();
@@ -46,29 +51,32 @@ test('Play exposes settings and starts selected difficulty without another setup
   await page.locator('#btn-challenge-shapes').click();
   await expect(page.locator('#game')).toBeVisible();
   await expect(page.locator('#activity-settings-dialog')).not.toBeVisible();
-  await expect(page.locator('body > .atlas-primary-nav')).toBeHidden();
-  await page.locator('#btn-quit').click();
+  await expect(page.locator('.atlas-primary-nav')).toBeHidden();
+  await page.locator('#btn-game-home').click();
   await expect(page.locator('#quit-confirm')).toBeVisible();
   await page.locator('#btn-quit-no').click();
   await expect(page.locator('#game')).toBeVisible();
-  await page.locator('#btn-quit').click();
+  await page.locator('#btn-game-home').click();
   await page.locator('#btn-quit-yes').click();
-  await expect(page.locator('body > .atlas-primary-nav')).toBeVisible();
+  await expect(page.locator('.atlas-primary-nav')).toBeVisible();
 });
 test('Hunt exit confirms before abandoning a timed run',async({page})=>{
   await page.locator('#btn-mode-challenge').click();
   await page.locator('#btn-challenge-hunt').click();
   await expect(page.locator('#explorer-hunt-hud')).toBeVisible();
-  await expect(page.locator('body > .atlas-primary-nav')).toBeHidden();
+  await expect(page.locator('.atlas-primary-nav')).toBeHidden();
   await page.locator('#btn-explorer-hunt-exit').click();
   await expect(page.locator('#hunt-switch-confirm')).toBeVisible();
   await page.locator('#btn-hunt-switch-no').click();
   expect(await page.evaluate(()=>GeoWars.explorer.getState().huntActive)).toBe(true);
   await page.locator('#btn-explorer-hunt-exit').click();
   await page.locator('#btn-hunt-switch-yes').click();
-  await expect(page.locator('body > .atlas-primary-nav')).toBeVisible();
+  await expect(page.locator('.atlas-primary-nav')).toBeVisible();
 });
 test('suggestions sit above input and a typed alias retains the typing reward',async({page})=>{
+  await sampleAccount(page);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await page.evaluate(()=>{document.querySelector('[data-level="earthling"]').click();GeoWars.activities.startQuiz();});
   await page.locator('#btn-i-know').click();
   await page.setViewportSize({width:390,height:440});

@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ reducedMotion: 'reduce', hasTouch: true });
@@ -8,7 +9,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await page.setViewportSize(viewport);
     await page.goto('/');
     await page.locator('#btn-explore-hunt').click();
-    await page.locator('#explorer-country-search').fill('South Pole');
+    await (await openExplorerSearch(page)).fill('South Pole');
     await page.getByRole('option', { name: /Antarctica/ }).click();
     await expect(page.locator('#explorer-country-name')).toHaveText('Antarctica');
     await expect(page.locator('#explorer-country-status')).toContainText('no national flag');
@@ -26,7 +27,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
     await globe.click({ position: { x: box.width / 2 + 12, y: box.height / 2 + 12 } });
     await expect(page.locator('#explorer-country-name')).toHaveText('Antarctica');
     await page.screenshot({ path: `test-results/antarctica-${viewport.width}.png`, fullPage: true });
-    await page.locator('#explorer-country-search').fill('Canada');
+    await (await openExplorerSearch(page)).fill('Canada');
     await page.getByRole('option', { name: /Canada/ }).click();
     await expect(page.locator('#explorer-country-flag')).toBeVisible();
     await expect(page.locator('#explorer-country-capital')).toBeVisible();
@@ -48,7 +49,7 @@ test('startup does not download music before the player asks for it', async ({ p
 test('Santa is searchable at the geographic North Pole without becoming a quiz country', async ({ page }) => {
   await page.goto('/');
   await page.locator('#btn-explore-hunt').click();
-  await page.locator('#explorer-country-search').fill('Santa');
+  await (await openExplorerSearch(page)).fill('Santa');
   await page.getByRole('option', { name: /North Pole/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('North Pole');
   await expect(page.locator('#explorer-country-kicker')).toHaveText('Geographic point selected');

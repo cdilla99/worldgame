@@ -1,4 +1,5 @@
 import {test,expect} from '@playwright/test';
+import { sampleAccount } from './helpers/santa-account.mjs';
 const flag=Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="40" height="28"><path fill="#209c49" d="M0 0h40v28H0z"/><path fill="#ffdf00" d="m20 3 16 11-16 11L4 14z"/><circle fill="#002776" cx="20" cy="14" r="7"/></svg>');
 
 async function tapBrazil(page){
@@ -13,9 +14,11 @@ for(const viewport of [{width:320,height:568},{width:390,height:844},{width:477,
     test.use({viewport,isMobile:true,hasTouch:true,reducedMotion:motion});
     test('real touch guesses show readable feedback and the target flag; desktop survives resize',async({page,browserName})=>{
       const errors=[];page.on('pageerror',e=>errors.push(e.message));
-      await page.route(/^https:\/\//,r=>r.abort());
+      await sampleAccount(page);
       await page.route('https://flagcdn.com/**',r=>r.fulfill({contentType:'image/svg+xml',body:flag}));
+      await page.addInitScript(() => localStorage.setItem('earthling-quiz-preferences', JSON.stringify({ level: 'adaptive', mode: 'sprint', continent: 'all' })));
       await page.goto('/');
+      await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
       await page.evaluate(()=>{
         GeoWarsLearning.selectAdaptiveCountry=(pool,previous)=>pool.find(c=>c.name===(countryCards.find(c=>c.id===previous)?.name==='Brazil'?'Argentina':'Brazil'))||pool[0];
         GeoWars.activities.home();

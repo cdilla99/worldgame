@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { devices, expect, test } from '@playwright/test';
 
 for (const profile of ['iPhone 13', 'Pixel 7']) {
@@ -29,7 +30,7 @@ for (const profile of ['iPhone 13', 'Pixel 7']) {
       await touch('touchEnd', []);
       await expect.poll(() => page.evaluate(() => window.GeoWars.explorer.getState().zoom)).toBeGreaterThan(zoomBefore);
 
-      await page.locator('#explorer-country-search').fill('Japan');
+      await (await openExplorerSearch(page)).fill('Japan');
       await page.getByRole('option', { name: /Japan/ }).tap();
       await expect(page.locator('#explorer-country-name')).toHaveText('Japan');
       await page.locator('#country-sheet-toggle').tap();

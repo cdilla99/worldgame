@@ -1,3 +1,4 @@
+import { openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({ hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
@@ -7,7 +8,7 @@ test('territories keep zoom available without advertising country economics', as
   await page.route(/^https:\/\//, route => route.abort());
   await page.goto('/');
   await page.evaluate(() => GeoWars.activities.explore('globe'));
-  await page.locator('#explorer-country-search').fill('Greenland');
+  await (await openExplorerSearch(page)).fill('Greenland');
   await page.getByRole('option', { name: /Greenland/ }).tap();
   await expect(page.locator('#explorer-more-details')).toHaveJSProperty('open', false);
   await expect(page.getByRole('button', { name: 'Zoom to territory', exact: true })).toBeVisible();
@@ -24,7 +25,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.evaluate(() => GeoWars.activities.explore('globe'));
     await expect.poll(() => page.evaluate(() => GeoWars.explorer.getState().geometryReady)).toBe(true);
     for (const country of ['Egypt', 'Chad', 'Switzerland']) {
-      await page.locator('#explorer-country-search').fill(country);
+      await (await openExplorerSearch(page)).fill(country);
       await page.getByRole('option', {name:new RegExp(`^${country}`)}).tap();
       await expect(page.locator('#explorer-country-name')).toHaveText(country);
       await expect(page.locator('#country-sheet-label')).toHaveText('Economy, landmarks & facts');

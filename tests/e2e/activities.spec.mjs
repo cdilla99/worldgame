@@ -136,7 +136,7 @@ test('Shape Quiz Explore and Daily Puzzle are reachable from the activity home',
 test('plain Sign in opens the player chooser with Google available inside', async ({ page }) => {
   await page.goto('/');
   await page.locator('#atlas-utility-menu > summary').click();
-  await page.locator('#btn-choose-player').click();
+  await page.locator('#btn-menu-signin').click();
   await expect(page.locator('#player-profile-modal')).toBeVisible();
   await expect(page.locator('#player-google-status')).not.toHaveText('');
 });

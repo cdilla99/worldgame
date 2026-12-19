@@ -91,12 +91,12 @@ test('Shapes keeps shared facts synchronized through the real explorer API', asy
   await expect(capital).toHaveText('Tokyo');
   await expect(outline).toHaveAttribute('aria-label', 'Japan border outline');
 
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await page.locator('#btn-explore-hunt').click();
   await expect(page.locator('#btn-mode-explore')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#atlas-globe-workspace')).toBeVisible();
   expect(await page.locator('.explorer-info-panel').evaluate(element => element.parentElement.classList.contains('explorer-layout'))).toBe(true);
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await page.locator('#btn-explore-shapes').click();
   await expect(page.locator('#btn-mode-explore')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#explorer-country-card')).toBeVisible();
