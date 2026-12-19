@@ -1,7 +1,11 @@
 {
+  "account-menu-signup": {
+    "html": [{ "file": "index.html", "ids": ["player-menu-trigger", "player-menu-title", "player-account-signup"] }],
+    "unchanged": []
+  },
   "email-signin": {
-    "html": [{ "file": "index.html", "ids": ["player-email-options", "player-signin-alternatives"] }, { "file": "privacy.html", "ids": ["email-signin-privacy"] }],
-    "scripts": ["email-signin.js"],
+    "html": [{ "file": "index.html", "ids": ["player-profile-title", "player-profile-description", "btn-close-player-modal", "player-email-options", "player-signin-alternatives"] }, { "file": "privacy.html", "ids": ["email-signin-privacy"] }],
+    "scripts": ["email-signin.js", "account-entry.js"],
     "unchanged": []
   },
   "leaderboard-regions": {

@@ -2480,14 +2480,14 @@ async function renderPlayerContext(identityOverride) {
   if (playerMenu) playerMenu.dataset.signedIn = String(Boolean(identity.claimed));
   const guestLabel = playerMenuButton?.querySelector('.player-menu-guest');
   if (guestLabel) guestLabel.hidden = Boolean(identity.claimed) || window.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches;
-  playerMenuButton?.setAttribute('aria-label', (identity.claimed ? 'Player menu for ' : 'Sign in and player preferences for ') + (identity.displayName || 'Guest'));
+  playerMenuButton?.setAttribute('aria-label', identity.claimed ? 'Player menu for ' + identity.displayName : guestLabel.textContent);
   const playerIdentity = playerMenuButton?.querySelector('.player-menu-identity');
   if (playerIdentity) {
     playerIdentity.hidden = !identity.claimed || window.matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches;
     playerMenuButton.querySelector('.player-menu-name').textContent = displayName || guestName;
     playerMenuButton.querySelector('.player-menu-status').textContent = identity.claimed ? 'Signed in' : 'On this device';
     playerMenuButton.setAttribute('data-user-title', '');
-    playerMenuButton.title = identity.displayName || 'Player';
+    playerMenuButton.title = identity.claimed ? identity.displayName : guestLabel.textContent;
   }
   const googleOptions = document.querySelector('.player-google-options');
   if (googleOptions) googleOptions.hidden = !!identity.claimed;
@@ -2527,6 +2527,7 @@ function setPlayerProfileStatus(message, isError) {
 let playerProfileOnline = false;
 
 function renderDevicePlayers() {
+  window.EarthlingAccountEntry?.render();
   const store = window.GeoWarsProfiles;
   const list = document.getElementById('device-player-list');
   if (!store || !list) return;
@@ -2561,7 +2562,7 @@ let googlePlayerRenderVersion = 0;
 function setPlayerChooserStep(creating) {
   document.getElementById('player-chooser-step').hidden = creating;
   document.getElementById('local-player-form').hidden = !creating;
-  document.getElementById('player-profile-title').textContent = creating ? 'Add a device player' : 'Your player';
+  window.EarthlingAccountEntry?.render();
   document.getElementById('local-player-status').textContent = '';
   if (creating) {
     ++googlePlayerRenderVersion;
@@ -2670,12 +2671,10 @@ document.getElementById('local-player-form')?.addEventListener('submit', async e
 
 function setPlayerProfileAvailability(isOnline) {
   playerProfileOnline = !!isOnline;
-  if ($playerProfileDescription) {
-    $playerProfileDescription.textContent = 'Choose a saved player or create one.';
-  }
+  window.EarthlingAccountEntry?.render();
   window.EarthlingEmailSignIn?.setAvailable(playerProfileOnline);
   if (!playerProfileOnline) {
-    setPlayerProfileStatus('Connect to the internet to use email sign-in. Device profiles work offline.', false);
+    setPlayerProfileStatus(window.EarthlingAccountEntry.offlineMessage(), false);
   }
 }
 
@@ -2712,6 +2711,7 @@ function closePlayerModal() {
   window.EarthlingGoogleSignIn?.cancel();
   document.getElementById('btn-player-google').disabled = false;
   $playerProfileModal.classList.add('hidden');
+  document.getElementById('player-google-button').replaceChildren();
   setPlayerModalInteractive(false);
   if (lastPlayerModalTrigger && typeof lastPlayerModalTrigger.focus === 'function') lastPlayerModalTrigger.focus();
 }
@@ -2719,6 +2719,8 @@ function closePlayerModal() {
 async function openPlayerModal(event) {
   if (!$playerProfileModal) return;
 
+  $playerProfileModal.dataset.accountIntent = event?.currentTarget?.dataset?.accountIntent
+    || (event?.currentTarget?.id === 'btn-header-google' ? 'sign-in' : 'sign-up');
   const signInRequested = event?.currentTarget?.id === 'btn-header-google' || event?.currentTarget?.dataset?.intent === 'sign-in';
   lastPlayerModalTrigger = event?.currentTarget || document.activeElement;
   const playerPopover = document.getElementById('atlas-utility-menu');
@@ -2762,6 +2764,10 @@ async function openPlayerModal(event) {
   const googleOptions = document.querySelector('.player-google-options');
   if (googleOptions) googleOptions.hidden = !!identity.claimed;
   renderDevicePlayers();
+  window.EarthlingAccountEntry?.render(Boolean(identity.claimed));
+  if (!identity.claimed && !$playerProfileModal.classList.contains('hidden')
+    && !document.getElementById('player-chooser-step').hidden
+    && !document.getElementById('player-google-button').childElementCount) void startGooglePlayerSignIn();
   if (signInRequested && !identity.claimed && !document.getElementById('player-chooser-step').hidden && !$playerProfileModal.classList.contains('hidden')) document.getElementById('player-cloud-options').open = true;
   void window.GeoWarsLeaderboard?.refreshPlayerNickname?.();
 }
@@ -2787,6 +2793,9 @@ if ($dismissSaveButton) {
   });
 }
 
+['btn-menu-signup', 'btn-menu-signin'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', event => { void openPlayerModal(event); });
+});
 if ($choosePlayerButton) $choosePlayerButton.addEventListener('click', async event => {
   if ($choosePlayerButton.dataset.intent !== 'log-out') return openPlayerModal(event);
   $choosePlayerButton.disabled = true;

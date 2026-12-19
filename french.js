@@ -2,6 +2,13 @@
 (function (root) {
   'use strict';
   const entries = `
+Close account dialog|Fermer la fenêtre du compte
+Create a free account or sign in with email or Google.|Créez un compte gratuit ou connectez-vous par e-mail ou avec Google.
+Connect to the internet to sign in.|Connectez-vous à Internet pour accéder à votre compte.
+Create free account|Créer un compte gratuit
+Sign up|S’inscrire
+Your account|Votre compte
+Save progress and join leaderboards.|Sauvegardez votre progression et rejoignez les classements.
 Show continent|Afficher le continent
 Hints used|Indices utilisés
 Unknown hint.|Indice inconnu.

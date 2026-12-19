@@ -228,6 +228,7 @@ test('classic engines retain their order and the activity controller loads last'
     'analytics.js',
     'google-signin.js',
     'email-signin.js',
+    'account-entry.js',
     'audio-engine.js',
     'haptics.js',
     'particles.js',
