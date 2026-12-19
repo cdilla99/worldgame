@@ -5,8 +5,9 @@ const path = require('node:path');
 
 async function main() {
   const root = path.resolve(__dirname, '../..');
-  const project = path.join(root, '.android-local/project');
-  const data = JSON.parse(await fs.readFile(path.join(__dirname, 'twa-preview.json'), 'utf8'));
+  const production = process.argv.includes('--production');
+  const project = path.join(root, production ? '.android-local/production-project' : '.android-local/project');
+  const data = JSON.parse(await fs.readFile(path.join(__dirname, production ? 'twa-production.json' : 'twa-preview.json'), 'utf8'));
   const manifest = new TwaManifest(data);
   const error = manifest.validate();
   if (error) throw new Error(error);
