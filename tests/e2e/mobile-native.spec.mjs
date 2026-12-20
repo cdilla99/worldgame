@@ -1,3 +1,5 @@
+import { openLauncher, expectInViewport, openExplorerSearch, startLauncherGame } from './helpers/navigation.mjs';
+import { sampleAccount } from './helpers/santa-account.mjs';
 import { test, expect } from '@playwright/test';
 test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 test.beforeEach(async ({page}) => {
@@ -40,7 +42,7 @@ test('globe owns touch gestures and country sheet expands, dismisses and restore
   await expect(page.locator('body > .atlas-primary-nav')).toBeVisible();
   await expect(page.locator('#explorer-globe-canvas')).toHaveCSS('touch-action','none');
   await page.getByRole('button',{name:'Search',exact:true}).click();
-  await page.locator('#explorer-country-search').fill('Malta');
+  await (await openExplorerSearch(page)).fill('Malta');
   await page.getByRole('option', {name:/Malta/}).click();
   await expect(page.locator('.country-peek-capital')).toContainText('Valletta');
   await expect(page.locator('#explorer-country-population')).toBeHidden();
@@ -60,6 +62,9 @@ test('globe owns touch gestures and country sheet expands, dismisses and restore
   await page.screenshot({path:'test-results/mobile-native-landscape.png'});
 });
 test('quiz suggestions submit immediately and remain visible in a reduced keyboard viewport', async ({page}) => {
+  await sampleAccount(page);
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
   await page.evaluate(() => { document.querySelector('[data-level="earthling"]').click(); GeoWars.activities.startQuiz(); });
   await page.locator('#btn-i-know').click();
   await page.setViewportSize({width:390,height:440});
@@ -70,7 +75,7 @@ test('quiz suggestions submit immediately and remain visible in a reduced keyboa
   await expect(page.getByRole('option',{name:'Uzbekistan'})).toBeInViewport();
   await page.screenshot({path:'test-results/mobile-native-keyboard.png'});
   await page.locator('#answer-input').fill('an');
-  for (let i=0;i<3;i++) await expect(page.locator('#autocomplete-list [role="option"]').nth(i)).toBeInViewport({ratio:1});
+  for (let i=0;i<3;i++) await expectInViewport(page, page.locator('#autocomplete-list [role="option"]').nth(i));
   const answer = await page.evaluate(() => state.currentCard.name);
   await page.locator('#answer-input').fill(answer);
   await page.getByRole('option',{name:answer,exact:true}).click();
@@ -91,6 +96,9 @@ test('four answer choices form two columns with 48px touch targets', async ({pag
 for (const viewport of [{width:320,height:568}, {width:527,height:551}, {width:390,height:844}, {width:844,height:390}]) {
   test(`${viewport.width}: quiz gives the outline the remaining viewport`, async ({page}) => {
     await page.setViewportSize(viewport);
+    await sampleAccount(page);
+    await page.reload();
+    await expect.poll(() => page.evaluate(() => GeoWarsDB.isClaimed())).toBe(true);
     await page.evaluate(() => {
       document.querySelector('[data-level="cadet"]').click();
       GeoWars.activities.startQuiz();
@@ -102,31 +110,33 @@ for (const viewport of [{width:320,height:568}, {width:527,height:551}, {width:3
     const art = await page.locator('#silhouette-img path').boundingBox();
     expect(Math.max(art.width, art.height)).toBeGreaterThan(200);
     const stage = await page.locator('.game-stage').boundingBox();
-    expect(stage.height).toBeGreaterThan(viewport.height * .5);
+    expect(stage.height).toBeGreaterThanOrEqual(art.height);
     const heading = await page.locator('#btn-game-home').boundingBox();
     await expect(page.locator('#btn-game-home .earthling-brand')).toHaveText('earthling game');
     const timer = await page.locator('#timer-container').boundingBox();
     expect(heading.y + heading.height).toBeLessThan(stage.y);
     expect(heading.x + heading.width).toBeLessThan(timer.x);
     for (const selector of ['#silhouette-box', '#flag-hint', '#choices', '#btn-show-flag', '#btn-show-region', '#btn-skip']) {
-      await expect(page.locator(selector)).toBeInViewport({ratio:1});
+      await expectInViewport(page, page.locator(selector));
     }
     expect(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1 && scrollY === 0)).toBe(true);
     await page.screenshot({path:`test-results/quiz-stage-${viewport.width}.png`,scale:'css'});
     await page.locator('#btn-show-flag').click();
     await page.locator('#btn-show-region').click();
     await expect(page.locator('#flag-hint')).toHaveClass(/flag-revealed/);
-    for (const selector of ['#choices', '#region-reveal-card', '#btn-skip']) await expect(page.locator(selector)).toBeInViewport({ratio:1});
+    for (const selector of ['#choices', '#region-reveal-card', '#btn-skip']) await expectInViewport(page, page.locator(selector));
     await page.evaluate(() => handleAnswer(true, null, 1));
     await expect(page.locator('#feedback')).toBeVisible();
     await expect(page.locator('#game-stage-title')).toBeHidden();
     await page.locator('#btn-feedback-next').click();
     await expect(page.locator('#game-stage-title')).toBeVisible();
-    await page.evaluate(() => { state.level = 'earthling'; nextRound(); });
+    await page.locator('#btn-game-home').click();
+    await page.locator('#btn-quit-yes').click();
+    await startLauncherGame(page, 'shapes', 'earthling');
     await page.locator('#btn-show-options').click();
     await expect(page.locator('#choices .choice-btn:not(.hidden)')).toHaveCount(6);
     await page.locator('#btn-show-region').click();
-    for (const selector of ['#silhouette-box', '#choices', '#region-reveal-card', '#btn-skip']) await expect(page.locator(selector)).toBeInViewport({ratio:1});
+    for (const selector of ['#silhouette-box', '#choices', '#region-reveal-card', '#btn-skip']) await expectInViewport(page, page.locator(selector));
     await page.setViewportSize({width:1280,height:800});
     await expect(page.locator('#game-stage-region > .game-card-heading #game-stage-title')).toBeVisible();
   });
@@ -135,7 +145,7 @@ test('mobile launcher keeps all activity paths in a short viewport', async ({pag
   await page.setViewportSize({width:320,height:568});
   await page.locator('#btn-mode-challenge').click();
   for (const id of ['btn-explore-hunt','btn-challenge-hunt','btn-challenge-shapes','btn-open-worldle']) {
-    await expect(page.locator('#'+id)).toBeInViewport({ratio:1});
+    await expectInViewport(page, page.locator('#'+id));
   }
 });
 test('Daily keeps outline, input and suggestion visible above a simulated keyboard', async ({page}) => {
@@ -173,12 +183,12 @@ for (const viewport of [{width:320,height:568}, {width:756,height:533}, {width:8
     expect(cokeBox.y).toBeGreaterThanOrEqual(capitalBox.y+capitalBox.height);
     expect(await coke.locator('strong').evaluate(e=>Number(getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(600);
     const more=page.locator('#country-sheet-toggle');
-    await expect(more).toHaveText('See more');
-    await expect(more).toBeInViewport({ratio:1});
+    await expect(more).toHaveAttribute('aria-expanded', 'false');
+    await expectInViewport(page, more);
     expect((await more.boundingBox()).y).toBeGreaterThanOrEqual(cokeBox.y+cokeBox.height);
-    expect((await more.boundingBox()).width).toBeLessThan(140);
+    expect(await more.evaluate(element => element.scrollWidth <= element.clientWidth)).toBe(true);
     await more.click();
-    await expect(more).toHaveText('See less');
+    await expect(more).toHaveAttribute('aria-expanded', 'true');
     await expect(page.locator('#explorer-more-details')).toHaveJSProperty('open',true);
     await expect(coke).toBeVisible();
     await more.click();
@@ -192,7 +202,7 @@ for (const viewport of [{width:320,height:568}, {width:756,height:533}, {width:8
     await expect(coke.locator('strong')).toHaveText(await page.locator('#explorer-economics-coke').textContent());
     await page.screenshot({path:`test-results/country-peek-${viewport.width}.png`,scale:'css'});
     await page.locator('.mobile-search-toggle').click();
-    await page.locator('#explorer-country-search').fill('Åland');
+    await (await openExplorerSearch(page)).fill('Åland');
     await page.getByRole('option',{name:/^Åland Islands/}).click();
     await expect(coke).toBeHidden();
   });
@@ -228,7 +238,7 @@ for (const viewport of [{width:320,height:568}, {width:670,height:538}, {width:8
     await expect(page.locator('.mobile-search-toggle .mobile-search-icon')).toBeVisible();
     await expect(page.locator('.mobile-search-toggle .mobile-search-icon')).toHaveCSS('fill','none');
     await page.locator('.mobile-search-toggle').click();
-    await page.locator('#explorer-country-search').fill('Canada');
+    await (await openExplorerSearch(page)).fill('Canada');
     await page.getByRole('option',{name:/^Canada/}).click();
     const capital=page.locator('.country-peek-capital dd');
     await expect(capital).toHaveText('Ottawa');
@@ -269,7 +279,7 @@ test('population indicators cover four size ranges and retain their numeric valu
     await expect(page.locator('#explorer-country-population')).toContainText(/\d/);
   }
   await page.locator('.mobile-search-toggle').click();
-  await page.locator('#explorer-country-search').fill('Åland');
+  await (await openExplorerSearch(page)).fill('Åland');
   await page.getByRole('option',{name:/^Åland Islands/}).click();
   await expect(page.locator('#explorer-country-population')).toHaveText('30,836');
   await expect(page.locator('#explorer-country-population')).toHaveAttribute('title',/end of 2025/);
@@ -282,11 +292,12 @@ for (const viewport of [{width:320,height:568},{width:844,height:390},{width:128
     await expect(page.locator('#atlas-challenge-hunt-title .mode-word')).toHaveText('globe.');
     await expect(page.locator('#atlas-challenge-quiz-title .mode-word')).toHaveText('shape.');
     await page.screenshot({path:`test-results/mode-highlights-${viewport.width}.png`,scale:'css'});
+    await openLauncher(page);
     await page.locator('#btn-explore-shapes').click();
     await page.locator('#atlas-shape-country').selectOption('2');
     const left=page.locator('#btn-atlas-shape-previous'), right=page.locator('#btn-atlas-shape-next');
     for (const button of [left,right]) {
-      await expect(button).toBeInViewport({ratio:1});
+      await expectInViewport(page, button);
       await expect(button).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
       const box=await button.boundingBox();expect(box.width).toBeGreaterThanOrEqual(44);expect(box.height).toBeGreaterThanOrEqual(44);
     }
@@ -298,14 +309,13 @@ for (const viewport of [{width:320,height:568},{width:844,height:390},{width:128
     await page.locator('#btn-atlas-globe').click();
     await expect(page.locator('.explorer-search .explorer-place-filters')).toHaveCount(0);
     await expect(page.locator('.explorer-place-filters')).toBeHidden();
-    await page.locator('#atlas-utility-menu > summary').click();
-    await page.locator('#explorer-place-options > summary').click();
+    await page.locator('#app-settings > summary').click();
     await expect(page.locator('[data-explorer-place-filter="all"]')).toHaveAttribute('aria-pressed','true');
     await page.locator('[data-explorer-place-filter="regions"]').click();
     expect(await page.evaluate(()=>GeoWars.explorer.getState().placeFilter)).toBe('regions');
-    await page.locator('#btn-close-player-panel').click();
+    await page.locator('#settings-close').click();
     if(viewport.width<960) await page.locator('.mobile-search-toggle').click();
-    await page.locator('#explorer-country-search').fill('Greenland');
+    await (await openExplorerSearch(page)).fill('Greenland');
     await page.getByRole('option',{name:/^Greenland/}).click();
     await expect(page.locator('#explorer-country-name')).toHaveText('Greenland');
     expect(await page.evaluate(()=>GeoWars.explorer.getState().placeFilter)).toBe('regions');

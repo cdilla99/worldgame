@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import { openLauncher } from './helpers/navigation.mjs';
+import { openExplorerSearch, openLauncher } from './helpers/navigation.mjs';
 test.use({viewport:{width:1280,height:800},hasTouch:true});
 test.beforeEach(async({page})=>{await page.route(/^https:\/\//,r=>r.abort());await page.goto('/');await openLauncher(page);});
 test('desktop header uses plain navigation and one accessible signed-out account menu',async({page})=>{
@@ -25,7 +25,7 @@ test('desktop header uses plain navigation and one accessible signed-out account
   await page.screenshot({path:'test-results/header-plain-desktop.png'});
   await account.click();
   await expect(page.locator('#atlas-utility-panel')).toBeVisible();
-  await page.locator('#btn-choose-player').click();
+  await page.locator('#btn-menu-signup').click();
   await expect(page.locator('#player-profile-modal')).toBeVisible();
   await expect(page.locator('#player-profile-title')).toBeFocused();
 });
@@ -85,9 +85,10 @@ test('phone portrait and landscape keep one compact player/preferences control',
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   }
 });
-test('desktop place details stay open through layout sync and close only on request or a new selection',async({page})=>{
+test('desktop place details retain expansion through layout sync and new selections, and close on request',async({page})=>{
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
-  await page.locator('#explorer-country-search').fill('Egypt');
+  await (await openExplorerSearch(page)).fill('Egypt');
   await page.getByRole('option',{name:/^Egypt/}).click();
   const details=page.locator('#explorer-more-details');
   await details.locator('summary').click();
@@ -108,7 +109,10 @@ test('desktop place details stay open through layout sync and close only on requ
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   });
   await expect(details).toHaveJSProperty('open',true);
-  await page.locator('#explorer-country-search').fill('Canada');
+  await (await openExplorerSearch(page)).fill('Canada');
   await page.getByRole('option',{name:/^Canada/}).click();
+  await expect(page.locator('#explorer-country-name')).toHaveText('Canada');
+  await expect(details).toHaveJSProperty('open',true);
+  await details.locator('summary').click();
   await expect(details).toHaveJSProperty('open',false);
 });

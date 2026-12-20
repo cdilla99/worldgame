@@ -13,6 +13,7 @@ async function fixture(page, { claimed=true, unavailable=false, empty=false, own
       from:()=>({select(){return this;},eq(){return this;},single:async()=>({data:{display_name:'AccountRealName',games_played:0,total_score:0,total_correct:0,best_streak:0}})}),
       rpc:async(name,args)=>{
         window.__rankCalls.push({name,args});
+        if (name === 'get_game_progression') return { data: { runs: window.__rankedProgressionRuns || [] } };
         if(name==='sync_player_progress')return {data:{learning:args.incoming_learning,daily:args.incoming_daily}};
         if(unavailable)return {error:{message:'Function unavailable'}};
         if(name==='ensure_leaderboard_profile'){
@@ -153,7 +154,7 @@ test('timed Shape Quiz records its result through the same separate ranking path
     GeoWars.activities.startQuiz('sprint');
   });
   await expect.poll(()=>page.evaluate(()=>window.__rankCalls.some(c=>c.name==='begin_leaderboard_run'&&c.args.run_mode==='sprint'))).toBe(true);
-  await page.clock.runFor(61000);
+  for (let second = 0; second < 61; second++) await page.clock.fastForward(1000);
   await expect(page.locator('#results')).toBeVisible();
   await expect.poll(()=>page.evaluate(()=>window.__rankCalls.filter(c=>c.name==='finish_leaderboard_run').length)).toBe(1);
   expect(await page.evaluate(()=>window.__rankCalls.find(c=>c.name==='finish_leaderboard_run').args.result.duration)).toBe(60);
@@ -250,7 +251,17 @@ for (const scenario of ['ready', 'opted-out', 'connection-failed']) {
 for (const viewport of [{width:320,height:568},{width:844,height:390}]) {
   test(`${viewport.width}: separate games accept harder ranked difficulties`, async ({page}) => {
     await page.setViewportSize(viewport);
+    await page.addInitScript(() => {
+      window.__rankedProgressionRuns = [];
+      for (const level of ['explorer', 'earthling']) for (let index = 0; index < 3; index++) {
+        window.__rankedProgressionRuns.push({
+          id: '33333333-1111-4111-8111-' + String(window.__rankedProgressionRuns.length + 1).padStart(12, '0'),
+          mode: 'sprint', level, score: 30, correct: 5, total: 6, duration: 60
+        });
+      }
+    });
     await fixture(page, {empty:true});
+    await expect.poll(() => page.evaluate(() => GeoWarsGameProgression.unlocked('sprint', 'expert'))).toBe(true);
     await page.evaluate(()=>{window.__publicProfile={nickname:'AtlasFox'};});
     await page.evaluate(()=>GeoWarsLeaderboard.open());
     await expect.poll(()=>page.evaluate(()=>__rankCalls.filter(c=>c.name==='get_leaderboard').at(-1)?.args.board_level)).toBe('*');

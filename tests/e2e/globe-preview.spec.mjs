@@ -94,12 +94,12 @@ test('a blocked flag keeps the country name and compact country-code fallback', 
   await expect(preview.locator('.atlas-hunt-answer')).toContainText('South Africa');
   await expect(preview.locator('.asset-fallback__code')).toHaveText('ZA');
 });
-test('preview controls explicitly start reduced-motion previews and pause both cycles', async ({page})=>{
+test('motion preference starts and freezes both preview cycles', async ({page})=>{
   const preview=await openGlobe(page,{reducedMotion:'reduce'});
-  await page.getByRole('button',{name:'Play previews',exact:true}).click();
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await page.clock.runFor(8200);
   await expect(preview).not.toHaveAttribute('data-preview-country','18');
-  await page.getByRole('button',{name:'Pause previews',exact:true}).click();
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   const country=await preview.getAttribute('data-preview-country');
   const shape=await page.locator('#quiz-preview-art .atlas-quiz-shape.is-visible path').getAttribute('d');
   await page.clock.runFor(20000);

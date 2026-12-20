@@ -1,6 +1,10 @@
+import { sampleAccount } from './helpers/santa-account.mjs';
 import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
+test.beforeEach(async ({ page }) => {
+  await sampleAccount(page);
+});
 test.use({ hasTouch: true, reducedMotion: 'reduce' });
 
 test.beforeEach(async ({ page }) => {

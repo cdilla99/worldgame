@@ -1,3 +1,4 @@
+import { openExplorerSearch, openLauncher } from './helpers/navigation.mjs';
 import { devices, expect, test } from '@playwright/test';
 
 for (const profile of ['iPhone 13', 'Pixel 7']) {
@@ -7,6 +8,7 @@ for (const profile of ['iPhone 13', 'Pixel 7']) {
     try {
       await page.route(/^https:\/\//, route => route.abort());
       await page.goto('/');
+      await openLauncher(page);
       await page.locator('#btn-explore-hunt').tap();
       await expect.poll(() => page.evaluate(() => window.GeoWars.explorer.getState().geometryReady)).toBe(true);
       const canvas = page.locator('#explorer-globe-canvas');
@@ -29,13 +31,13 @@ for (const profile of ['iPhone 13', 'Pixel 7']) {
       await touch('touchEnd', []);
       await expect.poll(() => page.evaluate(() => window.GeoWars.explorer.getState().zoom)).toBeGreaterThan(zoomBefore);
 
-      await page.locator('#explorer-country-search').fill('Japan');
+      await (await openExplorerSearch(page)).fill('Japan');
       await page.getByRole('option', { name: /Japan/ }).tap();
       await expect(page.locator('#explorer-country-name')).toHaveText('Japan');
       await page.locator('#country-sheet-toggle').tap();
       await expect(page.locator('#country-sheet-toggle')).toHaveAttribute('aria-expanded', 'true');
-      await page.locator('#btn-activity-home').tap();
-      await page.locator('#btn-activity-daily').tap();
+      await page.locator('#btn-explorer-home').tap();
+      await page.locator('#btn-open-worldle').tap();
       const input = page.locator('#worldle-guess-input');
       await input.fill('can');
       await expect(page.locator('#worldle-suggestions')).toBeVisible();

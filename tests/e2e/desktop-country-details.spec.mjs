@@ -18,7 +18,7 @@ for(const viewport of [{width:1280,height:800},{width:1570,height:950}])for(cons
     expect(cap.y).toBeLessThan(name.y+name.height);
     await expect(page.locator('#explorer-country-capital')).toBeHidden();
     await expect(page.locator('#explorer-country-population')).toBeVisible();
-    await expect(page.locator('#explorer-country-currency')).toHaveText('€ Euro');
+    await expect(page.locator('#explorer-country-currency')).toHaveText('Euro');
     await expect(page.locator('#explorer-country-currency')).toHaveAttribute('aria-label','Euro');
     const summary=page.locator('#explorer-more-details > summary');
     await expect(summary).toHaveText('See more');
@@ -43,9 +43,19 @@ for(const viewport of [{width:1280,height:800},{width:1570,height:950}])for(cons
 test('currency symbols preserve names, compound labels and unavailable states',async({page})=>{
   await page.setViewportSize({width:390,height:844});
   await page.evaluate(()=>GeoWars.activities.explore('globe'));
-  for(const [name,label]of [['Spain','€ Euro'],['United States','$ US dollar'],['Canada','$ Canadian dollar'],['Japan','¥ Japanese yen'],['India','₹ Indian rupee'],['United Kingdom','£ Pound sterling'],['Brazil','R$ Brazilian real']]){
-    await page.evaluate(name=>GeoWars.explorer.selectCountry(countryCards.find(c=>c.name===name).id),name);
-    await expect(page.locator('#explorer-country-currency')).toHaveText(label);
+  for (const [name, label, icon] of [
+    ['Spain', 'Euro', 'euro'], ['United States', 'US dollar', 'dollar'],
+    ['Canada', 'Canadian dollar', 'dollar'], ['Japan', 'Japanese yen', 'yen'],
+    ['India', 'Indian rupee', 'rupee'], ['United Kingdom', 'Pound sterling', 'pound'],
+    ['Brazil', 'Brazilian real', 'real']
+  ]) {
+    await page.evaluate(name => GeoWars.explorer.selectCountry(countryCards.find(country => country.name === name).id), name);
+    const value = page.locator('#explorer-country-currency');
+    await expect(value).toHaveText(label);
+    await expect(value).toHaveAttribute('aria-label', label);
+    await expect(value.locator('.currency-symbol-icon')).toHaveCount(1);
+    await expect(value.locator('.currency-symbol-icon')).toHaveAttribute('aria-hidden', 'true');
+    await expect(value.locator('use')).toHaveAttribute('href', new RegExp('#currency-' + icon + '$'));
   }
   await page.evaluate(()=>GeoWars.explorer.selectCountry(1033));
   await expect(page.locator('#explorer-country-currency')).toHaveText('Pound sterling and Manx pound');

@@ -2,6 +2,7 @@ name: Browser smoke
 
 on:
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -13,8 +14,29 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  chromium:
+  browser:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: chromium
+            project: chromium
+            engine: chromium
+            shard: 1/1
+          - name: webkit-mobile-native
+            project: webkit-mobile-native
+            engine: webkit
+            shard: 1/1
+          - name: webkit-phone-1
+            project: webkit-phone
+            engine: webkit
+            shard: 1/2
+          - name: webkit-phone-2
+            project: webkit-phone
+            engine: webkit
+            shard: 2/2
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
@@ -22,13 +44,14 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
-      - run: npm run test:e2e
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: npm run build
+      - run: npx playwright test --project=${{ matrix.project }} --shard=${{ matrix.shard }} --workers=2
       - name: Upload browser report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.name }}
           path: |
             playwright-report/
             test-results/

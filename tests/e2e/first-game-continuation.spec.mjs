@@ -21,6 +21,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.screenshot({ path: `test-results/hunt-continuation-${viewport.width}.png`, fullPage: true });
     await page.locator('#btn-explorer-hunt-free').click();
     await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
+    await openLauncher(page);
     await page.locator('#btn-explore-hunt').click();
     await expect(page.locator('.explorer-stage')).toBeVisible();
   });
@@ -30,25 +31,25 @@ test('Daily shows the actual winning guess count, keeps completed state, and res
   await page.clock.install({ time: new Date(2026, 10, 14, 12) });
   await page.goto('/');
   await expect(page.locator('#activity-daily-status')).toBeHidden();
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const target = await page.evaluate(() => GeoWarsDailyWorldle.getDailyGame(countryCards).target.name);
   await page.locator('#worldle-guess-input').fill(target);
   await page.locator('#worldle-guess-input').press('Enter');
   await expect(page.locator('#worldle-round-counter')).toHaveText('Guesses 1/6');
   await page.reload();
   await expect(page.locator('#activity-daily-status')).toHaveText('Solved · 1 guess');
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   await expect(page.locator('#worldle-guess-input')).toBeDisabled();
   await expect(page.locator('#worldle-round-counter')).toHaveText('Guesses 1/6');
   await page.locator('#btn-explorer-home').click();
   await page.clock.fastForward(12 * 60 * 60 * 1000 + 1000);
   await expect(page.locator('#activity-daily-status')).toBeHidden();
-  await expect(page.locator('#btn-activity-daily')).toHaveAccessibleName('Daily challenge');
+  await expect(page.locator('#btn-open-worldle')).toHaveAccessibleName("Daily Quiz, today's country");
 });
 
 test('Daily exhausted guesses show a completed result rather than an unplayed challenge', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#btn-activity-daily').click();
+  await page.locator('#btn-open-worldle').click();
   const wrongNames = await page.evaluate(() => {
     const target = GeoWarsDailyWorldle.getDailyGame(countryCards).target;
     return countryCards.filter(card => card.id !== target.id).slice(0, 6).map(card => card.name);

@@ -7,8 +7,9 @@ async function openDetails(page){
   await page.evaluate(()=>GeoWars.activities.explore('globe'));
   await page.evaluate(()=>GeoWars.explorer.selectCountry(countryCards.find(c=>c.name==='Egypt').id));
   await page.locator('#country-sheet-toggle:visible, #explorer-more-details > summary:visible').click();
-  // The placeholder may disappear as soon as the fixture image loads.
-  await page.evaluate(()=>document.getElementById('explorer-landmark-placeholder').scrollIntoView({block:'center'}));
+  // The stable facts list follows the reserved image area even if the placeholder
+  // disappears while the local fixture image is loading.
+  await page.locator('#explorer-more-details .explorer-more-facts').scrollIntoViewIfNeeded();
 }
 test.beforeEach(async({page})=>{await page.route(/^https:\/\//,r=>r.abort());});
 for(const viewport of [{width:390,height:844},{width:844,height:390},{width:1280,height:800}]){

@@ -1,3 +1,4 @@
+import { openLauncher, openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 test.use({hasTouch:true});
@@ -16,9 +17,10 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
     await page.setViewportSize(viewport);
     await page.goto('/');
     await page.evaluate(()=>GeoWars.activities.home());
+    await openLauncher(page);
     await page.locator('#btn-explore-hunt').click();
     if(!await page.locator('#explorer-country-search').isVisible()) await page.locator('.mobile-search-toggle').click();
-    await page.locator('#explorer-country-search').fill('Peru');
+    await (await openExplorerSearch(page)).fill('Peru');
     await expectPeruFlag(page.locator('.explorer-search-option-flag img').first());
     await page.getByRole('option',{name:/^Peru/}).click();
     await expectPeruFlag(page.locator('#explorer-country-flag img'));

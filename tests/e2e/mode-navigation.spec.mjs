@@ -10,26 +10,28 @@ test('activity navigation fits narrow through wide screens with reachable contro
   for (const width of [320, 390, 600, 768, 900, 1024, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 });
     await page.goto('/');
-    for (const selector of ['#btn-explore-hunt', '#btn-challenge-hunt', '#btn-explore-shapes', '#btn-challenge-shapes', '#btn-header-google']) {
+    await openLauncher(page);
+    for (const selector of ['#btn-challenge-hunt', '#btn-challenge-shapes', '#atlas-utility-menu > summary']) {
       const button = page.locator(selector);
       await expect(button).toBeVisible();
       const box = await button.boundingBox();
       expect(box.width).toBeGreaterThanOrEqual(44);
       expect(box.height).toBeGreaterThanOrEqual(44);
     }
-    await expect(page.locator('.atlas-primary-nav')).toBeHidden();
+    await expect(page.locator('.atlas-primary-nav')).toBeVisible();
+    await expect(page.locator('#btn-header-google')).toBeHidden();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   }
 });
 
-test('Player contains preferences while challenge controls live in the difficulty dialog', async ({ page }) => {
+test('Settings contains preferences while challenge controls live in the difficulty dialog', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#atlas-utility-menu > summary').click();
+  await page.locator('#app-settings > summary').click();
   await expect(page.locator('#btn-choose-player')).toBeHidden();
   await expect(page.getByRole('switch', { name: 'Sound effects', exact: true })).toBeVisible();
   await expect(page.locator('#btn-explorer-music')).toBeVisible();
   await expect(page.locator('#atlas-utility-panel [data-level]')).toHaveCount(0);
-  await page.locator('#btn-close-player-panel').click();
+  await page.locator('#settings-close').click();
   await startLauncherGame(page, 'shapes');
   await page.locator('#btn-game-difficulty').click();
   await expect(page.locator('#activity-settings-dialog [data-level]')).toHaveCount(5);
@@ -38,18 +40,18 @@ test('Player contains preferences while challenge controls live in the difficult
   await expect(page.locator('#btn-showoff')).toBeHidden();
 });
 
-test('section navigation focuses its heading and leaves retired navigation out of keyboard order', async ({ page }) => {
+test('section navigation focuses its heading and keeps the active tab accessible', async ({ page }) => {
   await page.goto('/');
-  await page.locator('#btn-explore-hunt').click();
+  await openLauncher(page);
+  await page.locator('#btn-mode-explore').click();
   await expect(page.locator('#atlas-globe-title')).toBeFocused();
   await expect(page.locator('#explorer-live')).toContainText('Explore mode');
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await expect(page.locator('#atlas-challenge-title')).toBeFocused();
-  await page.locator('#btn-explore-shapes').focus();
-  for (let index = 0; index < 8; index++) {
-    await page.keyboard.press('Tab');
-    expect(await page.evaluate(() => ['btn-mode-explore', 'btn-mode-challenge', 'btn-atlas-globe', 'btn-atlas-shapes'].includes(document.activeElement.id))).toBe(false);
-  }
+  await expect(page.locator('#btn-mode-challenge')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#btn-mode-explore').focus();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('#atlas-globe-title')).toBeFocused();
 });
 
 test('bundled Sora and Inter fonts load locally', async ({ page }) => {
@@ -83,6 +85,7 @@ test('quiz outlines fit their frame and the flag hint stays in its corner', asyn
 
 test('Country Hunt globe turns and the quiz preview changes its outline', async ({ page }) => {
   await page.goto('/');
+  await openLauncher(page);
   const globe = page.locator('canvas.atlas-hunt-preview');
   await expect(globe).toBeVisible();
   const first = await globe.evaluate(canvas => canvas.toDataURL());
@@ -98,6 +101,7 @@ test('previews remain still when reduced motion is preferred', async ({ browser 
   const page = await context.newPage();
   await page.route(/^https:\/\//, route => route.abort());
   await page.goto('/');
+  await openLauncher(page);
   const globe = page.locator('canvas.atlas-hunt-preview');
   const outline = page.locator('#quiz-preview-art .atlas-quiz-shape.is-visible path');
   await expect(outline).toHaveCount(1);
@@ -109,24 +113,40 @@ test('previews remain still when reduced motion is preferred', async ({ browser 
   await context.close();
 });
 
-test('Explore and Challenge icons have readable contrast', async ({ page }) => {
+test('Explore and Quiz action labels have readable text contrast', async ({ page }) => {
   await page.goto('/');
-  const ratios = await page.locator('.activity-paths button').evaluateAll(buttons => {
-    function luminance(color) {
-      const rgb = color.match(/[\d.]+/g).slice(0, 3).map(Number).map(value => {
+  await openLauncher(page);
+  const measure = () => page.locator('.activity-paths .activity-action-label').evaluateAll(labels => {
+    const rgba = color => {
+      const values = color.match(/[\d.]+/g).map(Number);
+      return [values[0], values[1], values[2], values[3] ?? 1];
+    };
+    function over(front, back) {
+      const alpha = front[3] + back[3] * (1 - front[3]);
+      return [...front.slice(0, 3).map((value, index) => alpha ? (value * front[3] + back[index] * back[3] * (1 - front[3])) / alpha : 0), alpha];
+    }
+    function luminance(rgb) {
+      const channels = rgb.slice(0, 3).map(value => {
         const channel = value / 255;
         return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
       });
-      return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+      return channels[0] * 0.2126 + channels[1] * 0.7152 + channels[2] * 0.0722;
     }
-    return buttons.map(button => {
-      const style = getComputedStyle(button);
-      const a = luminance(style.color);
-      const b = luminance(style.backgroundColor);
-      return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+    return labels.filter(label => label.checkVisibility()).map(label => {
+      let background = [0, 0, 0, 0];
+      for (let element = label; element && background[3] < 1; element = element.parentElement) background = over(background, rgba(getComputedStyle(element).backgroundColor));
+      background = over(background, [255, 255, 255, 1]);
+      const a = luminance(over(rgba(getComputedStyle(label).color), background));
+      const b = luminance(background);
+      return { text: label.textContent.trim(), foreground: getComputedStyle(label).color, background, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
     });
   });
-  ratios.forEach(ratio => expect(ratio).toBeGreaterThanOrEqual(4.5));
+  await expect.poll(async () => {
+    const ratios = await measure();
+    return ratios.length ? Math.min(...ratios.map(result => result.ratio)) : 0;
+  }, { message: 'Visible action labels must reach readable contrast after the navigation transition' }).toBeGreaterThanOrEqual(4.5);
+  const ratios = await measure();
+  ratios.forEach(result => expect(result.ratio, JSON.stringify(result)).toBeGreaterThanOrEqual(4.5));
 });
 
 test('existing Atlas APIs remain available alongside activity navigation', async ({ page }) => {

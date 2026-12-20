@@ -1,4 +1,4 @@
-import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
+import { openLauncher, startLauncherGame, openExplorerSearch } from './helpers/navigation.mjs';
 import { expect, test } from '@playwright/test';
 
 const tinyPng = Buffer.from(
@@ -12,12 +12,14 @@ async function blockExternalRequests(page) {
 
 async function openEgypt(page) {
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   const search = page.locator('#explorer-country-search');
-  await search.fill('Egypt');
+  await (await openExplorerSearch(page)).fill('Egypt');
   await page.getByRole('option', { name: /Egypt/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('Egypt');
-  await page.getByRole('button', { name: 'View place details', exact: true }).click();
+  await page.locator('#explorer-more-details > summary').click();
+  await page.locator('#explorer-more-details .explorer-more-facts').scrollIntoViewIfNeeded();
   await expect(page.locator('#explorer-economics-callout')).toBeVisible();
 }
 
@@ -106,9 +108,10 @@ test('economics is first after a landmark image failure', async ({ page }) => {
 test('Big Mac shows a modeled-estimate prefix and no separate tooltip', async ({ page }) => {
   await blockExternalRequests(page);
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   const search = page.locator('#explorer-country-search');
-  await search.fill('Andorra');
+  await (await openExplorerSearch(page)).fill('Andorra');
   await page.getByRole('option', { name: /Andorra/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('Andorra');
   const bigMac = page.locator('#explorer-economics-big-mac');
@@ -119,9 +122,10 @@ test('Big Mac shows a modeled-estimate prefix and no separate tooltip', async ({
 test('Big Mac shows "No McDonald\'s" for a country with no market', async ({ page }) => {
   await blockExternalRequests(page);
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   const search = page.locator('#explorer-country-search');
-  await search.fill('Afghanistan');
+  await (await openExplorerSearch(page)).fill('Afghanistan');
   await page.getByRole('option', { name: /Afghanistan/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('Afghanistan');
   const bigMac = page.locator('#explorer-economics-big-mac');
@@ -132,9 +136,10 @@ test('Big Mac shows "No McDonald\'s" for a country with no market', async ({ pag
 test('Explorer still hides economics for territories', async ({ page }) => {
   await blockExternalRequests(page);
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
   const search = page.locator('#explorer-country-search');
-  await search.fill('French Guiana');
+  await (await openExplorerSearch(page)).fill('French Guiana');
   await page.getByRole('option', { name: /French Guiana/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('French Guiana');
   await expect(page.locator('#explorer-economics-callout')).toBeHidden();
@@ -166,7 +171,7 @@ test('preservation: country values and territory exclusion ignore sibling order'
   ]);
 
   const search = page.getByRole('combobox', { name: 'Search all places' });
-  await search.fill('French Guiana');
+  await (await openExplorerSearch(page)).fill('French Guiana');
   await page.getByRole('option', { name: /French Guiana/ }).click();
   await expect(page.locator('#explorer-country-name')).toHaveText('French Guiana');
   await expect(economics).toBeHidden();
@@ -178,6 +183,7 @@ test('preservation: country values and territory exclusion ignore sibling order'
 test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and names remain stable', async ({ page }) => {
   await blockExternalRequests(page);
   await page.goto('/');
+  await openLauncher(page);
   await page.locator('#btn-explore-hunt').click();
 
   const search = page.getByRole('combobox', { name: 'Search all places' });
@@ -213,7 +219,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   await summary.press('Enter');
   await expect(details).toHaveJSProperty('open', true);
 
-  await search.fill('Egypt');
+  await (await openExplorerSearch(page)).fill('Egypt');
   await search.press('ArrowDown');
   await search.press('Enter');
   await expect(page.locator('#explorer-country-name')).toHaveText('Egypt');
@@ -230,7 +236,7 @@ test('preservation: selection, disclosure, hunt, keyboard, focus, roles, and nam
   // Country Hunt is entered via the Challenge panel.
   const challengeMode = page.locator('#btn-mode-challenge');
   const huntMode = page.locator('#btn-explorer-hunt');
-  await page.locator('#btn-activity-home').click();
+  await page.locator('#btn-mode-challenge').click();
   await expect(challengeMode).toHaveAttribute('aria-pressed', 'true');
   await startLauncherGame(page, 'hunt');
   await expect(challengeMode).toHaveAttribute('aria-pressed', 'true');

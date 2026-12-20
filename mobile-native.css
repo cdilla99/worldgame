@@ -130,6 +130,7 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
   body.mobile-sprint .game-utility .game-hud { flex: 1; display: flex; align-items: center; justify-content: flex-end; }
   body.activity-navigation.mobile-sprint .game-utility .game-utility-actions { display: flex; }
   body.mobile-sprint #btn-quit { min-width: 44px; min-height: 44px; }
+  body.activity-navigation.mobile-sprint #game :is(#btn-skip, #btn-reveal) { min-height: 44px; }
   /* The outline takes the remaining screen after the HUD and actual answer rows. */
   body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game:not(:has(.has-feedback)) {
     height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px) - 8px);
@@ -161,7 +162,17 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
       grid-template-areas: 'utility utility' 'stage panel'; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
       grid-template-rows: auto minmax(0, 1fr);
     }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game:not(:has(.has-feedback)):has(#choices > .choice-btn:nth-child(6):not(.hidden)) {
+      grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    }
     body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:not(.has-feedback) { align-self: end; padding: 0; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:not(.has-feedback):has(#choices:not(.hidden)) {
+      grid-template-columns: minmax(0, 1fr) max-content; gap: 4px 8px;
+    }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > :is(#choices, #region-reveal-card, .hint-tools) { grid-column: 1 / -1; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > .quiz-scoring { grid-column: 1; align-self: center; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > .quiz-scoring[open] { grid-column: 1 / -1; }
+    body.activity-navigation.mobile-sprint:not(.is-phone-keyboard) #game .answer-interaction-panel:has(#choices:not(.hidden)) > :is(#btn-skip, #btn-reveal) { grid-column: 2; align-self: center; justify-self: end; margin: 0; }
   }
   body.activity-navigation > .atlas-primary-nav {
     display: grid !important; position: fixed; inset: auto 0 0; z-index: 80;
@@ -262,6 +273,9 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
   body.activity-navigation.mobile-globe .explorer-globe-controls { position: absolute; top: auto; right: auto; bottom: 12px; left: 12px; z-index: 32; display: flex; gap: 0; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; }
   @media (orientation: portrait) {
     body.activity-navigation.mobile-globe:has(.is-country-sheet:not(.is-dismissed)) .explorer-globe-controls { bottom: calc(var(--country-peek-height, 180px) + 16px); }
+  }
+  @media (max-height: 650px) {
+    body.mobile-exploring.mobile-globe:has(.is-country-sheet:not(.is-dismissed)) .explorer-rotate { top: calc(50% - 44px); }
   }
   body.activity-navigation.mobile-globe .explorer-globe-controls button { min-width: 44px; min-height: 44px; padding: 10px; border-radius: 0; background: transparent; color: var(--color-muted); font-size: 16px; }
   body.mobile-globe .explorer-info-panel:not(.is-country-sheet) { display: none; }
@@ -422,7 +436,10 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
   body.is-phone-keyboard #worldle-suggestions:not(.hidden) { position: static; grid-row: 1; grid-column: 1 / -1; width: 100%; margin: 0; }
   @media (orientation: landscape) {
     @media (max-height: 450px) { body.mobile-globe .explorer-rotate { top: calc(50% - 44px); } }
+    body.mobile-exploring.mobile-globe:has(.is-country-sheet:not(.is-dismissed)) .explorer-globe-wrap { right: calc(min(320px, 45vw) + 16px); }
     body.activity-navigation.mobile-exploring .explorer-info-panel.is-country-sheet { left: auto; width: min(320px, 45vw); max-height: calc(100% - 12px); }
+    body.activity-navigation.mobile-exploring .explorer-info-panel.is-country-sheet:not(.is-expanded) { padding-block: 8px 0; }
+    body.activity-navigation.mobile-exploring[data-activity='shapes-explore'] .explorer-info-panel.is-country-sheet { max-height: calc(100dvh - var(--phone-nav-height) - 64px - env(safe-area-inset-top)); }
     body.mobile-exploring #atlas-shapes-workspace .atlas-shape-plate { padding: 8px calc(min(320px, 45vw) + 12px) 8px 8px; }
     body.activity-navigation.is-phone-keyboard #game { display: grid; grid-template-columns: 35% minmax(0, 1fr); grid-template-rows: 32px 1fr; }
     body.activity-navigation.is-phone-keyboard #game { grid-template-rows: 44px minmax(0, 1fr); }
@@ -430,7 +447,7 @@ body.activity-navigation .explorer-country-card .explorer-economics-values dd.is
     body.is-phone-keyboard .autocomplete-item { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     body.is-phone-keyboard #worldle-screen .worldle-stage { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: stretch; }
     body.is-phone-keyboard #worldle-screen .worldle-silhouette-card { height: 100%; }
-    body.is-phone-keyboard #worldle-suggestions:not(.hidden) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 64px !important; }
+    body.is-phone-keyboard #worldle-suggestions:not(.hidden) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 96px !important; }
     body.is-phone-keyboard .game-utility { grid-column: 1 / -1; }
     body.activity-navigation.is-phone-keyboard #game .silhouette-box { height: calc(var(--mobile-visible-height) - 54px); }
   }

@@ -138,8 +138,11 @@ test('a completed Google sign-in reloads into the Santa introduction', async ({ 
   });
   await page.goto('/');
   await page.locator('#atlas-utility-menu > summary').click();
-  await page.locator('#btn-choose-player').click();
-  await page.getByRole('button', { name: 'Continue with Google', exact: true }).click();
+  await page.locator('#btn-menu-signin').click();
+  await Promise.all([
+    page.waitForEvent('load'),
+    page.getByRole('button', { name: 'Continue with Google', exact: true }).click()
+  ]);
   await expect(page.locator('#santa-intro-dialog')).toBeVisible();
   expect(await page.evaluate(() => window.GeoWarsDB.isClaimed())).toBe(true);
 });

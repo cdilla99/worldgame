@@ -52,11 +52,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await page.getByRole('button', { name: "North Pole, 90 degrees north. Open Santa's workshop", exact: true }).click();
     await expect(page.locator('#explorer-santa-visit')).toBeVisible();
     await expect(page.locator('#santa-scroll-names .santa-scroll-personal bdi')).toHaveText(['Aurora', 'Oliver', '明']);
-    await expect(page.locator('#explorer-santa-visit button, #explorer-santa-visit input')).toHaveCount(0);
+    await expect(page.locator('#explorer-santa-visit input')).toHaveCount(0);
+    await expect(page.locator('#explorer-santa-visit button')).toHaveCount(1);
+    await expect(page.locator('#santa-more-names')).toHaveText('Show more names');
     const scroll = page.locator('.santa-scroll');
     await expect(scroll).toBeHidden();
     const reveal = page.locator('#santa-scroll-reveal');
-    expect(await reveal.evaluate(el => el.nextElementSibling?.textContent)).toBe('Workshop facts');
+    expect(await reveal.evaluate(el => el.nextElementSibling?.id)).toBe('santa-naughty-reveal');
+    await expect(page.getByRole('heading', { name: 'Workshop facts', exact: true })).toBeVisible();
     await expect(page.locator('#explorer-country-status')).not.toContainText('not a country');
     await expect(page.locator('#explorer-santa-visit')).not.toContainText('Christmas-story estimates');
     await expect(page.locator('#explorer-santa-visit')).not.toContainText('Jon Sullivan');

@@ -18,7 +18,8 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-test('home is silent until activation and gives one cue per keyboard or pointer action', async ({ page }) => {
+test('desktop home is silent until activation and gives one cue per keyboard or pointer action', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
   const music = [];
   await page.route('**/sounds/**', route => { music.push(route.request().url()); return route.abort(); });
   await page.goto('/');
@@ -33,11 +34,11 @@ test('home is silent until activation and gives one cue per keyboard or pointer 
   expect(await page.evaluate(() => soundStarts)).toBe(0);
   await page.locator('#btn-challenge-shapes').click();
   await expect(page.locator('#activity-settings-dialog')).toBeVisible();
-  expect(await page.evaluate(() => soundStarts)).toBe(1);
+  await expect.poll(() => page.evaluate(() => soundStarts)).toBe(1);
   await page.locator('#btn-close-activity-settings').click();
-  expect(await page.evaluate(() => soundStarts)).toBe(2);
+  await expect.poll(() => page.evaluate(() => soundStarts)).toBe(2);
   await page.locator('#btn-mode-explore').click();
-  expect(await page.evaluate(() => soundStarts)).toBe(3);
+  await expect.poll(() => page.evaluate(() => soundStarts)).toBe(3);
   await expect.poll(() => music.length).toBeGreaterThan(0);
   expect(music.every(url => /\/sounds\/Soup(?:%20| )[123]\.ogg$/.test(url))).toBe(true);
 });
@@ -58,14 +59,29 @@ test('sound-effects preference persists and is shared with the game mute control
   expect(await page.evaluate(() => soundStarts)).toBe(0);
   await startLauncherGame(page, 'shapes');
   expect(await page.evaluate(() => soundStarts)).toBe(0);
-  await expect(page.locator('#btn-mute')).toHaveAccessibleName('Enable sound effects');
-  await page.locator('#btn-mute').click();
-  expect(await page.evaluate(() => soundStarts)).toBe(supportsAudio ? 1 : 0);
-  await expect(page.locator('#btn-mute')).toHaveAccessibleName('Mute sound effects');
+  const mute = page.locator('#btn-mute');
+  const phone = await page.evaluate(() => matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches);
+  await expect(mute).toHaveAttribute('aria-label', 'Enable sound effects');
+  if (phone) {
+    await expect(mute).toBeHidden();
+    expect(await page.evaluate(() => AudioEngine.isEnabled())).toBe(false);
+  } else {
+    await expect(mute).toHaveAccessibleName('Enable sound effects');
+    await mute.click();
+    expect(await page.evaluate(() => soundStarts)).toBe(supportsAudio ? 1 : 0);
+    await expect(mute).toHaveAccessibleName('Mute sound effects');
+  }
   await page.evaluate(() => endGame());
   await page.locator('#btn-home').click();
   await page.locator('#app-settings > summary').click();
+  if (phone) {
+    await expect(effects).toHaveAttribute('aria-checked', 'false');
+    await effects.click();
+    expect(await page.evaluate(() => soundStarts)).toBe(supportsAudio ? 1 : 0);
+    await expect(mute).toHaveAttribute('aria-label', 'Mute sound effects');
+  }
   await expect(effects).toHaveAttribute('aria-checked', 'true');
+
 });
 
 test('navigation works when Web Audio is unavailable', async ({ page }) => {

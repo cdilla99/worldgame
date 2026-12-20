@@ -60,7 +60,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 844, height: 390 }
         completed: false, won: false
       } } }));
     }, payload);
-    await page.locator('#btn-activity-daily').click();
+    await page.locator('#btn-open-worldle').click();
     await expect(page.locator('.worldle-guess-name')).toHaveText(payload);
     await expect(page.locator('.worldle-guess-name img')).toHaveCount(0);
     expect(await page.evaluate(() => window.__injected)).toBeUndefined();

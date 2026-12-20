@@ -20,7 +20,7 @@ export async function sampleAccount(page, { language = 'en', introHidden = true,
     window.supabase = { createClient: () => ({
       auth: {
         onAuthStateChange(callback) { window.__santaAuthChange = callback; },
-        getSession: async () => ({ data: { session: signedIn || sessionStorage.getItem('__santa-test-signed-in') ? { user } : null } }),
+        getSession: async () => ({ data: { session: !sessionStorage.getItem('__test-account-deleted') && (signedIn || sessionStorage.getItem('__santa-test-signed-in')) ? { user } : null } }),
         signInWithOtp: async ({ email }) => {
           sessionStorage.setItem('email-request', email);
           sessionStorage.setItem('email-sends', String(Number(sessionStorage.getItem('email-sends') || 0) + 1));
@@ -38,6 +38,14 @@ export async function sampleAccount(page, { language = 'en', introHidden = true,
         signOut: async () => { sessionStorage.removeItem('__santa-test-signed-in'); window.__santaAuthChange('SIGNED_OUT', null); return { error: null }; }
       },
       rpc: async (method, args) => {
+        if (method === 'delete_my_account') {
+          const calls = JSON.parse(sessionStorage.getItem('__test-account-deletions') || '[]');
+          calls.push(args);
+          sessionStorage.setItem('__test-account-deletions', JSON.stringify(calls));
+          if (window.__accountDeletionFail) return { error: { message: 'offline' } };
+          sessionStorage.setItem('__test-account-deleted', 'true');
+          return { data: true };
+        }
         if (method === 'get_game_progression') {
           if (window.__progressionFail) return { error: { message: 'offline' } };
           return { data: { runs: progressionRuns } };

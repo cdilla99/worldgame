@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import { startLauncherGame } from './helpers/navigation.mjs';
+import { openLauncher, startLauncherGame } from './helpers/navigation.mjs';
 test.use({isMobile:true,hasTouch:true,reducedMotion:'reduce'});
 test.beforeEach(async({page})=>{
   await page.route(/^https:\/\//,route=>route.abort());
@@ -26,7 +26,7 @@ test.beforeEach(async({page})=>{
 });
 for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280,height:800}]){
   test(`${viewport.width}: signup offers a typed or generated name before confirmation`,async({page})=>{
-    await page.setViewportSize(viewport); await page.goto('/');
+    await page.setViewportSize(viewport); await page.goto('/'); await openLauncher(page);
     await page.evaluate(async()=>{await GeoWarsDB.init();dispatchEvent(new Event('geowars:auth-changed'));});
     const dialog=page.locator('#leaderboard-dialog'), input=page.locator('#leaderboard-nickname');
     await expect(dialog).toBeVisible(); await expect(input).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
@@ -58,7 +58,7 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
   });
 }
 test('Not now leaves the player unnamed and scores personal',async({page})=>{
-  await page.goto('/');
+  await page.goto('/'); await openLauncher(page);
   await page.evaluate(async()=>{await GeoWarsDB.init();dispatchEvent(new Event('geowars:auth-changed'));});
   await expect(page.locator('#leaderboard-nickname')).toBeVisible();
   await page.locator('#leaderboard-generate-name').click();
@@ -70,7 +70,7 @@ test('Not now leaves the player unnamed and scores personal',async({page})=>{
 });
 
 test('a suggested nickname is saved only after Use this name, and an edited draft survives reopening', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await openLauncher(page);
   await page.evaluate(async () => { await GeoWarsDB.init(); dispatchEvent(new Event('geowars:auth-changed')); });
   const input = page.locator('#leaderboard-nickname');
   await expect(input).toHaveValue(/^[A-Z][a-z]+[A-Z][a-z]+\d{2,4}$/);
@@ -91,7 +91,7 @@ for (const [language, viewport] of [['en', { width: 320, height: 568 }], ['fr', 
   test(`${language}: player panel shows the public nickname and an explicit edit action`, async ({ page, browserName }) => {
     await page.setViewportSize(viewport);
     await page.addInitScript(language => localStorage.setItem('earthling.language', language), language);
-    await page.goto('/');
+    await page.goto('/'); await openLauncher(page);
     await page.evaluate(async () => { await GeoWarsDB.init(); __nickname = { nickname: 'ExistingFox42' }; });
     await page.evaluate(() => openPlayerModal());
     await expect(page.locator('#player-public-name')).toHaveText('ExistingFox42');
@@ -120,7 +120,7 @@ for (const [language, viewport] of [['en', { width: 320, height: 568 }], ['fr', 
 }
 
 test('guest player panel keeps public nickname controls hidden', async ({ page }) => {
-  await page.goto('/');
+  await page.goto('/'); await openLauncher(page);
   await page.evaluate(async () => { await GeoWarsDB.init(); GeoWarsDB.isClaimed = () => false; await openPlayerModal(); });
   await expect(page.locator('#player-public-nickname')).toBeHidden();
   expect(await page.evaluate(() => __nicknameCalls.some(call => call.name === 'set_leaderboard_profile'))).toBe(false);
@@ -128,7 +128,7 @@ test('guest player panel keeps public nickname controls hidden', async ({ page }
 
 for (const game of ['shapes', 'hunt']) test(`${game}: nickname prompt waits for game results and retains the selected settings`, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto('/');
+  await page.goto('/'); await openLauncher(page);
   await page.evaluate(() => GeoWarsDB.init());
   await startLauncherGame(page, game);
   const options = await page.evaluate(() => GeoWars.activities.getHuntOptions());
@@ -144,7 +144,7 @@ for (const game of ['shapes', 'hunt']) test(`${game}: nickname prompt waits for 
   expect(await page.evaluate(() => __nickname)).toBeNull();
 });
 test('existing nicknames survive sign-in and leaving requires a new explicit choice to rejoin',async({page})=>{
-  await page.goto('/');
+  await page.goto('/'); await openLauncher(page);
   await page.evaluate(async()=>{await GeoWarsDB.init();__nickname={nickname:'ExistingFox42'};dispatchEvent(new Event('geowars:auth-changed'));});
   await expect(page.locator('#leaderboard-dialog')).toBeHidden();
   await page.locator('#atlas-utility-menu > summary').click();
@@ -163,7 +163,7 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
     test(`${viewport.width}: ranked API checks eligibility before starting (${scenario})`,async({page})=>{
       await page.setViewportSize(viewport);
       await page.clock.install();
-      await page.goto('/');
+      await page.goto('/'); await openLauncher(page);
       await page.evaluate(async scenario=>{
         await GeoWarsDB.init();
         if(scenario==='guest') GeoWarsDB.isClaimed=()=>false;
@@ -175,14 +175,14 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
         GeoWarsLeaderboard.open();
       },scenario);
       if(scenario==='sprint') await page.locator('[data-board-game=sprint]').click();
-      await page.locator('#leaderboard-difficulty').selectOption('earthling');
+      await page.locator('#leaderboard-difficulty').selectOption('cadet');
       // The leaderboard no longer launches games. Keep eligibility coverage on
       // the supported ranked facade used by integrations.
       await page.locator('#leaderboard-close').click();
-      await page.evaluate(mode=>GeoWars.activities.openRankedChallenge({mode,level:'earthling',region:'all'}),scenario==='sprint'?'sprint':'hunt');
+      await page.evaluate(mode=>GeoWars.activities.openRankedChallenge({mode,level:'cadet',region:'all'}),scenario==='sprint'?'sprint':'hunt');
       await expect(page.locator('#activity-settings-dialog')).toBeVisible();
       await expect(page.locator('#activity-settings-title')).toHaveText('Ranked challenge');
-      await expect(page.locator('#play-difficulty')).toHaveValue('earthling');
+      await expect(page.locator('#play-difficulty')).toHaveValue('cadet');
       expect(await page.evaluate(()=>GeoWars.explorer.getState().huntActive)).toBe(false);
       await expect(page.locator('#game')).toBeHidden();
       expect(await page.evaluate(()=>__nicknameCalls.some(c=>c.name==='begin_leaderboard_run'))).toBe(false);
@@ -199,7 +199,7 @@ for(const viewport of [{width:320,height:568},{width:844,height:390},{width:1280
         else await expect(page.locator('#game')).toBeVisible();
         const starts=await page.evaluate(()=>__nicknameCalls.filter(c=>c.name==='begin_leaderboard_run'));
         expect(starts).toHaveLength(1);
-        expect(starts[0].args).toMatchObject({run_mode:scenario,run_level:'earthling',run_region:'all'});
+        expect(starts[0].args).toMatchObject({run_mode:scenario,run_level:'cadet',run_region:'all'});
         if(scenario==='sprint') for(let second=0;second<61;second++) await page.clock.fastForward(1000);
         else await page.clock.fastForward(61_000);
         await expect.poll(()=>page.evaluate(()=>__nicknameCalls.filter(c=>c.name==='finish_leaderboard_run').length)).toBe(1);

@@ -3,8 +3,8 @@ import { test, expect } from '@playwright/test';
 test.use({ isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
 
 for (const viewport of [{width:320,height:568}, {width:390,height:844}, {width:844,height:390}, {width:1280,height:800}]) {
-  test(`${viewport.width}: branding, destinations, disclosure and exit behavior stay consistent`, async ({page}) => {
-    test.setTimeout(60_000); // Full app journey includes both games, results and native dialogs.
+  test(`${viewport.width}: branding, settings, account and daily navigation stay consistent`, async ({page}) => {
+    test.setTimeout(60_000);
     await page.setViewportSize(viewport);
     await page.route(/^https:\/\//, route => route.abort());
     await page.goto('/');
@@ -41,20 +41,33 @@ for (const viewport of [{width:320,height:568}, {width:390,height:844}, {width:8
     await page.locator('#btn-worldle-modal-close').click();
     await account.click();
     await expect(page.locator('#atlas-utility-panel')).toBeVisible();
+    await page.locator('#btn-menu-signup').click();
+    await expect(page.locator('#player-profile-modal')).toBeVisible();
+    await expect(page.locator('#player-profile-title')).toHaveText('Create free account');
+    await page.locator('#btn-close-player-modal').click();
+    await page.locator('#app-settings > summary').click();
     const sound = page.locator('#btn-sound-effects');
     const wasEnabled = await sound.getAttribute('aria-checked');
     await sound.click();
     await expect(sound).toHaveAttribute('aria-checked',wasEnabled==='true'?'false':'true');
-    await page.locator('#btn-close-player-panel').click();
-    await account.click();
-    await page.locator('#btn-choose-player').click();
-    await expect(page.locator('#player-profile-modal')).toBeVisible();
-    await page.locator('#btn-close-player-modal').click();
+    await page.locator('#settings-close').click();
     if (!await page.locator('#atlas-utility-menu').evaluate(e=>e.open)) await account.click();
     await page.locator('#atlas-utility-panel [data-leaderboard-open]').click();
     await expect(page.locator('#leaderboard-dialog')).toBeVisible();
     await page.locator('#leaderboard-close').click();
     if (await page.locator('#atlas-utility-menu').evaluate(e=>e.open)) await page.locator('#btn-close-player-panel').click();
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+    await expect(nav).toBeVisible();
+  });
+
+  test(`${viewport.width}: game cancellation, replay results and hunt exits stay reachable`, async ({ page }) => {
+    test.setTimeout(60_000);
+    await page.setViewportSize(viewport);
+    await page.route(/^https:\/\//, route => route.abort());
+    await page.goto('/');
+    const phone = viewport.width < 960;
+    const brand = page.locator('#btn-explorer-home');
+    const nav = page.locator('.atlas-primary-nav');
     await brand.click();
     await expect(page.locator('body')).toHaveAttribute('data-activity','home');
     if (phone) {
@@ -78,7 +91,7 @@ for (const viewport of [{width:320,height:568}, {width:390,height:844}, {width:8
     await page.evaluate(()=>endGame());
     await expect(page.locator('#results')).toBeVisible();
     await expect(brand).toBeVisible();
-    await expect(page.locator('#btn-home')).toHaveText('Back to Play');
+    await expect(page.locator('#btn-home')).toHaveText('Back to Quiz');
     await page.screenshot({path:`test-results/conventions-results-${viewport.width}.png`,scale:'css'});
     await brand.click();
     await expect(page.locator('body')).toHaveAttribute('data-activity','home');
@@ -91,7 +104,7 @@ for (const viewport of [{width:320,height:568}, {width:390,height:844}, {width:8
     await page.locator('#btn-hunt-switch-no').click();
     expect(await page.evaluate(()=>GeoWars.explorer.getState().huntActive)).toBe(true);
     await page.evaluate(()=>GeoWars.explorer.endHunt(true));
-    await expect(page.locator('#btn-explorer-hunt-free')).toHaveText('Back to Play');
+    await expect(page.locator('#btn-explorer-hunt-free')).toHaveText('Back to Quiz');
     await page.locator('#btn-explorer-hunt-free').click();
     await expect(page.locator('body')).toHaveAttribute('data-activity','home');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

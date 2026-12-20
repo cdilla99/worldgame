@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openLauncher } from './helpers/navigation.mjs';
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
 test(`${viewport.width}: home previews keep staggered reveals across repeated cycles and stop for reduced motion`, async ({ page }) => {
@@ -7,6 +8,7 @@ test(`${viewport.width}: home previews keep staggered reveals across repeated cy
   const start = new Date('2026-11-14T12:00:00Z');
   await page.clock.install({ time: start });
   await page.goto('/');
+  await openLauncher(page);
   await expect(page.locator('#activity-hunt-preview')).not.toHaveAttribute('data-preview-phase', 'loading');
   await expect(page.locator('#quiz-preview-art')).not.toHaveAttribute('data-preview-phase', 'loading');
   await page.clock.pauseAt(new Date(start.getTime() + 10000));

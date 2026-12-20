@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { openLauncher } from './helpers/navigation.mjs';
 
 const initialTime = '2026-11-10T12:00:00Z';
 const pausedTime = '2026-11-10T12:01:00Z';
@@ -16,6 +17,7 @@ test('hidden legacy globe does not keep repainting behind the activity home', as
     };
   });
   await page.goto('/');
+  await openLauncher(page);
   await expect(page.locator('body')).toHaveAttribute('data-activity', 'home');
   await expect(page.locator('#landing-globe-canvas')).toBeHidden();
   await page.waitForTimeout(300);
@@ -31,6 +33,7 @@ async function openDemo(page, { flags = true, reducedMotion = 'reduce' } = {}) {
   await page.emulateMedia({ reducedMotion });
   await page.clock.install({ time: initialTime });
   await page.goto('/');
+  await openLauncher(page);
   await page.evaluate(() => document.fonts.ready);
   const preview = page.locator('#quiz-preview-art');
   await expect(preview.locator('.atlas-quiz-shape.is-visible path')).toHaveCount(1);
@@ -188,12 +191,14 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     expect(placement.dx).toBeLessThanOrEqual(0.1);
     expect(placement.dy).toBeLessThanOrEqual(0.1);
     expect(placement.withinImage).toBe(true);
-    expect(placement.background).toBe('rgba(10, 15, 22, 0.8)');
+    expect(placement.background).toBe('rgb(16, 26, 24)');
     expect(placement.opacity).toBe('1');
     expect(placement.animation).toBe('preview-answer-reveal');
     expect(await bounds(page)).toEqual(before);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
-    await expect(preview.locator('.atlas-quiz-answer-flag img')).toBeVisible();
+    const compact = await page.evaluate(() => matchMedia('(max-width: 767px), (max-width: 960px) and (max-height: 500px) and (pointer: coarse)').matches);
+    if (compact) await expect(preview.locator('.atlas-quiz-answer-flag img')).toBeHidden();
+    else await expect(preview.locator('.atlas-quiz-answer-flag img')).toBeVisible();
     await page.screenshot({ path: `test-results/demo-answer-${viewport.width}.png`, fullPage: true, animations: 'disabled' });
   });
 }
