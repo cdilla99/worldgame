@@ -1,0 +1,93 @@
+{
+  "reviewDate": "2026-12-21",
+  "method": "Exact SHA-256 equality against entries in the original local downloaded archives",
+  "files": [
+    {
+      "localFile": "sounds/Dune 1.ogg",
+      "archiveEntry": "Week 22 - The Walking Dunes EVENING OASIS.ogg",
+      "sha256": "adb66d922cf2947926ad66802b851b101a7cb768d62097951373aa08243f6ffe",
+      "archive": "music-loop-bundle-2026-q2.zip",
+      "creator": "Abstraction / Benjamin Burnes",
+      "source": "https://tallbeard.itch.io/music-loop-bundle",
+      "license": "CC0-1.0",
+      "licenseEvidenceFile": "sounds/abstraction-CC0-LICENSE.txt",
+      "status": "exact source match and bundled licence verified"
+    },
+    {
+      "localFile": "sounds/Dune 2.ogg",
+      "archiveEntry": "Week 22 - The Walking Dunes UNBLINKING SUN.ogg",
+      "sha256": "be693bce378ba0ac7202b98e7ce93f4f6fbbc49388e1eeb5872dc7fad4da556a",
+      "archive": "music-loop-bundle-2026-q2.zip",
+      "creator": "Abstraction / Benjamin Burnes",
+      "source": "https://tallbeard.itch.io/music-loop-bundle",
+      "license": "CC0-1.0",
+      "licenseEvidenceFile": "sounds/abstraction-CC0-LICENSE.txt",
+      "status": "exact source match and bundled licence verified"
+    },
+    {
+      "localFile": "sounds/Popup.ogg",
+      "archiveEntry": "JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/ogg/JDSherbert - Ultimate UI SFX Pack - Popup Open - 1.ogg",
+      "sha256": "f6cf55e6da54034e7878de00f12d0ccc843e9f52832f7a3baaa6ad912a2e3ed1",
+      "archive": "JDSherbert - Ultimate UI SFX Pack (FREE).zip",
+      "creator": "JDSherbert",
+      "source": "https://jdsherbert.itch.io/ultimate-ui-sfx-pack",
+      "terms": "https://jdsherbert.itch.io/terms-and-conditions",
+      "license": "custom",
+      "status": "exact source match; credit and raw-file distribution conditions need review"
+    },
+    {
+      "localFile": "sounds/Soup 1.ogg",
+      "archiveEntry": "Week 13 - Primordial Soup BASE.ogg",
+      "sha256": "6f6c4c9b2744a9210488064603c9259c37d9421a8e562ce35a568c1ec7d8f817",
+      "archive": "music-loop-bundle-2026-q2.zip",
+      "creator": "Abstraction / Benjamin Burnes",
+      "source": "https://tallbeard.itch.io/music-loop-bundle",
+      "license": "CC0-1.0",
+      "licenseEvidenceFile": "sounds/abstraction-CC0-LICENSE.txt",
+      "status": "exact source match and bundled licence verified"
+    },
+    {
+      "localFile": "sounds/Soup 2.ogg",
+      "archiveEntry": "Week 13 - Primordial Soup JANGLES.ogg",
+      "sha256": "779b57a673b96668531709be1e07522a3d12c51c8bbc967b965420591b1bb670",
+      "archive": "music-loop-bundle-2026-q2.zip",
+      "creator": "Abstraction / Benjamin Burnes",
+      "source": "https://tallbeard.itch.io/music-loop-bundle",
+      "license": "CC0-1.0",
+      "licenseEvidenceFile": "sounds/abstraction-CC0-LICENSE.txt",
+      "status": "exact source match and bundled licence verified"
+    },
+    {
+      "localFile": "sounds/Soup 3.ogg",
+      "archiveEntry": "Week 13 - Primordial Soup MELODY.ogg",
+      "sha256": "d43a191e263a3b455c22863f72781b208ce01d509801424245d38e3240b52af2",
+      "archive": "music-loop-bundle-2026-q2.zip",
+      "creator": "Abstraction / Benjamin Burnes",
+      "source": "https://tallbeard.itch.io/music-loop-bundle",
+      "license": "CC0-1.0",
+      "licenseEvidenceFile": "sounds/abstraction-CC0-LICENSE.txt",
+      "status": "exact source match and bundled licence verified"
+    },
+    {
+      "localFile": "sounds/bell1.wav",
+      "archiveEntry": "FilmCow Designed SFX/sci fi bell 1.wav",
+      "sha256": "d9d3e5b9aff1dff775a9475877a58653b9780b07fec1d753760af263ff567bd2",
+      "archive": "FilmCow Designed SFX.zip",
+      "creator": "FilmCow",
+      "source": "https://filmcow.itch.io/filmcow-sfx",
+      "license": "custom royalty-free; use restrictions apply",
+      "status": "exact source match and published source terms checked"
+    },
+    {
+      "localFile": "sounds/cancel.ogg",
+      "archiveEntry": "JDSherbert - Ultimate UI SFX Pack (FREE)/Stereo/ogg/JDSherbert - Ultimate UI SFX Pack - Cancel - 1.ogg",
+      "sha256": "8e90ba31f5525c678f2aad2a7beadd9ac02ab4251075295e758e16040d5db4fe",
+      "archive": "JDSherbert - Ultimate UI SFX Pack (FREE).zip",
+      "creator": "JDSherbert",
+      "source": "https://jdsherbert.itch.io/ultimate-ui-sfx-pack",
+      "terms": "https://jdsherbert.itch.io/terms-and-conditions",
+      "license": "custom",
+      "status": "exact source match; credit and raw-file distribution conditions need review"
+    }
+  ]
+}

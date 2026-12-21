@@ -5,6 +5,40 @@ The production wrapper is Earthling 1.0.0, version code 1. It loads the live
 `https://earthlinggame.com/` site; website releases also change the installed app.
 This is an Android package, not an iOS build.
 
+## Release baseline confirmed December 21, 2026
+
+The owner confirmed the current educational family game as the release baseline
+after reviewing the licensing findings. Keep the existing gameplay, economics
+data and identified audio; do not remove features or reopen general provenance
+questions solely because development used multiple LLMs. Act on concrete findings
+or required Play Console declarations. This decision is not a statement that
+Google has approved the app or that outstanding checks have passed.
+
+Audio provenance is recorded in `audio-provenance.json`: all eight recordings
+exactly match the owner's original downloaded packs. The five music recordings'
+bundled CC0 licence is preserved under `sounds/`, along with source credits.
+The detailed third-party register is `../NOTICE.md`.
+
+Concrete items that remain before public release:
+
+- Landmark photo credits/licences: the dynamic thumbnail pipeline does not yet
+  retain and deliver each photograph's creator and licence details.
+- Family accounts and public rankings: verify the children's data, authentication
+  and social-feature safeguards for the declared audience. These have not been
+  established by the licensing review or code-check results.
+- JDSherbert recordings: verify visible credit and whether their raw-file web
+  distribution meets the applicable terms; they are not currently played but
+  are copied into the website build.
+- Complete the existing Play signing/domain association, Console declarations
+  and Play-installed device check listed below.
+
+Salary figures are facts; the remaining question concerns the actual source,
+compilation and applicable reuse terms. The Economist publishes its own Big Mac
+data under CC BY 4.0, but it has not been established as the source of every
+current price or salary entry. Keep the canonical economics file intact and
+preserve the existing evidence rather than asserting blanket clearance or
+silently changing its attribution.
+
 ## Build and signing
 
 Run `./tools/android/build-production.ps1` after the existing Android setup.
