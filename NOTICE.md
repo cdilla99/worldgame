@@ -2,7 +2,8 @@
 
 EARTHLING uses third-party data and assets. This file documents the origin and
 licensing evidence for each, to support due-diligence review. Updated December 21,
-2026 for the planned educational family release. This is a source register, not
+2026 for the planned educational geography release. The owner subsequently
+clarified that the game is not intended for children. This is a source register, not
 a certification of every asset's provenance, ownership or Google Play compliance.
 
 > Status legend: **OK** = the identified source permits reuse subject to its
@@ -247,5 +248,6 @@ if restricted raw assets have already been published.
 The initial evidence review and local asset fingerprints are retained in
 `.scratch/licensing-audit-2026-12-21.md` and
 `.scratch/licensing-inventory-2026-12-21.json`. They do not certify ownership,
-all legal compliance, or Google Play approval. Family-audience privacy/API/social
-requirements also remain to be reviewed; licensing clearance alone is insufficient.
+all legal compliance, or Google Play approval. Reconcile the existing child-focused
+About-page wording with the owner's clarified intended audience before making
+the target-audience declaration. Licensing evidence does not decide that classification.

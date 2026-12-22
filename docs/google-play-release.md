@@ -7,8 +7,10 @@ This is an Android package, not an iOS build.
 
 ## Release baseline confirmed December 21, 2026
 
-The owner confirmed the current educational family game as the release baseline
-after reviewing the licensing findings. Keep the existing gameplay, economics
+The owner confirmed the current educational geography game as the release baseline
+after reviewing the licensing findings, and subsequently clarified that it is not
+intended for children. Exact Play Console age groups have not been selected in
+this review. Keep the existing gameplay, economics
 data and identified audio; do not remove features or reopen general provenance
 questions solely because development used multiple LLMs. Act on concrete findings
 or required Play Console declarations. This decision is not a statement that
@@ -23,9 +25,11 @@ Concrete items that remain before public release:
 
 - Landmark photo credits/licences: the dynamic thumbnail pipeline does not yet
   retain and deliver each photograph's creator and licence details.
-- Family accounts and public rankings: verify the children's data, authentication
-  and social-feature safeguards for the declared audience. These have not been
-  established by the licensing review or code-check results.
+- Audience wording: `about.html` currently markets the game as built for curious
+  children and families, including its search/social descriptions. Reconcile that
+  published wording with the owner's clarified intended audience before completing
+  the target-audience declaration. The earlier family-game description alone is
+  not a basis to record children as the intended audience after this correction.
 - JDSherbert recordings: verify visible credit and whether their raw-file web
   distribution meets the applicable terms; they are not currently played but
   are copied into the website build.
