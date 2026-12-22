@@ -7,10 +7,11 @@ This is an Android package, not an iOS build.
 
 ## Release baseline confirmed December 21, 2026
 
-The owner confirmed the current educational geography game as the release baseline
-after reviewing the licensing findings, and subsequently clarified that it is not
-intended for children. Exact Play Console age groups have not been selected in
-this review. Keep the existing gameplay, economics
+The owner confirmed the current educational family geography game as the release
+baseline after reviewing the licensing findings. The latest audience clarification
+is a mixed audience including children, teenagers and adults, rather than children
+alone. A 13-year-old was given as an example, not an explicit minimum age. Exact
+Play Console age groups remain unselected. Keep the existing gameplay, economics
 data and identified audio; do not remove features or reopen general provenance
 questions solely because development used multiple LLMs. Act on concrete findings
 or required Play Console declarations. This decision is not a statement that
@@ -25,11 +26,11 @@ Concrete items that remain before public release:
 
 - Landmark photo credits/licences: the dynamic thumbnail pipeline does not yet
   retain and deliver each photograph's creator and licence details.
-- Audience wording: `about.html` currently markets the game as built for curious
-  children and families, including its search/social descriptions. Reconcile that
-  published wording with the owner's clarified intended audience before completing
-  the target-audience declaration. The earlier family-game description alone is
-  not a basis to record children as the intended audience after this correction.
+- Audience declaration: select the actual intended age groups, including younger
+  groups if they are targeted. The About page's family origin is consistent with
+  the latest clarification and does not need rewriting merely to omit children.
+  A mixed audience does not itself remove applicable Families requirements;
+  review the account/data and social safeguards for the selected ages and locales.
 - JDSherbert recordings: verify visible credit and whether their raw-file web
   distribution meets the applicable terms; they are not currently played but
   are copied into the website build.
