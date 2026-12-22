@@ -17,7 +17,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('#btn-showoff')).toBeHidden();
     await expect(page.locator('[data-level="cadet"]')).toBeHidden();
     const player = page.locator('#atlas-utility-menu > summary');
-    await expect(player).toHaveAccessibleName('Sign up');
+    await expect(player).toHaveAccessibleName('Sign in');
     await page.evaluate(() => document.fonts.ready);
     const box = await player.boundingBox();
     expect(box.width).toBeGreaterThanOrEqual(44);
