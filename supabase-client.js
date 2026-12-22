@@ -460,6 +460,24 @@
       return { success: true };
     } catch (_) { return { error: 'send_failed' }; }
   }
+  async function finishVerifiedEmailAuth(user, expectedOwner, isStillValid) {
+    if (!isStillValid() || expectedOwner !== (profiles()?.active()?.id || null)) {
+      // A cancelled or switched-player attempt must not persist a session.
+      setCurrentUser(null);
+      try { await supabase.auth.signOut({ scope: 'local' }); } catch (_) {}
+      localStorage.removeItem(AUTH_STORAGE_KEY);
+      localStorage.removeItem(AUTH_STORAGE_KEY + '-code-verifier');
+      return { error: 'player_changed' };
+    }
+    setCurrentUser(user);
+    await bindVerifiedProfile();
+    cancelEmailSignIn();
+    signInError = '';
+    nextSyncAt = 0;
+    await syncProgress();
+    return { success: true };
+  }
+
   async function verifyPlayerEmailCode(token) {
     var challenge = emailChallenge;
     if (!challenge || challenge.profileId !== (profiles()?.active()?.id || null)) return { error: 'player_changed' };
@@ -472,21 +490,34 @@
       if (result.error || !user || user.is_anonymous || user.email?.toLowerCase() !== challenge.email) {
         return { error: result.error?.status === 429 ? 'rate_limited' : 'invalid_code' };
       }
-      if (challenge.version !== emailChallengeVersion || challenge.profileId !== (profiles()?.active()?.id || null)) {
-        // A cancelled or switched-player attempt must not persist a session.
-        setCurrentUser(null);
-        try { await supabase.auth.signOut({ scope: 'local' }); } catch (_) {}
-        localStorage.removeItem(AUTH_STORAGE_KEY);
-        localStorage.removeItem(AUTH_STORAGE_KEY + '-code-verifier');
-        return { error: 'player_changed' };
+      return await finishVerifiedEmailAuth(user, challenge.profileId, function () {
+        return challenge.version === emailChallengeVersion;
+      });
+    } catch (_) { return { error: 'verify_failed' }; }
+    finally { googleSignInBusy = false; }
+  }
+
+  async function signInWithPassword(email, password) {
+    var normalizedEmail = String(email || '').trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) return { error: 'invalid_email' };
+    if (typeof password !== 'string' || !password) return { error: 'invalid_credentials' };
+    if (googleSignInBusy) return { error: 'busy' };
+    var owner = profiles()?.active()?.id || null;
+    var version = ++emailChallengeVersion;
+    emailChallenge = null;
+    googleSignInBusy = true;
+    try {
+      await init();
+      if (!supabase) return { error: 'offline' };
+      if (version !== emailChallengeVersion || owner !== (profiles()?.active()?.id || null)) return { error: 'player_changed' };
+      var result = await supabase.auth.signInWithPassword({ email: normalizedEmail, password: password });
+      var user = result.data?.session?.user;
+      if (result.error || !user || user.is_anonymous || user.email?.toLowerCase() !== normalizedEmail) {
+        return { error: result.error?.status === 429 ? 'rate_limited' : 'invalid_credentials' };
       }
-      setCurrentUser(user);
-      await bindVerifiedProfile();
-      cancelEmailSignIn();
-      signInError = '';
-      nextSyncAt = 0;
-      await syncProgress();
-      return { success: true };
+      return await finishVerifiedEmailAuth(user, owner, function () {
+        return version === emailChallengeVersion;
+      });
     } catch (_) { return { error: 'verify_failed' }; }
     finally { googleSignInBusy = false; }
   }
@@ -780,6 +811,7 @@
     sendPlayerMagicLink: sendPlayerMagicLink,
     sendPlayerEmailCode: sendPlayerEmailCode,
     verifyPlayerEmailCode: verifyPlayerEmailCode,
+    signInWithPassword: signInWithPassword,
     cancelEmailSignIn: cancelEmailSignIn,
     claimWithEmail: claimWithEmail,
     switchLocalPlayer: switchLocalPlayer,

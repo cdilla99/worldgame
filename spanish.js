@@ -1670,6 +1670,10 @@ Could not finish signing in. Check your connection and try again.|No se pudo com
 Code sent. Check your inbox and spam folder.|Código enviado. Revisa tu bandeja de entrada y la carpeta de spam.
 Sign in with Google or an email code to save your progress. We use your email, game progress, and Google profile details if you choose Google sign-in for your account. Our hosting, sign-in, storage, email delivery, and content providers use relevant information, including connection details, to deliver these features.|Inicia sesión con Google o con un código por correo para guardar tu progreso. Usamos tu correo, tu progreso y, si eliges Google, los datos de tu perfil de Google para tu cuenta. Nuestros proveedores de alojamiento, acceso, almacenamiento, envío de correo y contenido usan la información necesaria, incluidos los datos de conexión, para ofrecer estas funciones.
 Check your email|Revisa tu correo
+Password|Contraseña
+Sign in with password|Iniciar sesión con contraseña
+Use an email code instead|Usar un código por correo en su lugar
+Incorrect email or password.|Correo electrónico o contraseña incorrectos.
 `;
   root.EarthlingSpanish = Object.freeze({ ...Object.fromEntries(entries.trim().split('\n').map(line => {
     const separator = line.indexOf('|');

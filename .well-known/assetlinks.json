@@ -1,14 +1,27 @@
 [
     {
-        "target":  {
-                       "sha256_cert_fingerprints":  [
-                                                        "7E:F1:2B:64:63:78:D8:98:6D:1F:48:0B:09:A8:66:A0:AF:C5:A3:9F:E4:F1:05:F4:B1:72:7E:9D:0A:03:25:21"
-                                                    ],
-                       "namespace":  "android_app",
-                       "package_name":  "com.earthlinggame.preview"
-                   },
-        "relation":  [
-                         "delegate_permission/common.handle_all_urls"
-                     ]
+        "relation": [
+            "delegate_permission/common.handle_all_urls"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "com.earthlinggame.preview",
+            "sha256_cert_fingerprints": [
+                "7E:F1:2B:64:63:78:D8:98:6D:1F:48:0B:09:A8:66:A0:AF:C5:A3:9F:E4:F1:05:F4:B1:72:7E:9D:0A:03:25:21"
+            ]
+        }
+    },
+    {
+        "relation": [
+            "delegate_permission/common.handle_all_urls"
+        ],
+        "target": {
+            "namespace": "android_app",
+            "package_name": "com.earthlinggame.app",
+            "sha256_cert_fingerprints": [
+                "0C:DB:E9:DD:8F:53:99:34:68:B3:07:A7:39:DE:94:DB:90:2E:D3:12:8E:AD:8A:39:B2:95:FF:EE:79:BC:AD:11",
+                "89:1C:9A:C4:9B:69:44:58:40:F0:C2:07:54:32:EE:FB:F5:EB:D0:BC:9C:69:1D:D8:05:13:C1:36:1A:29:0C:9A"
+            ]
+        }
     }
 ]

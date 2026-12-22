@@ -1323,6 +1323,9 @@
               <label for="player-profile-email">Email</label>
               <input id="player-profile-email" type="email" autocomplete="email" maxlength="254" required />
               <button id="btn-send-player-link" class="profile-submit" type="submit">Send sign-in code</button>
+              <div class="player-code-actions">
+                <button id="btn-use-password-signin" type="button">Sign in with password</button>
+              </div>
             </form>
             <form id="player-code-form" class="profile-form" hidden>
               <div class="player-code-intro">
@@ -1335,6 +1338,16 @@
               <div class="player-code-actions">
                 <button id="btn-resend-player-code" class="profile-cancel" type="button">Resend code</button>
                 <button id="btn-change-player-email" class="profile-cancel" type="button">Use a different email</button>
+              </div>
+            </form>
+            <form id="player-password-form" class="profile-form" hidden>
+              <label for="player-password-email">Email</label>
+              <input id="player-password-email" type="email" autocomplete="username" maxlength="254" required />
+              <label for="player-password-input">Password</label>
+              <input id="player-password-input" type="password" autocomplete="current-password" maxlength="256" required />
+              <button id="btn-password-signin" class="profile-submit" type="submit">Sign in</button>
+              <div class="player-code-actions">
+                <button id="btn-use-email-code" type="button">Use an email code instead</button>
               </div>
             </form>
             <p id="player-profile-status" class="profile-status hidden" role="status" aria-live="polite"></p>
