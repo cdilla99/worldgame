@@ -23,7 +23,7 @@
     "unchanged": []
   },
   "quiz-scoring": {
-    "html": [{ "file": "index.html", "ids": ["quiz-scoring", "btn-i-know", "btn-show-options", "btn-bail", "choices", "region-reveal-card", "btn-show-flag", "btn-show-region", "btn-skip"] }],
+    "html": [{ "file": "index.html", "ids": ["quiz-scoring", "btn-i-know", "btn-show-options", "btn-bail", "choices", "region-reveal-card", "btn-show-flag", "btn-show-region", "btn-skip", "timer-container", "btn-feedback-next", "game-review"] }],
     "unchanged": []
   },
   "nickname-suggestion": {
@@ -1077,7 +1077,7 @@
     "unchanged": []
   },
   "result-progression": {
-    "html": [{ "file": "index.html", "ids": ["quiz-result-progression", "hunt-result-progression", "results-title", "explorer-hunt-summary-title", "hunt-result-score"] }],
+    "html": [{ "file": "index.html", "ids": ["quiz-result-progression", "hunt-result-progression", "results-title", "explorer-hunt-summary", "hunt-result-score", "explorer-hunt-hud"] }],
     "scripts": ["game-progression.js"],
     "unchanged": []
   }

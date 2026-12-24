@@ -244,7 +244,7 @@
         hunt: atlas.getState().mode === 'challenge' && atlas.getState().challengeStage !== 'panel',
         timed: typeof state !== 'undefined' && state.mode === 'sprint' && !state.gameOver
       };
-      if (settingsSnapshot.quiz && settingsSnapshot.timed) root.clearInterval(state.timer);
+      if (settingsSnapshot.quiz && settingsSnapshot.timed) root.pauseTimer();
       if (settingsSnapshot.hunt) root.GeoWars.explorer.pauseHunt?.('settings');
       settings.open = true;
       dialog.dataset.section = section;

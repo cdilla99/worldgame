@@ -112,15 +112,16 @@ test('Country Hunt has a focused mobile feedback surface beside the globe', () =
   assert.match(script, /renderHuntFeedback\([\s\S]*?hint\)/);
 });
 
-test('Country Hunt composes background and answer-feedback pauses without losing time', () => {
+test('Country Hunt retains explicit pauses while answer feedback consumes play time', () => {
   const script = read('globe-explorer.js');
 
   assert.match(script, /const huntPauseReasons = new Set\(\)/);
   assert.match(script, /function pauseHuntClock\(reason\)/);
   assert.match(script, /function resumeHuntClock\(reason\)/);
   assert.match(script, /huntDeadline \+= Date\.now\(\) - huntPausedAt/);
-  assert.match(script, /pauseHuntClock\('answer-feedback'\)/);
-  assert.match(script, /resumeHuntClock\('answer-feedback'\)/);
+  assert.doesNotMatch(script, /pauseHuntClock\('answer-feedback'\)/);
+  assert.doesNotMatch(script, /resumeHuntClock\('answer-feedback'\)/);
+  assert.match(script, /function scheduleHuntAdvance\(\)/);
   assert.match(script, /document\.addEventListener\('visibilitychange', handleHuntVisibility\)/);
   assert.match(script, /addEventListener\('pagehide'/);
   assert.match(script, /addEventListener\('pageshow'/);
@@ -145,7 +146,7 @@ test('Country Hunt exposes opt-in haptics without crowding the Hunt HUD', () => 
   assert.match(styles, /\.explorer-screen\.has-haptics \.explorer-haptics-toggle/);
 });
 
-test('Country Hunt uses game audio, celebration, and a paused success beat', () => {
+test('Country Hunt uses game audio, celebration, and a short success beat', () => {
   const html = read('index.html');
   const styles = read('globe-explorer.css');
   const script = read('globe-explorer.js');
@@ -155,8 +156,7 @@ test('Country Hunt uses game audio, celebration, and a paused success beat', () 
   assert.match(html, /id="explorer-hunt-celebration"/);
   assert.match(script, /playExplorerSound\('playWrong'\)/);
   assert.match(script, /playExplorerSound\('playCorrect'/);
-  assert.match(script, /huntPausedAt = Date\.now\(\)/);
-  assert.match(script, /}, 1600\)/);
+  assert.match(script, /}, 1500\)/);
   assert.doesNotMatch(script, /Particles\?\.burst/);
   assert.match(styles, /@keyframes explorer-confetti-burst/);
 });

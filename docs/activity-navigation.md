@@ -42,9 +42,19 @@ closable in-app dialog. Both links have visible keyboard focus. The footer stays
 with the activity home, outside active gameplay.
 
 Quiz feedback exposes Next country in timed and untimed play. Timed feedback
-continues automatically after three seconds if untouched. Interacting with
-Country facts cancels that timeout and leaves the game clock paused until the
-player continues. Feedback retains the exact question outline beside the answer,
+continues automatically after 1.5 seconds if untouched. Interacting with
+Country facts cancels automatic advancement; the timed game's clock continues.
+Timed Shape Quiz uses one 60-second deadline, including feedback, and ends early
+when its eligible country pool is exhausted rather than repeating a country.
+Quit confirmation, difficulty settings and shape-load recovery pause the clock
+without discarding fractional seconds. Untimed practice and curated review sets
+retain their existing completion rules.
+Country Hunt uses the same 60-second budget including its 1.5-second correct-answer
+feedback, and finishes after one pass through its eligible pool. Wrong guesses
+retain the target. Explicit settings/background pauses preserve the clock and do
+not advance to unseen targets; early pool completion retains its actual duration
+and does not become a full 60-second achievement run.
+Feedback retains the exact question outline beside the answer,
 without duplicate element IDs. Facts and other interactive controls keep their native pointer
 and keyboard actions; they do not trigger the panel's continue shortcut.
 

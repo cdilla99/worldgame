@@ -24,6 +24,8 @@ const state = {
   total: 0,
   timer: null,
   timeLeft: 60,
+  timerDeadline: null,
+  timerRemainingMs: 60000,
   flagRevealed: false,
   regionRevealed: false,
   answered: false,
@@ -323,7 +325,7 @@ function handleSilhouetteAssetFailure(card) {
     state.total = Math.max(0, state.total - 1);
     state.roundCounted = false;
   }
-  clearInterval(state.timer);
+  pauseTimer();
   clearTimeout(state.feedbackTimeout);
   state.feedbackTimeout = null;
   if ($assetRecoveryMessage) {
@@ -1490,7 +1492,8 @@ function startGame(options) {
   // A curated session (daily review / daily challenge) supplies an explicit,
   // ordered list of country ids. It plays exactly that finite set and then ends
   // — it does NOT refill with random countries. A normal game leaves
-  // options.deckCardIds undefined and uses the filtered, endless deck.
+  // options.deckCardIds undefined and uses the filtered country pool. Timed
+  // games end when that pool is exhausted instead of repeating countries.
   const curatedIds = Array.isArray(options.deckCardIds)
     ? options.deckCardIds.map(Number).filter(Number.isFinite)
     : null;
@@ -1567,34 +1570,48 @@ function startGame(options) {
 
 function startTimer() {
   clearInterval(state.timer);
+  state.timerDeadline = null;
+  state.timerRemainingMs = 60000;
   state.timeLeft = 60;
+  resumeTimer();
+}
+
+function pauseTimer() {
+  clearInterval(state.timer);
+  state.timer = null;
+  if (state.timerDeadline !== null) {
+    state.timerRemainingMs = Math.max(0, state.timerDeadline - Date.now());
+    state.timeLeft = Math.ceil(state.timerRemainingMs / 1000);
+    state.timerDeadline = null;
+  }
+  clearTimeout(state.feedbackTimeout);
+  state.feedbackTimeout = null;
+  if (state.mode === 'sprint' && state.timeLeft <= 0 && !state.gameOver) endGame();
+}
+
+function updateSprintClock() {
+  if (state.gameOver || state.timerDeadline === null) return;
+  const previous = state.timeLeft;
+  state.timerRemainingMs = Math.max(0, state.timerDeadline - Date.now());
+  state.timeLeft = Math.ceil(state.timerRemainingMs / 1000);
   updateTimerDisplay();
-  state.timer = setInterval(() => {
-    state.timeLeft--;
-    updateTimerDisplay();
-    if (state.timeLeft <= 10) {
-      AudioEngine.playTimerWarning(state.timeLeft <= 5 ? 'high' : 'medium');
-    }
-    if (state.timeLeft <= 0) {
-      clearInterval(state.timer);
-      endGame();
-    }
-  }, 1000);
+  if (state.timeLeft !== previous && state.timeLeft > 0 && state.timeLeft <= 10) {
+    AudioEngine.playTimerWarning(state.timeLeft <= 5 ? 'high' : 'medium');
+  }
+  if (state.timeLeft <= 0) endGame();
 }
 
 function resumeTimer() {
+  if (state.mode !== 'sprint' || state.gameOver) return;
   clearInterval(state.timer);
-  state.timer = setInterval(() => {
-    state.timeLeft--;
-    updateTimerDisplay();
-    if (state.timeLeft <= 10) {
-      AudioEngine.playTimerWarning(state.timeLeft <= 5 ? 'high' : 'medium');
-    }
-    if (state.timeLeft <= 0) {
-      clearInterval(state.timer);
-      endGame();
-    }
-  }, 1000);
+  if (state.timerDeadline === null) state.timerDeadline = Date.now() + state.timerRemainingMs;
+  updateSprintClock();
+  if (state.gameOver) return;
+  state.timer = setInterval(updateSprintClock, 250);
+  if (state.answered && !$feedback.classList.contains('hidden') && !feedbackFacts?.open) {
+    clearTimeout(state.feedbackTimeout);
+    state.feedbackTimeout = setTimeout(advanceFromFeedback, 1500);
+  }
 }
 
 function updateTimerDisplay() {
@@ -1689,10 +1706,16 @@ function renderRegionReveal(card) {
 }
 
 function nextRound() {
+  if (state.gameOver) return;
+  if (state.mode === 'sprint') {
+    updateSprintClock();
+    if (state.gameOver || (state.timerDeadline === null && !state.assetFailure)) return;
+  }
+  clearTimeout(state.feedbackTimeout);
+  state.feedbackTimeout = null;
   if (state.deck.length === 0) {
-    // A curated session (daily review / challenge) is a fixed set: when it's
-    // done, finish and show results rather than refilling with random cards.
-    if (state.finiteDeck) {
+    // Timed games and curated sessions finish after one pass through their pool.
+    if (state.finiteDeck || state.mode === 'sprint') {
       endGame();
       return;
     }
@@ -1705,8 +1728,9 @@ function nextRound() {
     }
   }
 
-  // Resume timer in Sprint mode (was paused during feedback)
-  if (state.mode === 'sprint' && state.timeLeft > 0 && !state.gameOver) {
+  // Only asset recovery pauses between questions. Answer feedback stays inside
+  // the same deadline, so fast answers cannot restart or extend the clock.
+  if (state.mode === 'sprint' && state.assetFailure && state.timeLeft > 0) {
     resumeTimer();
   }
 
@@ -2062,12 +2086,14 @@ $btnReveal.addEventListener('click', () => {
 });
 
 function handleAnswer(correct, btnEl, multiplier) {
+  if (state.answered || state.gameOver) return;
+  if (state.mode === 'sprint') {
+    updateSprintClock();
+    if (state.gameOver || state.timerDeadline === null) return;
+  }
   state.answered = true;
   multiplier = multiplier || 1;
   state.lastMultiplier = multiplier;
-
-  // Pause timer during feedback/celebration
-  if (state.mode === 'sprint') clearInterval(state.timer);
 
   // Track round history
   state.roundHistory.push({ card: state.currentCard, correct: correct, multiplier: multiplier });
@@ -2097,12 +2123,13 @@ function handleAnswer(correct, btnEl, multiplier) {
   // Tap, keyboard, and timeout all route through one idempotent function.
   if (state.mode === 'sprint') {
     clearTimeout(state.feedbackTimeout);
-    state.feedbackTimeout = setTimeout(advanceFromFeedback, 3000);
+    state.feedbackTimeout = setTimeout(advanceFromFeedback, 1500);
   }
 }
 
 function advanceFromFeedback() {
   if (state.gameOver || !state.answered || $feedback.classList.contains('hidden')) return;
+  if (state.mode === 'sprint' && state.timerDeadline === null) return;
   clearTimeout(state.feedbackTimeout);
   state.feedbackTimeout = null;
   nextRound();
@@ -2115,7 +2142,7 @@ function pauseFeedbackAdvance() {
 
 const feedbackInteractiveSelector = 'button, a, summary, details, input, select, textarea, [role="button"], [contenteditable]';
 const feedbackFacts = document.getElementById('feedback-facts');
-// Let facts expand and remain readable while the already-paused clock waits.
+// Expanding facts stops automatic advancement; the timed game's clock continues.
 feedbackFacts?.addEventListener('click', pauseFeedbackAdvance);
 feedbackFacts?.addEventListener('keydown', pauseFeedbackAdvance);
 
@@ -2279,6 +2306,8 @@ function endGame() {
   window.EarthlingUsage?.count('game_complete');
   if (state.mode === 'sprint' && state.sessionKind === 'standard' && state.timeLeft <= 0) window.EarthlingAdBreaks?.completedRound();
   clearInterval(state.timer);
+  clearTimeout(state.feedbackTimeout);
+  state.feedbackTimeout = null;
   const savePromise = saveStats();
   invokeBackgroundMusic('stop');
   const discoveryMark = document.getElementById('results-discovery-mark');
@@ -2341,7 +2370,7 @@ if ($gameHomeLogo) {
     // Quit button uses). Applies to any mode with rounds played; a finished or
     // not-yet-started game leaves immediately.
     if (state.total > 0 && !state.gameOver) {
-      clearInterval(state.timer);
+      pauseTimer();
       document.getElementById('quit-confirm').classList.remove('hidden');
       openQuitDialog();
       return;
@@ -2364,7 +2393,7 @@ $btnQuit.addEventListener('click', () => {
   // Confirm before abandoning any game mode that has rounds in progress (Sprint
   // or Practice). A not-yet-started or finished game quits immediately.
   if ((state.total > 0 || state.mode === 'sprint') && !state.gameOver) {
-    clearInterval(state.timer);
+    pauseTimer();
     document.getElementById('quit-confirm').classList.remove('hidden');
   } else {
     quitGame();

@@ -1781,6 +1781,8 @@
 
     function pauseHuntClock(reason) {
       if (!huntActive || huntPauseReasons.has(reason)) return;
+      updateHuntClock();
+      if (!huntActive) return;
       if (huntPauseReasons.size === 0 && huntDeadline) huntPausedAt = Date.now();
       huntPauseReasons.add(reason);
       screen.classList.add('is-hunt-paused');
@@ -1793,6 +1795,9 @@
       huntPausedAt = 0;
       screen.classList.remove('is-hunt-paused');
       updateHuntClock();
+      if (!huntActive || !huntDeadline) return;
+      if (huntAdvanceTimeout) scheduleHuntAdvance();
+      else if (huntTargetId === null) chooseNextHuntTarget();
     }
 
     function handleHuntVisibility() {
@@ -1809,13 +1814,24 @@
     }
 
     function chooseNextHuntTarget() {
-      if (!huntActive || !cards.length) return;
+      if (!huntActive || !cards.length || huntPauseReasons.size) return;
+      updateHuntClock();
+      if (!huntActive) return;
+      // Complete one pass through the eligible pool rather than repeating
+      // completed targets within the same timed game.
+      if (!huntDeck.length && lastHuntTargetId !== null) {
+        endHunt(true);
+        return;
+      }
       const options = huntRunOptions || root.GeoWars?.activities?.getHuntOptions?.();
-      const filtered = options && root.GeoWarsDifficulty
+      const pool = options && root.GeoWarsDifficulty
         ? root.GeoWarsDifficulty.buildLevelDeck(options.level, cards, options.continent)
         : cards;
-      const pool = filtered.length ? filtered : cards;
       if (!huntDeck.length) huntDeck = pool.slice();
+      if (!huntDeck.length) {
+        endHunt(true);
+        return;
+      }
       const unasked = huntDeck.filter(country => country.id !== lastHuntTargetId);
       const candidates = unasked.length ? unasked : huntDeck;
       const next = options?.level === 'adaptive' && root.GeoWarsLearning?.selectAdaptiveCountry
@@ -1836,6 +1852,17 @@
       live.textContent = `Find ${next.name}. ${huntTimeLeft} seconds remain.`;
       playExplorerSound('playRoundStart', huntScore);
       draw();
+    }
+
+    function scheduleHuntAdvance() {
+      if (huntAdvanceTimeout) root.clearTimeout(huntAdvanceTimeout);
+      huntAdvanceTimeout = root.setTimeout(() => {
+        // Retain the pending handle while explicitly paused. Resuming schedules
+        // feedback again without consuming a target in the background.
+        if (huntPauseReasons.size) return;
+        huntAdvanceTimeout = 0;
+        chooseNextHuntTarget();
+      }, 1500);
     }
 
     function updateHuntClock() {
@@ -1904,6 +1931,7 @@
         huntLeaderboardRun = root.GeoWarsLeaderboard?.beginRun({ mode: 'hunt', level: huntRunOptions.level, region: huntRunOptions.continent });
         if (huntPauseReasons.size) huntPausedAt = Date.now();
         chooseNextHuntTarget();
+        if (!huntActive) return;
         huntInterval = root.setInterval(updateHuntClock, 250);
         canvas.focus({ preventScroll: true });
       });
@@ -1944,7 +1972,9 @@
           }
         }
         setStatus(`Country Hunt complete. ${completedScore} ${completedScore === 1 ? 'country' : 'countries'} found.`);
-        live.textContent = `Time. You found ${completedScore} ${completedScore === 1 ? 'country' : 'countries'}.`;
+        const completeLabel = root.EarthlingI18n?.text('Country Hunt complete') || 'Country Hunt complete';
+        const foundLabel = root.EarthlingI18n?.text('Countries found') || 'Countries found';
+        live.textContent = `${completeLabel}. ${foundLabel}: ${completedScore}.`;
         playExplorerSound('playGameEnd');
       }
       draw();
@@ -1993,13 +2023,11 @@
         }
         return;
       }
+      updateHuntClock();
+      if (!huntActive) return;
       const country = cardsById.get(Number(countryId));
       const target = cardsById.get(huntTargetId);
       if (!country || !target || huntAdvanceTimeout || huntPauseReasons.size) return;
-      if (Date.now() >= huntDeadline) {
-        endHunt(true);
-        return;
-      }
       selectedCountryId = country.id;
       hoveredCountryId = country.id;
       huntGuesses += 1;
@@ -2010,7 +2038,6 @@
       }
       if (country.id === target.id) {
         huntScore += 1;
-        pauseHuntClock('answer-feedback');
         if (huntScoreElement) huntScoreElement.textContent = String(huntScore);
         root.GeoWars?.feedback?.pulseScore(huntScoreElement);
         renderHuntSelection(country, true, target);
@@ -2020,11 +2047,7 @@
         setStatus(`Correct — ${country.name}.`);
         live.textContent = `Correct. You found ${country.name}. ${huntScore} ${huntScore === 1 ? 'country' : 'countries'} found.`;
         draw();
-        huntAdvanceTimeout = root.setTimeout(() => {
-          huntAdvanceTimeout = 0;
-          resumeHuntClock('answer-feedback');
-          chooseNextHuntTarget();
-        }, 1600);
+        scheduleHuntAdvance();
       } else {
         const hint = renderHuntSelection(country, false, target);
         if (hint?.proximity === 'Nearby') playExplorerSound('playNearMiss');

@@ -25,10 +25,14 @@ function harness(mode, pool, level = 'adaptive', random = () => 0) {
   const context = vm.createContext(mode === 'shape' ? {
     state: { deck: pool.slice(), level, finiteDeck: false, mode: 'showoff', total: 0 },
     learningProgress: adaptive, filterDeck: () => pool.slice(), shuffle: cards => cards,
+    clearTimeout() {},
+    updateSprintClock() {},
     updateHUD() { throw rendered; }, endGame() { context.ended = true; },
   } : {
     cards: pool, huntActive: true, huntRunOptions: { level, continent: 'all' }, huntAutoSession: null,
     huntDeck: [], lastHuntTargetId: null, huntTargetId: null,
+    huntPauseReasons: new Set(), updateHuntClock() {},
+    endHunt() { context.ended = true; context.huntActive = false; },
     root: { GeoWarsLearning: adaptive },
     renderHuntTarget() { throw rendered; },
     Math: Object.assign(Object.create(Math), { random }),
@@ -46,7 +50,7 @@ function harness(mode, pool, level = 'adaptive', random = () => 0) {
 
 for (const mode of ['shape', 'hunt']) {
   for (const level of ladder.LEVEL_ORDER) {
-    test(`${mode} ${level} draws every eligible country before repeating, including pool boundaries`, () => {
+    test(`${mode} ${level} draws each eligible country once per pass`, () => {
       for (const region of ['all', 'Europe', 'Oceania']) {
         const pool = ladder.buildLevelDeck(level, countries, region);
         // A constant RNG reproduced the old A/B/A/B/A bug. It must now be safe
@@ -54,7 +58,7 @@ for (const mode of ['shape', 'hunt']) {
         for (const value of [0, 0.5, 0.999999]) {
           const run = harness(mode, pool, level, () => value);
           let previous;
-          for (let pass = 0; pass < 3; pass++) {
+          for (let pass = 0; pass < (mode === 'shape' ? 3 : 1); pass++) {
             const seen = new Set();
             for (let round = 0; round < pool.length; round++) {
               const id = run.next();
@@ -65,6 +69,11 @@ for (const mode of ['shape', 'hunt']) {
             }
             assert.deepEqual([...seen].sort((a, b) => a - b), pool.map(card => card.id).sort((a, b) => a - b));
           }
+          if (mode === 'hunt') {
+            run.context.chooseNextHuntTarget();
+            assert.equal(run.context.ended, true);
+            assert.equal(run.context.huntDeck.length, 0);
+          }
         }
       }
     });
@@ -73,7 +82,12 @@ for (const mode of ['shape', 'hunt']) {
   test(`${mode} handles a one-country pool and fresh sessions without hanging`, () => {
     const pool = [{ id: 42, difficulty: 'easy' }];
     const run = harness(mode, pool);
-    assert.deepEqual([run.next(), run.next(), run.next()], [42, 42, 42]);
+    assert.equal(run.next(), 42);
+    if (mode === 'shape') assert.deepEqual([run.next(), run.next()], [42, 42]);
+    else {
+      run.context.chooseNextHuntTarget();
+      assert.equal(run.context.ended, true);
+    }
     assert.equal(harness(mode, pool).next(), 42);
   });
 }
@@ -91,10 +105,8 @@ test('Auto still opens with the easiest remaining countries', () => {
   }
 });
 
-test('Country Hunt applies difficulty boundaries to the full country collection on every refill', () => {
+test('Country Hunt applies difficulty boundaries to each fresh session', () => {
   for (const level of ladder.LEVEL_ORDER) {
-    const run = harness('hunt', countries, level, () => 0.999999);
-    run.context.root.GeoWarsDifficulty = ladder;
     const expected = countries.filter(card => {
       if (level === 'cadet') return card.id >= 1 && card.id <= 25;
       if (level === 'explorer') return card.difficulty === 'easy' || card.difficulty === 'medium';
@@ -103,6 +115,8 @@ test('Country Hunt applies difficulty boundaries to the full country collection 
     });
     const eligible = new Set(expected.map(card => card.id));
     for (let pass = 0; pass < 2; pass++) {
+      const run = harness('hunt', countries, level, () => 0.999999);
+      run.context.root.GeoWarsDifficulty = ladder;
       const seen = new Set();
       for (let index = 0; index < expected.length; index++) {
         const id = run.next();
@@ -111,6 +125,8 @@ test('Country Hunt applies difficulty boundaries to the full country collection 
         seen.add(id);
       }
       assert.deepEqual(seen, eligible);
+      run.context.chooseNextHuntTarget();
+      assert.equal(run.context.ended, true);
     }
   }
 });
@@ -124,6 +140,22 @@ test('curated Shape sessions preserve their explicit order and end instead of re
   run.context.nextRound();
   assert.equal(run.context.ended, true);
 });
+
+for (const level of ladder.LEVEL_ORDER) {
+  test(`timed Shape ${level} ends at pool exhaustion without repeating a country`, () => {
+    for (const region of ['all', 'Europe', 'Oceania']) {
+      const pool = ladder.buildLevelDeck(level, countries, region);
+      const run = harness('shape', pool, level);
+      run.context.state.mode = 'sprint';
+      run.context.state.timerDeadline = 60000;
+      const picks = Array.from({ length: pool.length }, () => run.next());
+      assert.equal(new Set(picks).size, pool.length);
+      run.context.nextRound();
+      assert.equal(run.context.ended, true);
+      assert.equal(run.context.state.deck.length, 0);
+    }
+  });
+}
 
 test('starting a new Hunt resets the consumed country deck', () => {
   const pool = countries.slice(0, 4);

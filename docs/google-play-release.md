@@ -3,6 +3,7 @@
 The owner selected a new listing with application ID `com.earthlinggame.app`.
 The production wrapper is Earthling 1.0.0, version code 1. It loads the live
 `https://earthlinggame.com/` site; website releases also change the installed app.
+Web-only fixes do not require a new AAB; Android/TWA configuration changes do.
 This is an Android package, not an iOS build.
 
 ## Status reconciled December 24, 2026
@@ -16,9 +17,12 @@ declarations as pending.
 - Developer verification is complete, confirmed directly by the owner.
 - Antigravity reports that all 10 of 10 App content declarations, including
   Data Safety and a 13+ target audience, and the closed testing release were
-  submitted on December 21, 2026. Submission does not establish approval or
-  availability to testers; the current review outcome and opt-in link remain
-  unconfirmed here.
+  submitted on December 21, 2026. The owner subsequently confirms the Alpha closed
+  testing release is approved and live: "Available to selected testers" as of December 21,
+  across 178 countries/regions, with zero pending or rejected items. This is
+  approval of the closed testing release, not a production launch.
+- Closed testing opt-in: https://play.google.com/apps/testing/com.earthlinggame.app
+- Play Store listing: https://play.google.com/store/apps/details?id=com.earthlinggame.app
 - A dedicated reviewer account was reportedly created in Supabase, with login
   details and instructions saved in Play Console's Sign-in details. Password
   sign-in is implemented. Keep account credentials in the private Console
@@ -29,9 +33,9 @@ declarations as pending.
 - The owner has not invited testers. A Play-installed phone check and the closed
   testing period remain outstanding; no testing start date is recorded.
 
-Next: confirm that the submitted closed release is available, install it through
-Google Play and complete the phone checklist, then invite testers using the
-closed-test opt-in link. Record opt-in dates and feedback. For personal developer
+Next: install the approved Alpha through Google Play and complete the phone
+checklist, then invite testers using the closed-test opt-in link. Record opt-in
+dates and feedback. For personal developer
 accounts covered by Google's new-account rule, at least 12 testers must remain
 opted in continuously for 14 days before applying for production access; internal
 testing does not satisfy this requirement. See
@@ -67,8 +71,8 @@ Concrete items that remain before public release:
 - JDSherbert recordings: verify visible credit and whether their raw-file web
   distribution meets the applicable terms; they are not currently played but
   are copied into the website build.
-- Confirm the submitted release's availability, complete the Play-installed phone
-  check and closed testing, and obtain the applicable production access/release
+- Complete the Play-installed phone check and closed testing, and obtain the
+  applicable production access/release
   approvals. Signing configuration and declarations are reported complete above.
 
 Salary figures are facts; the remaining question concerns the actual source,
@@ -122,7 +126,7 @@ No production accounts were deleted during implementation or testing.
 
 ## Play Console handoff
 
-The listing/upload and closed release submission, Play App Signing association,
+The listing/upload and approved live closed Alpha, Play App Signing association,
 reviewer access instructions and App content declarations are reported complete
 in the status above. Continue from the current Console state rather than creating
 a replacement listing, signing key or reviewer account.
