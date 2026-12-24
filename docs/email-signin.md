@@ -8,6 +8,15 @@ Requesting a code does not upload progress or bind a profile. Verification uses 
 
 ## Production configuration
 
+December 24 release handoff: Antigravity reports that a dedicated reviewer account
+was created in Supabase and its credentials and login instructions were saved in
+Play Console's Sign-in details. The optional password form added on December 21
+uses normal Supabase password authentication and the verified profile binding
+path. Email-code and Google sign-in remain available. Reviewer account setup is
+reported complete; its credentials were not inspected or tested in this update.
+Keep credentials in the private Console instructions, outside Git. See
+[Google Play release status](google-play-release.md).
+
 Configured on December 18, 2026 for the Earthling Supabase project `geowars` (`njlklquuzrezqheikcxp`). Resend has verified `auth.earthlinggame.com`; the sender is `Earthling <signin@auth.earthlinggame.com>`. Resend's Supabase integration created the SMTP credential and stored it in Supabase, outside the repository. The email provider and signup are enabled, confirmation remains required, codes have six digits and expire after ten minutes, and both signup and returning-user templates contain the code. Google remains enabled. The Site URL is `https://earthlinggame.com`, with previous Google redirects retained.
 
 Both live code email templates include this footer: "This is an automated message. Please do not reply; this address does not receive email." The sender is configured for outbound delivery, without a receiving inbox or Reply-To address. The saved templates were read back to verify the footer and code placeholder.

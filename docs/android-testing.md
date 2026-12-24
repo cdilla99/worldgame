@@ -40,13 +40,20 @@ checks startup only; the gameplay and account checklist below remains separate.
 
 ## Domain verification
 
-Serve `android-release/assetlinks.json` at
+The maintained website association is `../.well-known/assetlinks.json`, served at
 `https://earthlinggame.com/.well-known/assetlinks.json` as JSON, over HTTPS,
-without redirects. This public file contains only the preview package identity
-and certificate fingerprint. Without it, Chrome falls back to a Custom Tab with
-a visible address bar. The Android wrapper also declares trust in this origin.
-Future production packages and Google Play App Signing need their own package
-and signing-certificate entries; the preview fingerprint does not cover them.
+without redirects. It contains the preview identity and a separate
+`com.earthlinggame.app` entry with two production signing fingerprints.
+The December 24 Antigravity handoff reports that both production fingerprints
+came from Play App Signing; the live file matched the repository during the
+read-only website review. Do not replace it with the preview-only generated
+`android-release/assetlinks.json`.
+
+Without a matching package/certificate association, Chrome falls back to a Custom
+Tab with a visible address bar. The saved production APK uses a separate upload
+certificate that is not associated; its browser controls do not establish a Play
+signing failure. Check the Play-installed production package for release trust.
+See [current production release status](google-play-release.md).
 
 ## Install and test
 
@@ -65,8 +72,8 @@ French / Spanish, audio controls, North Pole scrolling, external links, Android
 Back, rotation, small screens and a lost connection. Verify account data remains
 scoped to the signed-in player. Record actual results before claiming readiness.
 
-The AAB is a preview artifact, not a production submission. Before a Play release,
-complete account deletion in-app and on the web, review privacy/Data Safety and
-target-audience declarations, prepare listing assets, choose the production
-application ID and signing arrangement, and complete the applicable Play testing
-requirements. Store approval has not been obtained by building these files.
+This preview AAB is separate from the production package and submission. The
+production application ID, account deletion, signing setup and reported Console
+submission are documented in [Google Play release status](google-play-release.md).
+The Play-installed phone check and applicable closed testing remain outstanding.
+Building preview files does not establish store approval.

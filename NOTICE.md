@@ -1,10 +1,11 @@
 # Third-Party Attributions and Data Sources
 
 EARTHLING uses third-party data and assets. This file documents the origin and
-licensing evidence for each, to support due-diligence review. Updated December 21,
-2026 for the planned educational family geography release. The owner clarified
-a mixed audience including children, teens and adults; exact age groups remain
-unselected. This is a source register, not
+licensing evidence for each, to support due-diligence review. Asset evidence was
+updated December 21, 2026. The December 24 Antigravity handoff supplied by the owner
+reports a submitted 13+ Play Console target audience, superseding the earlier
+pending selection for the family geography release. See `docs/google-play-release.md`
+for current submission and testing status. This is a source register, not
 a certification of every asset's provenance, ownership or Google Play compliance.
 
 > Status legend: **OK** = the identified source permits reuse subject to its
@@ -249,7 +250,7 @@ if restricted raw assets have already been published.
 The initial evidence review and local asset fingerprints are retained in
 `.scratch/licensing-audit-2026-12-21.md` and
 `.scratch/licensing-inventory-2026-12-21.json`. They do not certify ownership,
-all legal compliance, or Google Play approval. Declare the actual intended age
-groups and review the applicable audience/data safeguards. Including adults as
-well as children does not itself remove Families requirements. Licensing evidence
-does not decide that classification.
+all legal compliance, or Google Play approval. The audience declaration is now
+reported submitted as 13+; keep actual behavior and audience-facing copy
+consistent with the submitted declaration. Licensing evidence does not determine
+audience classification or resolve the remaining attribution items.
