@@ -20,7 +20,7 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await expect(page.locator('#btn-feedback-results')).toBeHidden();
     await expect(page.locator('#btn-feedback-home')).toBeHidden();
     const round = await page.evaluate(() => state.total);
-    const time = await page.locator('#timer-text').textContent();
+    const time = Number(await page.locator('#timer-text').textContent());
     const facts = page.locator('#feedback-facts');
     await facts.locator('summary').click();
     await expect.poll(() => page.evaluate(() => state.total)).toBe(round);
@@ -30,12 +30,13 @@ for (const viewport of [{ width: 320, height: 568 }, { width: 390, height: 844 }
     await facts.locator('summary').focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => state.total)).toBe(round);
-    // Open facts stay available beyond the original three-second auto-advance.
+    // Open facts stay available beyond automatic feedback advancement, while
+    // reading remains inside the timed game's countdown.
     await facts.evaluate(element => { element.open = true; });
     await page.waitForTimeout(3200);
     expect(await page.evaluate(() => state.total)).toBe(round);
     await expect(page.locator('#feedback')).toBeVisible();
-    await expect(page.locator('#timer-text')).toHaveText(time);
+    await expect.poll(async () => Number(await page.locator('#timer-text').textContent())).toBeLessThan(time);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(viewport.width);
     await page.screenshot({ path: `test-results/atlas-feedback-${viewport.width}.png`, fullPage: true });
     await page.locator('#btn-feedback-next').focus();
